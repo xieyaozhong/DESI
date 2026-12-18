@@ -15,7 +15,11 @@ DESI 是一件以「水晶組合」串連數學概念的互動網頁作品：使
 ## 工程品質
 
 - **效能**：只繪製進入視窗的場景；靜態主題依 dirty state 更新，動態場景限制更新頻率並控制 DPR；波動場景重用像素緩衝區。
-- **可及性**：支援鍵盤操作、可見焦點、44px 觸控區、狀態宣告與 `prefers-reduced-motion`。
+  - WebGL 背景以 30fps（水晶區 20fps）與較低內部解析度渲染，色彩分級直接在 shader 內完成，不再每幀套用全螢幕 CSS filter；低效能裝置自動從最低品質起步。
+  - 導演層只在數值改變時寫入 CSS 變數，並寫在實際使用的元素上（不寫在 `<html>`，避免整頁重算樣式）；捲動與游標靜止後動畫迴圈自動休眠。
+  - 版面讀取（`getBoundingClientRect`）與樣式寫入分批進行，避免強制同步排版。
+  - Mandelbrot 在 Web Worker 中計算，深度縮放不會卡住頁面；背景粒子改用預先繪製的光點貼圖。
+- **可及性**：支援鍵盤操作、可見焦點、44px 觸控區、狀態宣告與 `prefers-reduced-motion`；可閱讀文字設有最小字級，離開畫面中心的段落只淡出、不模糊。
 - **韌性**：初始化具備錯誤回復路徑；WebGL 不可用時仍保留可閱讀、可操作的內容。
 - **SEO / 分享**：包含 canonical、Open Graph、Twitter Card、favicon、manifest、robots 與 sitemap。
 - **持續整合**：GitHub Actions 會執行 JavaScript 語法檢查與 Node smoke tests，守住結構、資產、可及性標記與水晶幾何。

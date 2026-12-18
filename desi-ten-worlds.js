@@ -202,7 +202,7 @@
 
   function setupScrollAndReveal() {
     const progress = $("#scroll-progress"); const sections = $$("main section[id]"); const links = $$(".chapter-nav a"); let scheduled = false;
-    const update = () => { const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight); if (progress) progress.style.transform = `scaleX(${clamp(scrollY / maxScroll, 0, 1)})`; let active = "top"; const line = innerHeight * 0.45; for (const section of sections) { if (section.getBoundingClientRect().top <= line) active = section.id; else break; } const primaryLabs = new Set(["wave", "orbit", "spiral", "fractal"]); const deepLabs = new Set(["modular", "fourier", "lorenz", "cellular", "ulam", "rose"]); const target = active === "crystal-passage" ? "crystal-passage" : primaryLabs.has(active) ? "wave" : deepLabs.has(active) ? "modular" : active === "system-note" ? "system-note" : active; links.forEach((link) => { const current = link.hash === `#${target}`; if (current) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current"); }); updateCrystalFromScroll(); scheduled = false; };
+    const update = () => { const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight); let active = "top"; const line = innerHeight * 0.45; for (const section of sections) { if (section.getBoundingClientRect().top <= line) active = section.id; else break; } const primaryLabs = new Set(["wave", "orbit", "spiral", "fractal"]); const deepLabs = new Set(["modular", "fourier", "lorenz", "cellular", "ulam", "rose"]); const target = active === "crystal-passage" ? "crystal-passage" : primaryLabs.has(active) ? "wave" : deepLabs.has(active) ? "modular" : active === "system-note" ? "system-note" : active; updateCrystalFromScroll(); /* layout reads above, style writes below */ links.forEach((link) => { const current = link.hash === `#${target}`; if (current === link.hasAttribute("aria-current")) return; if (current) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current"); }); if (progress) progress.style.transform = `scaleX(${clamp(scrollY / maxScroll, 0, 1).toFixed(4)})`; scheduled = false; };
     addEventListener("scroll", () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }, { passive: true });
     const observer = "IntersectionObserver" in window ? new IntersectionObserver((entries) => { entries.forEach((entry) => { if (entry.isIntersecting) { state.visible.add(entry.target.id); const scene = state.scenes.get(entry.target.id); if (scene) scene.dirty = true; if (entry.target.id === "crystal-passage") state.crystalTopicDirty = true; } else state.visible.delete(entry.target.id); }); requestRender(); }, { rootMargin: "-18% 0px -35% 0px", threshold: [0, .05, .25] }) : null;
     sections.forEach((section) => observer ? observer.observe(section) : state.visible.add(section.id));
@@ -214,7 +214,12 @@
     const canvas = $("#ambient-canvas"); const context = safeContext(canvas); if (!canvas || !context) return; let metrics = { width: 1, height: 1, dpr: 1 }; let particles = [];
     const reset = () => { metrics = resizeCanvas(canvas, context, 1.25); const count = clamp(Math.round((metrics.width * metrics.height) / 15000), 36, 110); particles = Array.from({ length: count }, () => ({ x: Math.random(), y: Math.random(), z: .2 + Math.random() * .8, speed: .012 + Math.random() * .045, drift: (Math.random() - .5) * .015, phase: Math.random() * TAU })); const scene = state.scenes.get("ambient"); if (scene) scene.dirty = true; requestRender(); };
     reset(); if ("ResizeObserver" in window) new ResizeObserver(reset).observe(canvas);
-    state.scenes.set("ambient", { id: "ambient", continuous: true, dirty: true, draw(time, delta) { const { width, height } = metrics; context.clearRect(0, 0, width, height); const glow = context.createRadialGradient(width * .6, height * .42, 0, width * .6, height * .42, Math.max(width, height) * .7); glow.addColorStop(0, "rgba(40, 150, 190, .11)"); glow.addColorStop(1, "rgba(1, 7, 12, 0)"); context.fillStyle = glow; context.fillRect(0, 0, width, height); context.save(); context.globalCompositeOperation = "screen"; particles.forEach((particle) => { if (!state.paused) { particle.y += particle.speed * delta / 1000; particle.x += particle.drift * delta / 1000; particle.phase += delta * .001; } if (particle.y > 1.08 || particle.x < -.08 || particle.x > 1.08) { particle.y = -.05; particle.x = Math.random(); } const x = particle.x * width; const y = particle.y * height; const radius = (1 + particle.z * 2.4) * (1 + Math.sin(particle.phase) * .12); const point = context.createRadialGradient(x, y, 0, x, y, radius * 4); point.addColorStop(0, `rgba(205, 250, 255, ${.25 + particle.z * .42})`); point.addColorStop(1, "rgba(70, 190, 230, 0)"); context.fillStyle = point; context.beginPath(); context.arc(x, y, radius * 4, 0, TAU); context.fill(); }); context.restore(); } });
+    // One pre-rendered glow sprite replaces a new radial gradient per particle
+    // per frame; the layer sits at low opacity, so 20fps is plenty.
+    const sprite = document.createElement("canvas"); sprite.width = sprite.height = 64;
+    { const sc = sprite.getContext("2d"); const g = sc.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(205, 250, 255, 1)"); g.addColorStop(1, "rgba(70, 190, 230, 0)"); sc.fillStyle = g; sc.fillRect(0, 0, 64, 64); }
+    let lastTime = 0;
+    state.scenes.set("ambient", { id: "ambient", continuous: true, dirty: true, frameInterval: 1000 / 20, draw(time) { const delta = clamp(time - lastTime, 0, 100); lastTime = time; const { width, height } = metrics; context.clearRect(0, 0, width, height); const glow = context.createRadialGradient(width * .6, height * .42, 0, width * .6, height * .42, Math.max(width, height) * .7); glow.addColorStop(0, "rgba(40, 150, 190, .11)"); glow.addColorStop(1, "rgba(1, 7, 12, 0)"); context.fillStyle = glow; context.fillRect(0, 0, width, height); context.save(); context.globalCompositeOperation = "screen"; particles.forEach((particle) => { if (!state.paused) { particle.y += particle.speed * delta / 1000; particle.x += particle.drift * delta / 1000; particle.phase += delta * .001; } if (particle.y > 1.08 || particle.x < -.08 || particle.x > 1.08) { particle.y = -.05; particle.x = Math.random(); } const x = particle.x * width; const y = particle.y * height; const radius = (1 + particle.z * 2.4) * (1 + Math.sin(particle.phase) * .12) * 4; context.globalAlpha = .25 + particle.z * .42; context.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2); }); context.restore(); } });
   }
 
   function createDeck(force = false) { const key = "desi.crystal.deck.v4"; if (!force) { try { const stored = JSON.parse(sessionStorage.getItem(key) || "null"); if (stored?.length === 6 && stored.every((id) => themeById.has(id))) return stored.map((id) => themeById.get(id)); } catch {} } const ids = themes.map((theme) => theme.id); for (let i = ids.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } const selected = ids.slice(0, 6); try { sessionStorage.setItem(key, JSON.stringify(selected)); } catch {} return selected.map((id) => themeById.get(id)); }
@@ -396,8 +401,134 @@
     if (!scene) return; bindRange("spiral-growth", (v) => `${(v / 100).toFixed(2)}×`, () => markDirty("spiral")); bindRange("spiral-turns", String, () => markDirty("spiral")); $("#golden-spiral")?.addEventListener("click", () => { $("#spiral-growth").value = 162; $("#spiral-growth").dispatchEvent(new Event("input")); });
   }
 
+  // Shared by the main thread (fallback) and the worker (via toString()).
+  function renderMandelbrot({ centerX, centerY, zoom, iterations, width, height }) {
+    const stops = [[0, 3, 9, 16], [.3, 8, 34, 50], [.55, 24, 104, 122], [.74, 78, 196, 204], [.88, 176, 240, 230], [1, 246, 238, 214]];
+    const lut = new Uint8ClampedArray(1024 * 3);
+    for (let i = 0; i < 1024; i += 1) {
+      const t = i / 1023;
+      let k = 0;
+      while (k < stops.length - 2 && t > stops[k + 1][0]) k += 1;
+      const [t0, r0, g0, b0] = stops[k];
+      const [t1, r1, g1, b1] = stops[k + 1];
+      const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
+      const e = f * f * (3 - 2 * f);
+      lut[i * 3] = r0 + (r1 - r0) * e;
+      lut[i * 3 + 1] = g0 + (g1 - g0) * e;
+      lut[i * 3 + 2] = b0 + (b1 - b0) * e;
+    }
+    const pixels = new Uint8ClampedArray(width * height * 4);
+    const smoothValues = new Float32Array(width * height);
+    const spanY = 2.7 / zoom;
+    const spanX = spanY * (width / height);
+    let minimum = iterations;
+    for (let py = 0; py < height; py += 1) {
+      const cy = centerY + (py / height - .5) * spanY;
+      for (let px = 0; px < width; px += 1) {
+        const cx = centerX + (px / width - .5) * spanX;
+        let x = 0, y = 0, x2 = 0, y2 = 0, n = 0;
+        while (x2 + y2 <= 4 && n < iterations) { y = 2 * x * y + cy; x = x2 - y2 + cx; x2 = x * x; y2 = y * y; n += 1; }
+        let smooth = -1;
+        if (n < iterations) {
+          smooth = Math.max(0, n + 1 - Math.log2(Math.log2(Math.max(2.0001, x2 + y2))));
+          if (smooth < minimum) minimum = smooth;
+        }
+        smoothValues[py * width + px] = smooth;
+      }
+    }
+    // Normalise against the earliest escape in this frame so deep zooms, where
+    // every point escapes late, keep the same contrast as the overview.
+    const range = Math.max(1, iterations - minimum);
+    for (let i = 0; i < smoothValues.length; i += 1) {
+      const index = i * 4;
+      const smooth = smoothValues[i];
+      if (smooth < 0) {
+        pixels[index] = 1; pixels[index + 1] = 4; pixels[index + 2] = 9;
+      } else {
+        const t = Math.pow(Math.min(1, (smooth - minimum) / range), .5);
+        const c = Math.round(t * 1023) * 3;
+        pixels[index] = lut[c]; pixels[index + 1] = lut[c + 1]; pixels[index + 2] = lut[c + 2];
+      }
+      pixels[index + 3] = 255;
+    }
+    return pixels;
+  }
+  function createFractalWorker() {
+    if (!("Worker" in window) || !("Blob" in window)) return null;
+    try {
+      const source = `const renderMandelbrot = ${renderMandelbrot.toString()};
+self.onmessage = ({ data }) => { const pixels = renderMandelbrot(data); self.postMessage({ id: data.id, key: data.key, width: data.width, height: data.height, pixels: pixels.buffer }, [pixels.buffer]); };`;
+      const url = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+      const worker = new Worker(url);
+      worker.addEventListener("error", () => worker.terminate(), { once: true });
+      return worker;
+    } catch {
+      return null;
+    }
+  }
   function setupFractal() {
-    const scene = registerScene("fractal", (scene) => { const { context, metrics, data } = scene; const { width, height } = metrics; const iterations = Number($("#fractal-iterations")?.value || 90); const centerX = data.centerX ?? -0.75; const centerY = data.centerY ?? 0; const zoom = data.zoom ?? 1; const sampleW = Math.min(620, Math.max(220, Math.round(width * .72))); const sampleH = Math.max(170, Math.round(sampleW * height / width)); const image = context.createImageData(sampleW, sampleH); const aspect = sampleW / sampleH; const spanY = 2.7 / zoom; const spanX = spanY * aspect; for (let py = 0; py < sampleH; py += 1) { const cy = centerY + (py / sampleH - .5) * spanY; for (let px = 0; px < sampleW; px += 1) { const cx = centerX + (px / sampleW - .5) * spanX; let x = 0, y = 0, n = 0; while (x * x + y * y <= 4 && n < iterations) { const nx = x * x - y * y + cx; y = 2 * x * y + cy; x = nx; n += 1; } const index = (py * sampleW + px) * 4; if (n === iterations) { image.data[index] = 2; image.data[index + 1] = 8; image.data[index + 2] = 17; image.data[index + 3] = 255; } else { const smooth = n + 1 - Math.log2(Math.log2(Math.max(2, x * x + y * y))); const hue = smooth / iterations; image.data[index] = 25 + 130 * Math.pow(hue, .75); image.data[index + 1] = 26 + 90 * Math.sin(hue * Math.PI); image.data[index + 2] = 72 + 180 * (1 - hue); image.data[index + 3] = 255; } } } const temp = document.createElement("canvas"); temp.width = sampleW; temp.height = sampleH; temp.getContext("2d").putImageData(image, 0, 0); context.clearRect(0, 0, width, height); context.imageSmoothingEnabled = true; context.drawImage(temp, 0, 0, width, height); const coords = $("#fractal-coords"); if (coords) coords.textContent = `X ${centerX.toFixed(4)} / Y ${centerY.toFixed(4)} / Z ${zoom.toFixed(2)}`; const status = $("#fractal-status"); if (status) status.textContent = "FIELD READY"; }, false);
+    // Escape-time iteration runs in a worker so deep zooms never freeze
+    // scrolling or input; the last finished image is reused for resizes.
+    let fractalWorker = createFractalWorker();
+    fractalWorker?.addEventListener("error", () => {
+      // e.g. a CSP that forbids blob: workers — fall back to the main thread.
+      fractalWorker = null;
+      fractalPendingKey = "";
+      markDirty("fractal");
+    }, { once: true });
+    const fractalBuffer = document.createElement("canvas");
+    const fractalBufferContext = fractalBuffer.getContext("2d");
+    let fractalJob = 0;
+    let fractalShownKey = "";
+    let fractalPendingKey = "";
+    const paintFractal = (scene) => {
+      const { context, metrics } = scene;
+      context.clearRect(0, 0, metrics.width, metrics.height);
+      if (!fractalBuffer.width) return;
+      context.imageSmoothingEnabled = true;
+      context.drawImage(fractalBuffer, 0, 0, metrics.width, metrics.height);
+    };
+    const acceptFractalImage = (scene, key, width, height, pixels) => {
+      if (fractalBuffer.width !== width || fractalBuffer.height !== height) {
+        fractalBuffer.width = width;
+        fractalBuffer.height = height;
+      }
+      fractalBufferContext.putImageData(new ImageData(pixels, width, height), 0, 0);
+      fractalShownKey = key;
+      paintFractal(scene);
+      const status = $("#fractal-status");
+      if (status) status.textContent = "FIELD READY";
+    };
+    const scene = registerScene("fractal", (scene) => {
+      const { metrics, data } = scene;
+      const { width, height } = metrics;
+      const iterations = Number($("#fractal-iterations")?.value || 90);
+      const centerX = data.centerX ?? -0.75;
+      const centerY = data.centerY ?? 0;
+      const zoom = data.zoom ?? 1;
+      const sampleW = Math.min(620, Math.max(220, Math.round(width * .72)));
+      const sampleH = Math.max(170, Math.round(sampleW * height / width));
+      const key = [sampleW, sampleH, centerX, centerY, zoom, iterations].join("|");
+      const coords = $("#fractal-coords");
+      if (coords) coords.textContent = `X ${centerX.toFixed(4)} / Y ${centerY.toFixed(4)} / Z ${zoom.toFixed(2)}`;
+      paintFractal(scene);
+      if (key === fractalShownKey || key === fractalPendingKey) return;
+      const job = { centerX, centerY, zoom, iterations, width: sampleW, height: sampleH };
+      if (fractalWorker) {
+        fractalPendingKey = key;
+        fractalJob += 1;
+        const status = $("#fractal-status");
+        if (status) status.textContent = "RENDERING…";
+        fractalWorker.postMessage({ id: fractalJob, key, ...job });
+        fractalWorker.onmessage = ({ data: result }) => {
+          if (result.id !== fractalJob) return;
+          fractalPendingKey = "";
+          acceptFractalImage(scene, result.key, result.width, result.height, new Uint8ClampedArray(result.pixels));
+        };
+      } else {
+        acceptFractalImage(scene, key, sampleW, sampleH, renderMandelbrot(job));
+      }
+    }, false);
     if (!scene) return; scene.data = { centerX: -0.75, centerY: 0, zoom: 1 }; bindRange("fractal-iterations", String, () => markDirty("fractal")); const canvas = scene.canvas; const zoomAt = (xRatio, yRatio, factor) => { const aspect = scene.metrics.width / scene.metrics.height; const spanY = 2.7 / scene.data.zoom; const spanX = spanY * aspect; scene.data.centerX += (xRatio - .5) * spanX; scene.data.centerY += (yRatio - .5) * spanY; scene.data.zoom *= factor; scene.dirty = true; }; canvas.addEventListener("click", (event) => { const rect = canvas.getBoundingClientRect(); zoomAt((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height, 2); }); const actions = { "zoom-in": () => { scene.data.zoom *= 1.6; scene.dirty = true; }, "zoom-out": () => { scene.data.zoom /= 1.6; scene.dirty = true; }, reset: () => { Object.assign(scene.data, { centerX: -0.75, centerY: 0, zoom: 1 }); scene.dirty = true; }, cardioid: () => { Object.assign(scene.data, { centerX: -0.28, centerY: 0, zoom: 2.6 }); scene.dirty = true; }, seahorse: () => { Object.assign(scene.data, { centerX: -0.743643, centerY: 0.131825, zoom: 90 }); scene.dirty = true; } }; $$('[data-fractal]').forEach((button) => button.addEventListener("click", () => actions[button.dataset.fractal]?.())); canvas.addEventListener("keydown", (event) => { const step = .18 / scene.data.zoom; if (event.key === "ArrowLeft") scene.data.centerX -= step; else if (event.key === "ArrowRight") scene.data.centerX += step; else if (event.key === "ArrowUp") scene.data.centerY -= step; else if (event.key === "ArrowDown") scene.data.centerY += step; else if (["+", "="].includes(event.key)) scene.data.zoom *= 1.5; else if (event.key === "-") scene.data.zoom /= 1.5; else if (event.key === "Home") Object.assign(scene.data, { centerX: -0.75, centerY: 0, zoom: 1 }); else return; event.preventDefault(); scene.dirty = true; requestRender(); });
   }
 
