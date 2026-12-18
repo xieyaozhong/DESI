@@ -27,7 +27,7 @@ jobs:
         run: |
           node --check script.js
           node --check desi-ten-worlds.js
-          node --check desi-crystal-assembly.js
+          node --check desi-crystal-solids.js
           node --check desi-visual-qa-final.js
           node --check desi-director-v4.js
           node --check desi-director-v6.js

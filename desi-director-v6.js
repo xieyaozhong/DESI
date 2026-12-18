@@ -81,7 +81,7 @@
       const link = existing || document.createElement("link");
       if (!existing) {
         link.rel = "stylesheet";
-        link.href = "./desi-director-v6.css?v=20260809-portfolio-r17";
+        link.href = "./desi-director-v6.css?v=20260809-portfolio-r18";
         link.dataset.desiDirectorV6 = "true";
         document.head.appendChild(link);
       }

@@ -32,7 +32,7 @@ styles.css                    基礎設計系統
 desi-portfolio-polish.css     作品集層級的版面與響應式收斂
 script.js                     入口與模組載入
 desi-ten-worlds.js            10 個數學場景、互動與渲染排程
-desi-crystal-assembly.js      14 碎片的幾何與組合物理
+desi-crystal-solids.js        24 枚共用碎片與十種立體幾何的 3D 重組
 desi-crystal-cinema.css       水晶表面、深度與光學樣式
 desi-director-v4/v6.*         轉場、視差與敘事導演層
 ```
@@ -56,7 +56,7 @@ python -m http.server 4173
 ```sh
 node --check script.js
 node --check desi-ten-worlds.js
-node --check desi-crystal-assembly.js
+node --check desi-crystal-solids.js
 node --check desi-director-v4.js
 node --check desi-director-v6.js
 node --test tests/smoke.test.mjs

@@ -145,23 +145,23 @@ const loadModule = (path, label) =>
   });
 
 const tenWorldsModule = loadModule(
-  "./desi-ten-worlds.js?v=20260809-portfolio-r17",
+  "./desi-ten-worlds.js?v=20260809-portfolio-r18",
   "DESI ten-worlds module",
 );
 const visualQaModule = loadModule(
-  "./desi-visual-qa-final.js?v=20260809-portfolio-r17",
+  "./desi-visual-qa-final.js?v=20260809-portfolio-r18",
   "DESI visual QA corrections",
 );
-const crystalAssemblyModule = loadModule(
-  "./desi-crystal-assembly.js?v=20260809-portfolio-r17",
-  "DESI crystal assembly animation",
+const crystalSolidsModule = loadModule(
+  "./desi-crystal-solids.js?v=20260809-portfolio-r18",
+  "DESI 3D crystal solids",
 );
 const directorV4Module = loadModule(
-  "./desi-director-v4.js?v=20260809-portfolio-r17",
+  "./desi-director-v4.js?v=20260809-portfolio-r18",
   "DESI unified WebGL cinematic director v4",
 );
 const directorV6Module = loadModule(
-  "./desi-director-v6.js?v=20260809-portfolio-r17",
+  "./desi-director-v6.js?v=20260809-portfolio-r18",
   "DESI cinematic aesthetic director v6",
 );
 
@@ -208,7 +208,7 @@ const installCrystalCinemaStyles = () => {
   }
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = "./desi-crystal-cinema.css?v=20260809-portfolio-r17";
+  link.href = "./desi-crystal-cinema.css?v=20260809-portfolio-r18";
   link.dataset.desiCrystalCinema = "true";
   link.addEventListener("load", alignHashTarget, { once: true });
   document.head.appendChild(link);
@@ -217,7 +217,7 @@ const installCrystalCinemaStyles = () => {
 Promise.allSettled([
   tenWorldsModule,
   visualQaModule,
-  crystalAssemblyModule,
+  crystalSolidsModule,
   directorV4Module,
   directorV6Module,
 ]).then(() => {
