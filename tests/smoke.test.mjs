@@ -59,7 +59,7 @@ test("every local stylesheet, script, icon, manifest, and preview referenced by 
   }
 });
 
-test("active entry pipeline uses one portfolio-r16 cache version", async () => {
+test("active entry pipeline uses one portfolio-r17 cache version", async () => {
   const entryFiles = [
     ["index.html", indexHtml],
     ["script.js", entryScript],
@@ -71,10 +71,10 @@ test("active entry pipeline uses one portfolio-r16 cache version", async () => {
   );
 
   assert.ok(versions.length >= 10, "expected versioned CSS and JavaScript entry assets");
-  assert.deepEqual([...new Set(versions)], ["20260809-portfolio-r16"]);
+  assert.deepEqual([...new Set(versions)], ["20260809-portfolio-r17"]);
 
   for (const [name, source] of entryFiles) {
-    assert.doesNotMatch(source, /portfolio-r(?:11|12|13|14|15)\b/, `${name} contains a stale pre-r16 entry reference`);
+    assert.doesNotMatch(source, /portfolio-r(?:11|12|13|14|15|16)\b/, `${name} contains a stale pre-r17 entry reference`);
   }
 });
 
@@ -147,4 +147,34 @@ test("crystal themes use internal facets and wait for a physical lock to reveal"
   assert.match(crystalCss, /crystal-glint-sweep/);
   assert.match(crystalCss, /#crystal-theme-rail:hover/);
   assert.match(polishCss, /body\.motion-paused \.hero-copy/);
+});
+
+test("entry modules are preloaded so they download in parallel with script.js", () => {
+  const imported = [...entryScript.matchAll(/loadModule\(\s*["']\.\/([^"'?]+\.js)\?v=[^"']+["']/g)].map((match) => match[1]);
+  assert.ok(imported.length >= 5, "expected script.js to load the scene modules");
+  for (const file of imported) {
+    assert.match(
+      indexHtml,
+      new RegExp(`<link\\s+rel=["']modulepreload["']\\s+href=["']\\./${file.replace(/[.]/g, "\\.")}\\?v=20260809-portfolio-r17["']`),
+      `${file} should be modulepreloaded with the same versioned URL script.js imports`,
+    );
+  }
+});
+
+test("render loops stay cheap: cached style writes, capped WebGL, worker fractal", async () => {
+  const [directorV4, directorV6] = await Promise.all([
+    readProjectFile("desi-director-v4.js"),
+    readProjectFile("desi-director-v6.js"),
+  ]);
+  for (const [name, source] of [["desi-director-v4.js", directorV4], ["desi-director-v6.js", directorV6]]) {
+    assert.match(source, /const setVar = \(element, name, value\)/, `${name} should cache custom-property writes`);
+    assert.doesNotMatch(source, /root\.style\.setProperty\(/, `${name} should not write root properties every frame`);
+  }
+  assert.match(directorV4, /GL_FRAME_INTERVAL\s*=\s*1000 \/ 30/);
+  assert.match(directorV4, /uniform vec3 uGrade;/);
+  assert.doesNotMatch(directorV6, /canvas\.style\.filter\s*=/, "the colour grade belongs in the shader, not a per-frame CSS filter");
+  assert.match(directorV6, /const settled =/, "the v6 loop should sleep once motion has settled");
+  assert.match(tenWorlds, /function createFractalWorker\(\)/);
+  assert.match(tenWorlds, /new Worker\(url\)/);
+  assert.match(polishCss, /body\.desi-v6-cinema \.lab-panel,[\s\S]*?filter:\s*none !important/);
 });

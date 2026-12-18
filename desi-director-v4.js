@@ -5,6 +5,26 @@
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
   const lerp = (a, b, amount) => a + (b - a) * amount;
+  // Custom-property writes invalidate style for the whole subtree (the root
+  // element means the whole page), so only write values that changed.
+  const styleCache = new WeakMap();
+  const setVar = (element, name, value) => {
+    let cache = styleCache.get(element);
+    if (!cache) styleCache.set(element, (cache = new Map()));
+    if (cache.get(name) === value) return;
+    cache.set(name, value);
+    element.style.setProperty(name, value);
+  };
+  // The background is cinematic atmosphere seen through vignettes and grain at
+  // reduced opacity: 30fps and a reduced internal resolution are visually
+  // indistinguishable but cost a fraction of the GPU time.
+  const GL_FRAME_INTERVAL = 1000 / 30;
+  const GL_ARCHIVE_FRAME_INTERVAL = 1000 / 20;
+  const lowPowerDevice = (() => {
+    const cores = navigator.hardwareConcurrency || 8;
+    const memory = navigator.deviceMemory || 8;
+    return cores <= 4 || memory <= 4 || Boolean(navigator.connection?.saveData);
+  })();
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = matchMedia("(pointer: fine)");
 
@@ -61,7 +81,10 @@
     width: 0,
     height: 0,
     dpr: 1,
-    quality: innerWidth < 760 ? 0 : 2,
+    quality: innerWidth < 760 || lowPowerDevice ? 0 : 2,
+    lastDraw: 0,
+    grade: [1, 1, 1],
+    cursorVisible: true,
     frameSamples: [],
     paused: false,
     hidden: document.hidden,
@@ -87,6 +110,7 @@
   uniform vec2 uPointer;
   uniform vec3 uAccent;
   uniform float uQuality;
+  uniform vec3 uGrade;
 
   #define PI 3.14159265359
   #define MAX_CRYSTAL_STEPS 68
@@ -355,7 +379,14 @@
     return col;
   }
 
-  void main(){outColor=vec4(renderScene(gl_FragCoord.xy),1.0);}`;
+  vec3 grade(vec3 c){
+    c=(c-.5)*uGrade.x+.5;
+    c*=uGrade.y;
+    float l=dot(c,vec3(.2126,.7152,.0722));
+    return clamp(mix(vec3(l),c,uGrade.z),0.0,1.0);
+  }
+
+  void main(){outColor=vec4(grade(renderScene(gl_FragCoord.xy)),1.0);}`;
 
   function bootstrapCover() {
     const style = document.createElement("style");
@@ -372,7 +403,7 @@
       const link = existing || document.createElement("link");
       if (!existing) {
         link.rel = "stylesheet";
-        link.href = "./desi-director-v4.css?v=20260809-portfolio-r16";
+        link.href = "./desi-director-v4.css?v=20260809-portfolio-r17";
         link.dataset.desiDirectorV4 = "true";
         document.head.appendChild(link);
       }
@@ -461,6 +492,7 @@
       pointer: gl.getUniformLocation(state.program, "uPointer"),
       accent: gl.getUniformLocation(state.program, "uAccent"),
       quality: gl.getUniformLocation(state.program, "uQuality"),
+      grade: gl.getUniformLocation(state.program, "uGrade"),
     };
     gl.useProgram(state.program);
     gl.bindVertexArray(gl.createVertexArray());
@@ -477,7 +509,7 @@
   function resize() {
     if (!state.canvas || !state.gl) return;
     const mobile = innerWidth < 760;
-    const caps = mobile ? [0.72, 0.86, 1] : [0.88, 1.08, 1.32];
+    const caps = mobile ? [0.6, 0.7, 0.8] : [0.75, 0.88, 1];
     state.dpr = Math.min(devicePixelRatio || 1, caps[state.quality]);
     const width = Math.max(1, Math.round(innerWidth * state.dpr));
     const height = Math.max(1, Math.round(innerHeight * state.dpr));
@@ -693,18 +725,20 @@
 
   function updateSectionProgress() {
     const center = innerHeight * .5;
-    const active = state.sections[state.activeIndex];
-    if (active) {
-      const rect = active.getBoundingClientRect();
-      state.sceneLocalTarget = clamp((center - rect.top) / Math.max(1, rect.height));
+    // Batch layout reads before any style writes (avoids forced sync layouts).
+    const rects = state.sections.map((section) => section.getBoundingClientRect());
+    const activeRect = rects[state.activeIndex];
+    if (activeRect) {
+      state.sceneLocalTarget = clamp((center - activeRect.top) / Math.max(1, activeRect.height));
     }
-    for (const section of state.sections) {
-      const rect = section.getBoundingClientRect();
+    for (let index = 0; index < state.sections.length; index += 1) {
+      const section = state.sections[index];
+      const rect = rects[index];
       if (rect.bottom < -innerHeight || rect.top > innerHeight * 2) continue;
       const local = clamp((center - rect.top) / Math.max(1, rect.height));
       const focus = clamp(1 - Math.abs((rect.top + rect.height * .5 - center) / (innerHeight * .88)));
-      section.style.setProperty("--desi-v4-local", local.toFixed(4));
-      section.style.setProperty("--desi-v4-focus", focus.toFixed(4));
+      setVar(section, "--desi-v4-local", local.toFixed(3));
+      setVar(section, "--desi-v4-focus", focus.toFixed(3));
     }
   }
 
@@ -714,7 +748,7 @@
     if (state.frameSamples.length < 120) return;
     const average = state.frameSamples.reduce((sum, value) => sum + value, 0) / state.frameSamples.length;
     state.frameSamples.length = 0;
-    if (average > 25 && state.quality > 0) {
+    if (average > 22 && state.quality > 0) {
       state.quality -= 1;
       resize();
     } else if (average < 16.2 && state.quality < 2 && innerWidth >= 760) {
@@ -747,19 +781,39 @@
 
     updateSectionProgress();
     const root = document.documentElement;
-    root.style.setProperty("--desi-v4-velocity", Math.min(1, Math.abs(state.velocity)).toFixed(4));
-    root.style.setProperty("--desi-v4-scroll", state.scroll.toFixed(4));
-    root.style.setProperty("--desi-v4-transition", state.transition.toFixed(4));
-    root.style.setProperty("--desi-v4-cursor-x", `${state.cursorX}px`);
-    root.style.setProperty("--desi-v4-cursor-y", `${state.cursorY}px`);
+    // Velocity only drives the v4 scanlines/letterbox, which the v6 gallery
+    // layer replaces; skip the page-wide restyle when nothing reads it.
+    if (!document.body.classList.contains("desi-v6-cinema")) {
+      setVar(root, "--desi-v4-velocity", Math.min(1, Math.abs(state.velocity)).toFixed(3));
+    }
+    if (state.cursorVisible) {
+      setVar(root, "--desi-v4-cursor-x", `${state.cursorX.toFixed(1)}px`);
+      setVar(root, "--desi-v4-cursor-y", `${state.cursorY.toFixed(1)}px`);
+    }
+
+    // The custom cursor is hidden once the v6 gallery layer is active.
+    state.cursorVisible = finePointer.matches && !document.body.classList.contains("desi-v6-cinema");
+    const archive = document.body.classList.contains("is-crystal-archive");
+    const drawInterval = archive ? GL_ARCHIVE_FRAME_INTERVAL : GL_FRAME_INTERVAL;
+    const gradeTarget = archive
+      ? [1.02, 0.62, 0.46]
+      : [
+          window.__desiGrade?.contrast ?? 1,
+          window.__desiGrade?.brightness ?? 1,
+          window.__desiGrade?.saturation ?? 1,
+        ];
+    state.grade = state.grade.map((value, index) => lerp(value, gradeTarget[index], .08));
 
     if (
       state.gl &&
       state.program &&
       !state.hidden &&
       !state.paused &&
-      !reducedMotion.matches
+      !reducedMotion.matches &&
+      now - state.lastDraw >= drawInterval - 2
     ) {
+      const drawGap = state.lastDraw ? now - state.lastDraw : drawInterval;
+      state.lastDraw = now;
       const gl = state.gl;
       gl.useProgram(state.program);
       gl.uniform2f(state.uniforms.resolution, state.width, state.height);
@@ -772,8 +826,9 @@
       gl.uniform2f(state.uniforms.pointer, state.pointerX, state.pointerY);
       gl.uniform3f(state.uniforms.accent, state.accent[0], state.accent[1], state.accent[2]);
       gl.uniform1f(state.uniforms.quality, state.quality === 0 ? 0 : 1);
+      gl.uniform3f(state.uniforms.grade, state.grade[0], state.grade[1], state.grade[2]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      adaptQuality(frameTime);
+      adaptQuality(Math.max(frameTime, drawGap - drawInterval + 16.7));
     }
 
     if (!state.paused && !reducedMotion.matches && !state.hidden) requestRender();

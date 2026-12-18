@@ -704,3 +704,123 @@ body.motion-paused .chapter-grid {
     opacity: .42;
   }
 }
+
+/* ------------------------------------------------------------------
+   Performance + readability pass (r17)
+   ------------------------------------------------------------------ */
+
+/* The WebGL director grades its own pixels in the shader, so the full-screen
+   canvas no longer carries a CSS filter that would cost an extra pass on every
+   frame it redraws. */
+#desi-director-webgl-v4,
+body.desi-v6-cinema #desi-director-webgl-v4,
+body.is-crystal-archive #desi-director-webgl-v4 {
+  filter: none !important;
+  will-change: transform;
+  transition: opacity .7s ease;
+}
+
+/* Off-centre sections fade gently instead of blurring: blur filters on panels
+   that contain live canvases are expensive and make text hard to read. */
+body.desi-v6-cinema .chapter-copy,
+body.desi-v6-cinema .lab-panel,
+body.desi-v6-cinema .closing-inner,
+body.desi-v6-cinema .desi-world-divider-inner {
+  filter: none !important;
+  transition: opacity .16s linear !important;
+  will-change: opacity, transform;
+}
+
+/* The bloom is already a soft radial gradient; a 24px blur over the whole
+   viewport added cost without visible softness. */
+body.desi-v6-cinema .desi-v6-bloom {
+  filter: none !important;
+  background:
+    radial-gradient(circle at calc(62% + var(--v6-x)) calc(36% + var(--v6-y)), rgba(var(--v6-rgb), .085), transparent 27%),
+    linear-gradient(90deg, transparent 5%, rgba(232, 247, 252, .018) 50%, transparent 95%) !important;
+}
+
+/* Balanced line breaks keep short CJK headings from leaving a lone glyph. */
+h1,
+h2,
+.closing h2 em {
+  text-wrap: balance;
+}
+
+/* Balancing stops at a forced <br>, so the second line balances on its own. */
+.closing h2 em {
+  display: inline-block;
+}
+
+/* Legible minimum sizes for text people actually read or press. Purely
+   decorative telemetry (aria-hidden) keeps its micro-type. */
+body.desi-v6-cinema .chapter-nav a,
+body.desi-v6-cinema .motion-toggle .motion-label {
+  font-size: 11px !important;
+}
+
+body.desi-v6-cinema .source-link {
+  font-size: 10.5px !important;
+}
+
+body.desi-v6-cinema .brand small {
+  font-size: 8.5px !important;
+}
+
+body.desi-v6-cinema .button,
+body.desi-v6-cinema .chip,
+body.desi-v6-cinema .tool-button {
+  font-size: max(11.5px, .72rem) !important;
+}
+
+body.desi-v6-cinema .hero-proof span,
+body.desi-v6-cinema .system-metrics dd {
+  font-size: 9.5px !important;
+}
+
+body.desi-v6-cinema #crystal-theme-rail button,
+body.desi-v6-cinema #crystal-theme-rail button > span,
+body.desi-v6-cinema #crystal-theme-rail button > small {
+  font-size: 10.5px !important;
+}
+
+body.desi-v6-cinema .challenge > span,
+body.desi-v6-cinema .lesson-result strong {
+  font-size: 10.5px !important;
+}
+
+body.desi-v6-cinema .control > span {
+  font-size: max(11.5px, .72rem) !important;
+}
+
+body.desi-v6-cinema .control > span small {
+  font-size: 8.5px !important;
+}
+
+body.desi-v6-cinema .control output {
+  font-size: 12px !important;
+}
+
+body.desi-v6-cinema .render-status {
+  font-size: 9px !important;
+}
+
+body.desi-v6-cinema .site-footer,
+body.desi-v6-cinema .site-footer a {
+  font-size: 10px !important;
+}
+
+body.desi-v6-cinema .eyebrow,
+body.desi-v6-cinema .eyebrow span {
+  font-size: 10px !important;
+}
+
+body.desi-v6-cinema .formula small {
+  font-size: 11px !important;
+}
+
+/* When the chapter nav is hidden on narrower screens, keep the header
+   actions pinned to the right column instead of drifting to the centre. */
+.site-header .header-actions {
+  grid-column: -2;
+}

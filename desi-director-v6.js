@@ -5,6 +5,17 @@
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
   const lerp = (a, b, amount) => a + (b - a) * amount;
+  // Writing a custom property invalidates style for the element's subtree, so
+  // only touch the DOM when the serialized value actually changes.
+  const styleCache = new WeakMap();
+  const setVar = (element, name, value) => {
+    let cache = styleCache.get(element);
+    if (!cache) styleCache.set(element, (cache = new Map()));
+    if (cache.get(name) === value) return;
+    cache.set(name, value);
+    element.style.setProperty(name, value);
+  };
+  const SETTLE_EPSILON = 0.0015;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = matchMedia("(pointer: fine)");
 
@@ -59,6 +70,7 @@
     pointerTargetX: 0,
     pointerTargetY: 0,
     focus: 0,
+    fast: false,
     suspended: false,
   };
 
@@ -69,7 +81,7 @@
       const link = existing || document.createElement("link");
       if (!existing) {
         link.rel = "stylesheet";
-        link.href = "./desi-director-v6.css?v=20260809-portfolio-r16";
+        link.href = "./desi-director-v6.css?v=20260809-portfolio-r17";
         link.dataset.desiDirectorV6 = "true";
         document.head.appendChild(link);
       }
@@ -248,12 +260,14 @@
         (event) => {
           state.pointerTargetX = (event.clientX / innerWidth - 0.5) * 2;
           state.pointerTargetY = (event.clientY / innerHeight - 0.5) * 2;
+          requestFrame();
         },
         { passive: true },
       );
       addEventListener("pointerleave", () => {
         state.pointerTargetX = 0;
         state.pointerTargetY = 0;
+        requestFrame();
       }, { passive: true });
     }
     $("#motion-toggle")?.addEventListener("click", () => setTimeout(requestFrame, 0));
@@ -285,8 +299,11 @@
     const center = innerHeight * 0.52;
     let best = { section: state.sections[0], index: 0, distance: Infinity, focus: 0 };
 
+    // Read every rect first, then write: interleaving reads with style writes
+    // forces a synchronous style + layout pass for each section.
+    const rects = state.sections.map((section) => section.getBoundingClientRect());
     state.sections.forEach((section, index) => {
-      const rect = section.getBoundingClientRect();
+      const rect = rects[index];
       if (rect.bottom < -innerHeight || rect.top > innerHeight * 2) return;
       const local = clamp((center - rect.top) / Math.max(1, rect.height));
       const isStickyArchive =
@@ -299,22 +316,18 @@
       const focus = isStickyArchive
         ? 1
         : clamp(1 - distance / (innerHeight * 0.88));
-      const opacity = 0.14 + focus * 0.86;
-      const blur = (1 - focus) * 5.2;
+      // Off-centre sections fade gently but are never blurred: blur filters on
+      // panels that contain live canvases are expensive and hurt legibility.
+      const opacity = 0.42 + focus * 0.58;
       const translate = (0.5 - local) * 72;
       const scale = 0.987 + focus * 0.013;
-      const brightness = 0.78 + focus * 0.22;
       const archiveOpacity = 0.22 + focus * 0.78;
       const crystalBrightness = 0.88 + focus * 0.18;
-      section.style.setProperty("--v6-local", local.toFixed(4));
-      section.style.setProperty("--v6-focus", focus.toFixed(4));
-      section.style.setProperty("--v6-opacity", opacity.toFixed(4));
-      section.style.setProperty("--v6-blur", `${blur.toFixed(2)}px`);
-      section.style.setProperty("--v6-shift", `${translate.toFixed(2)}px`);
-      section.style.setProperty("--v6-scale", scale.toFixed(4));
-      section.style.setProperty("--v6-brightness", brightness.toFixed(4));
-      section.style.setProperty("--v6-archive-opacity", archiveOpacity.toFixed(4));
-      section.style.setProperty("--v6-crystal-brightness", crystalBrightness.toFixed(4));
+      setVar(section, "--v6-opacity", opacity.toFixed(3));
+      setVar(section, "--v6-shift", `${translate.toFixed(1)}px`);
+      setVar(section, "--v6-scale", scale.toFixed(4));
+      setVar(section, "--v6-archive-opacity", archiveOpacity.toFixed(3));
+      setVar(section, "--v6-crystal-brightness", crystalBrightness.toFixed(3));
       if (distance < best.distance) best = { section, index, distance, focus };
     });
 
@@ -329,12 +342,20 @@
     const scale = 1.002 + speed * (mobile ? 0.002 : 0.011);
     const x = mobile ? 0 : state.pointerX * 4.5 + state.velocity * 1.6;
     const y = mobile ? 0 : state.pointerY * 3.2;
-    const blur = mobile ? 0 : speed * 0.28;
-    const contrast = 1.025 + speed * 0.055;
-    const brightness = 0.93 + state.focus * 0.07;
-    const saturation = 0.76 + state.focus * 0.15;
-    canvas.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)})`;
-    canvas.style.filter = `contrast(${contrast.toFixed(3)}) brightness(${brightness.toFixed(3)}) saturate(${saturation.toFixed(3)}) blur(${blur.toFixed(2)}px)`;
+    // The colour grade used to be a per-frame CSS filter on a full-screen canvas
+    // (an extra full-screen pass every frame). It is now applied inside the shader.
+    window.__desiGrade = {
+      contrast: 1.025 + speed * 0.055,
+      brightness: 0.93 + state.focus * 0.07,
+      saturation: 0.76 + state.focus * 0.15,
+    };
+    const transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${scale.toFixed(4)})`;
+    const cache = styleCache.get(canvas) || new Map();
+    styleCache.set(canvas, cache);
+    if (cache.get("__transform") !== transform) {
+      cache.set("__transform", transform);
+      canvas.style.transform = transform;
+    }
   }
 
   function requestFrame() {
@@ -352,34 +373,71 @@
     state.velocity = lerp(state.velocity, paused ? 0 : clamp(delta / 46, -1.8, 1.8), 0.13);
     state.pointerX = lerp(state.pointerX, paused ? 0 : state.pointerTargetX, 0.055);
     state.pointerY = lerp(state.pointerY, paused ? 0 : state.pointerTargetY, 0.055);
+    const previousFocus = state.focus;
 
     updateSectionFocus();
 
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     const progress = clamp(currentY / maxScroll);
     const speed = Math.min(1, Math.abs(state.velocity));
+    // Custom properties inherit, so a change on <html> restyles every element
+    // on the page. Each value is written on the element that consumes it.
     const root = document.documentElement;
-    root.style.setProperty("--v6-progress", progress.toFixed(5));
-    root.style.setProperty("--v6-speed", speed.toFixed(4));
-    root.style.setProperty("--v6-focus-global", state.focus.toFixed(4));
-    root.style.setProperty("--v6-x", `${(state.pointerX * 18).toFixed(2)}px`);
-    root.style.setProperty("--v6-y", `${(state.pointerY * 12).toFixed(2)}px`);
-    root.style.setProperty("--v6-hero-x", `${(state.pointerX * -2.88).toFixed(2)}px`);
-    root.style.setProperty("--v6-hero-y", `${(state.pointerY * -1.44).toFixed(2)}px`);
-    root.style.setProperty("--v6-object-x", `${(state.pointerX * 7.56).toFixed(2)}px`);
-    root.style.setProperty("--v6-object-y", `${(state.pointerY * 3.6).toFixed(2)}px`);
-    root.style.setProperty("--v6-copy-x", `${(state.pointerX * -0.81).toFixed(2)}px`);
-    root.style.setProperty("--v6-panel-x", `${(state.pointerX * 0.63).toFixed(2)}px`);
-    root.style.setProperty("--v6-streak-a", `${(state.pointerX * 14.4).toFixed(2)}px`);
-    root.style.setProperty("--v6-streak-b", `${(state.pointerX * -9.9).toFixed(2)}px`);
-    root.style.setProperty("--v6-dir", state.velocity < 0 ? "-1" : "1");
-    root.style.setProperty("--v6-letterbox", `${(speed * 4.5).toFixed(2)}vh`);
-    root.style.setProperty("--v6-grade-top", (0.11 + speed * 0.1).toFixed(4));
-    root.style.setProperty("--v6-grade-bottom", (0.38 + speed * 0.14).toFixed(4));
-    root.style.setProperty("--v6-bloom-opacity", (0.08 + state.focus * 0.11).toFixed(4));
-    root.style.setProperty("--v6-foreground-opacity", (0.2 + speed * 0.25).toFixed(4));
-    document.body.classList.toggle("desi-v6-fast", speed > 0.53);
+    const layers = state.layers || (state.layers = {
+      grade: $(".desi-v6-grade"),
+      bloom: $(".desi-v6-bloom"),
+      foreground: $(".desi-v6-foreground"),
+      progress: $(".desi-v6-progress"),
+      hero: $("#top"),
+    });
+    const pointerX = `${(state.pointerX * 18).toFixed(1)}px`;
+    const pointerY = `${(state.pointerY * 12).toFixed(1)}px`;
+    if (layers.progress) setVar(layers.progress, "--v6-progress", progress.toFixed(4));
+    if (layers.grade) {
+      setVar(layers.grade, "--v6-x", pointerX);
+      setVar(layers.grade, "--v6-y", pointerY);
+      setVar(layers.grade, "--v6-letterbox", `${(speed * 4.5).toFixed(2)}vh`);
+      setVar(layers.grade, "--v6-grade-top", (0.11 + speed * 0.1).toFixed(3));
+      setVar(layers.grade, "--v6-grade-bottom", (0.38 + speed * 0.14).toFixed(3));
+    }
+    if (layers.bloom) {
+      setVar(layers.bloom, "--v6-x", pointerX);
+      setVar(layers.bloom, "--v6-y", pointerY);
+      setVar(layers.bloom, "--v6-bloom-opacity", (0.08 + state.focus * 0.11).toFixed(3));
+    }
+    if (layers.foreground) {
+      setVar(layers.foreground, "--v6-foreground-opacity", (0.2 + speed * 0.25).toFixed(3));
+      setVar(layers.foreground, "--v6-streak-a", `${(state.pointerX * 14.4).toFixed(1)}px`);
+      setVar(layers.foreground, "--v6-streak-b", `${(state.pointerX * -9.9).toFixed(1)}px`);
+    }
+    if (layers.hero) {
+      setVar(layers.hero, "--v6-hero-x", `${(state.pointerX * -2.88).toFixed(1)}px`);
+      setVar(layers.hero, "--v6-hero-y", `${(state.pointerY * -1.44).toFixed(1)}px`);
+      setVar(layers.hero, "--v6-object-x", `${(state.pointerX * 7.56).toFixed(1)}px`);
+      setVar(layers.hero, "--v6-object-y", `${(state.pointerY * 3.6).toFixed(1)}px`);
+    }
+    // Pointer-only parallax shared by every chapter; unchanged while scrolling.
+    setVar(root, "--v6-copy-x", `${(state.pointerX * -0.81).toFixed(1)}px`);
+    setVar(root, "--v6-panel-x", `${(state.pointerX * 0.63).toFixed(1)}px`);
+    const fast = speed > 0.53;
+    if (fast !== state.fast) {
+      state.fast = fast;
+      document.body.classList.toggle("desi-v6-fast", fast);
+    }
     updateCanvas(speed);
+
+    // Sleep once scroll, pointer and focus easing have converged. Scroll,
+    // pointer, resize and visibility events wake the loop again.
+    const settled =
+      delta === 0 &&
+      Math.abs(state.velocity) < SETTLE_EPSILON &&
+      Math.abs(state.pointerX - (paused ? 0 : state.pointerTargetX)) < SETTLE_EPSILON &&
+      Math.abs(state.pointerY - (paused ? 0 : state.pointerTargetY)) < SETTLE_EPSILON &&
+      Math.abs(state.focus - previousFocus) < SETTLE_EPSILON * 0.5;
+    if (settled) {
+      state.velocity = 0;
+      return;
+    }
     if (!paused && !reducedMotion.matches && !document.hidden) requestFrame();
   }
 
