@@ -3,16 +3,17 @@ import { access, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import vm from "node:vm";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readProjectFile = (relativePath) =>
   readFile(path.join(projectRoot, relativePath), "utf8");
 
-const [indexHtml, entryScript, crystalAssembly, tenWorlds, crystalCss, polishCss] =
+const [indexHtml, entryScript, crystalSolids, tenWorlds, crystalCss, polishCss] =
   await Promise.all([
     readProjectFile("index.html"),
     readProjectFile("script.js"),
-    readProjectFile("desi-crystal-assembly.js"),
+    readProjectFile("desi-crystal-solids.js"),
     readProjectFile("desi-ten-worlds.js"),
     readProjectFile("desi-crystal-cinema.css"),
     readProjectFile("desi-portfolio-polish.css"),
@@ -71,7 +72,7 @@ test("active entry pipeline uses one portfolio-r17 cache version", async () => {
   );
 
   assert.ok(versions.length >= 10, "expected versioned CSS and JavaScript entry assets");
-  assert.deepEqual([...new Set(versions)], ["20260809-portfolio-r17"]);
+  assert.deepEqual([...new Set(versions)], ["20260809-portfolio-r18"]);
 
   for (const [name, source] of entryFiles) {
     assert.doesNotMatch(source, /portfolio-r(?:11|12|13|14|15|16)\b/, `${name} contains a stale pre-r17 entry reference`);
@@ -94,35 +95,37 @@ function polygonArea(points) {
   }, 0)) / 2;
 }
 
-test("the fourteen physical facets exactly cover the crystal outline", () => {
-  const outline = readPointArray(crystalAssembly, "CRYSTAL_OUTLINE");
-  const inner = readPointArray(crystalAssembly, "CRYSTAL_INNER");
-  const centerMatch = crystalAssembly.match(/const\s+CRYSTAL_CENTER\s*=\s*\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]/);
-  assert.ok(centerMatch, "could not find CRYSTAL_CENTER");
-  const center = [Number(centerMatch[1]), Number(centerMatch[2])];
-
-  assert.equal(outline.length, 7);
-  assert.equal(inner.length, 7);
-
-  const fragments = outline.flatMap((vertex, index) => {
-    const next = outline[(index + 1) % outline.length];
-    const innerPoint = inner[index];
-    const innerNext = inner[(index + 1) % inner.length];
-    return [
-      [vertex, next, innerNext, innerPoint],
-      [center, innerPoint, innerNext],
-    ];
-  });
-
-  assert.equal(fragments.length, 14);
-  const fragmentArea = fragments.reduce((sum, fragment) => sum + polygonArea(fragment), 0);
-  const outlineArea = polygonArea(outline);
-  assert.ok(
-    Math.abs(fragmentArea - outlineArea) < 1e-9,
-    `facet area ${fragmentArea} must equal outline area ${outlineArea}`,
-  );
-  assert.match(crystalAssembly, /CRYSTAL_OUTLINE\.flatMap/);
-  assert.match(crystalAssembly, /kind:\s*half\s*\?\s*["']core["']\s*:\s*["']rim["']/);
+test("one batch of 24 shards forms ten closed, outward-facing solids", () => {
+  const sandbox = { window: {} };
+  vm.runInNewContext(crystalSolids, sandbox);
+  const { buildSolids, SHARD_COUNT, assign } = sandbox.window.DesiCrystalSolids;
+  assert.equal(SHARD_COUNT, 24);
+  const solids = buildSolids();
+  const shapes = ["wave", "orbit", "spiral", "fractal", "modular", "fourier", "lorenz", "cellular", "ulam", "rose"];
+  assert.deepEqual(Object.keys(solids).sort(), [...shapes].sort());
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  for (const shape of shapes) {
+    const { tris, zh, en } = solids[shape];
+    assert.ok(zh && en, `${shape} needs a display name`);
+    assert.equal(tris.length, SHARD_COUNT, `${shape} must use every shard exactly once`);
+    let volume = 0;
+    const areaVector = [0, 0, 0];
+    for (const tri of tris) {
+      const doubled = cross(sub(tri[1], tri[0]), sub(tri[2], tri[0]));
+      assert.ok(Math.hypot(...doubled) / 2 > 0.05, `${shape} has a degenerate shard`);
+      volume += dot(tri[0], cross(tri[1], tri[2])) / 6;
+      areaVector[0] += doubled[0];
+      areaVector[1] += doubled[1];
+      areaVector[2] += doubled[2];
+    }
+    assert.ok(volume > 0.2, `${shape} must be oriented outward (volume ${volume})`);
+    // A closed, consistently oriented surface has area vectors that cancel out.
+    assert.ok(Math.hypot(...areaVector) < 1e-9, `${shape} is not a closed surface`);
+  }
+  assert.deepEqual([...assign([[4, 1, 3], [2, 0, 5], [3, 2, 2]])], [1, 0, 2]);
+  assert.match(crystalSolids, /new CustomEvent\(["']crystal:assembled["']/);
 });
 
 test("interactive crystal controls expose state and reduced-motion fallbacks", () => {
@@ -131,7 +134,7 @@ test("interactive crystal controls expose state and reduced-motion fallbacks", (
   assert.match(tenWorlds, /setAttribute\(["']role["'],\s*["']group["']\)/);
   assert.match(tenWorlds, /setAttribute\(["']aria-pressed["']/);
   assert.match(tenWorlds, /setAttribute\(["']aria-current["']/);
-  assert.match(crystalAssembly, /matchMedia\([\s\S]*?prefers-reduced-motion:\s*reduce/);
+  assert.match(crystalSolids, /matchMedia\(["']\(prefers-reduced-motion: reduce\)["']\)/);
   assert.match(crystalCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(polishCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
@@ -141,7 +144,6 @@ test("crystal themes use internal facets and wait for a physical lock to reveal"
   assert.match(tenWorlds, /dataset\.topicState\s*=\s*["']sealed["']/);
   assert.match(tenWorlds, /passage\.style\.setProperty\(["']--crystal-rgb["']/);
   assert.match(tenWorlds, /addEventListener\(["']crystal:assembled["'],\s*revealCrystalTopic\)/);
-  assert.match(crystalAssembly, /new CustomEvent\(["']crystal:assembled["']/);
   assert.match(crystalCss, /\[data-topic-state=["']sealed["']\]/);
   assert.match(crystalCss, /crystal-lock-pulse/);
   assert.match(crystalCss, /crystal-glint-sweep/);
@@ -155,7 +157,7 @@ test("entry modules are preloaded so they download in parallel with script.js", 
   for (const file of imported) {
     assert.match(
       indexHtml,
-      new RegExp(`<link\\s+rel=["']modulepreload["']\\s+href=["']\\./${file.replace(/[.]/g, "\\.")}\\?v=20260809-portfolio-r17["']`),
+      new RegExp(`<link\\s+rel=["']modulepreload["']\\s+href=["']\\./${file.replace(/[.]/g, "\\.")}\\?v=20260809-portfolio-r18["']`),
       `${file} should be modulepreloaded with the same versioned URL script.js imports`,
     );
   }

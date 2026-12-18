@@ -279,7 +279,7 @@
       "#crystal-signal": theme.signal,
       "#crystal-description": theme.description,
       "#crystal-face": `FACE ${sequence} / 06`,
-      "#crystal-depth": `FACETS / 14 · ${(index / 5).toFixed(2)}`,
+      "#crystal-depth": `SHARDS / 24 · ${(index / 5).toFixed(2)}`,
       "#crystal-phase": `SHAPE / ${theme.shape.toUpperCase()}`,
     };
     Object.entries(fields).forEach(([selector, value]) => {
