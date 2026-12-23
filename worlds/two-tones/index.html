@@ -198,9 +198,11 @@ document.addEventListener('visibilitychange',audio);
 const T=THREE;let R=null;try{R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})}catch{}
 if(R){R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setClearColor(0,0);R.setPixelRatio(1);R.setScissorTest(true)}
 let RW=0,RH=0;
+/* shaders are built in the background, and a scene shows up once its own are ready */
+const built=new Map(),later=[],prep=(scene,cam)=>{if(!built.has(scene)){built.set(scene,false);const go=()=>{built.set(scene,true);for(const l of loops)l.dirty=true;wake();setTimeout(()=>{const n=later.find(a=>!built.has(a[0]));if(n)prep(...n)},200)};R.compileAsync(scene,cam).then(go,go)}return built.get(scene)};
 const view=(cv,cap=2)=>{const x=cv.getContext('2d');let w=1,h=1,S=1;return{get w(){return w},get h(){return h},cv,
   size(a,b){w=Math.max(1,a);h=Math.max(1,b);S=Math.min(devicePixelRatio||1,w*h>8e5?1.5:cap)*Q;if(!VV.includes(this))VV.push(this);cv.width=Math.round(w*S);cv.height=Math.round(h*S)},
-  show(scene,cam){if(!R)return;const W=cv.width,H=cv.height;if(W>RW||H>RH){RW=Math.max(RW,W);RH=Math.max(RH,H);R.setSize(RW,RH,false)}
+  show(scene,cam){if(!R||!prep(scene,cam))return;const W=cv.width,H=cv.height;if(W>RW||H>RH){RW=Math.max(RW,W);RH=Math.max(RH,H);R.setSize(RW,RH,false)}
     R.setViewport(0,0,W,H);R.setScissor(0,0,W,H);R.render(scene,cam);x.clearRect(0,0,W,H);x.drawImage(R.domElement,0,RH-H,W,H,0,0,W,H)}}};
 const studio=(()=>{if(!R)return null;const s=new T.Scene(),box=(w,h,d,x,y,z,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(c,c,c),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
   s.background=new T.Color(.62,.63,.62);box(16,10,.1,-3,13,5,7);box(5,16,.1,-15,3,4,4.2);box(4,12,.1,15,4,2,2.2);box(26,5,.1,0,-7,14,.16);box(26,3,.1,0,3,17,.3);
@@ -218,15 +220,27 @@ const ptr={x:0,y:0,tx:0,ty:0};
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{ptr.tx=e.clientX/innerWidth*2-1;ptr.ty=e.clientY/innerHeight*2-1;wake()},{passive:true});
 loops.push({on:true,dirty:false,draw(dt){const k=1-Math.exp(-dt*4);ptr.x+=(ptr.tx-ptr.x)*k;ptr.y+=(ptr.ty-ptr.y)*k;return Math.abs(ptr.tx-ptr.x)+Math.abs(ptr.ty-ptr.y)>.002}});
 
-/* ---- the tube: phosphor that fades, drawn at the true frequencies ---- */
-const tube=document.createElement('canvas');tube.width=tube.height=640;const tx=tube.getContext('2d');
+/* ---- a phosphor screen: a spot of light swept along x = sin, y = sin, fading behind itself.
+   Each short step is a Gaussian spot integrated along a line, so slow parts burn brighter, as on a real tube. ---- */
+function phosphor(px,A,halo,core,wide,thin){
+  const rt=new T.WebGLRenderTarget(px,px,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});rt.texture.anisotropy=8;
+  const sc=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,0,1),U={uP:{value:new T.Vector4()},uN:{value:1},uG:{value:0},uK:{value:0},uA:{value:A},uS:{value:new T.Vector2(wide*2/px,thin*2/px)},uH:{value:new T.Vector3(...halo)},uC:{value:new T.Vector3(...core)}};
+  const flat={uniforms:U,transparent:true,depthTest:false,depthWrite:false,blending:T.CustomBlending},g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,-1,0,1,-1,0,1,1,0,0,1,0],3));g.setIndex([0,1,2,0,2,3]);
+  const fade=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({...flat,blendSrc:T.ZeroFactor,blendDst:T.SrcAlphaFactor,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform float uK;void main(){gl_FragColor=vec4(0.,0.,0.,uK);}'}));
+  const beam=new T.Mesh(g,new T.ShaderMaterial({...flat,blendSrc:T.OneFactor,blendDst:T.OneFactor,
+    vertexShader:'uniform vec4 uP;uniform float uN,uA;uniform vec2 uS;varying vec2 q;varying float l;vec2 at(float u){return uA*sin(uP.xy+uP.zw*u);}void main(){float i=float(gl_InstanceID),w=uS.x*3.2;vec2 a=at(i/uN),b=at((i+1.)/uN),d=b-a;l=length(d);vec2 t=l>1e-6?d/l:vec2(1.,0.);q=vec2(mix(-w,l+w,position.x),position.y*w);gl_Position=vec4(a+t*q.x+vec2(-t.y,t.x)*q.y,0.,1.);}',
+    fragmentShader:'uniform vec3 uH,uC;uniform vec2 uS;uniform float uG;varying vec2 q;varying float l;float erf(float x){float s=sign(x),a=abs(x);x=1.+(.278393+(.230389+.078108*(a*a))*a)*a;x*=x;return s-s/(x*x);}float run(float s){float k=.70711/s,c=l>.05*s?(erf(q.x*k)-erf((q.x-l)*k))/(2.*l):.5642*k*exp(-q.x*q.x*k*k);return c*exp(-q.y*q.y*k*k);}void main(){gl_FragColor=vec4((uH*run(uS.x)+uC*run(uS.y))*uG,1.);}'}));
+  for(const m of[fade,beam]){m.frustumCulled=false;sc.add(m)}beam.renderOrder=1;
+  let ok=false;R.setRenderTarget(rt);const go=()=>{ok=true;for(const l of loops)l.dirty=true;wake()};R.compileAsync(sc,cam).then(go,go);R.setRenderTarget(null);
+  /* x, y: starting phases; dx, dy: how far they turn; keep: what is left of the old light; gain: 1 is one clean pass */
+  return{tex:rt.texture,draw(x,y,dx,dy,keep,gain,n){if(!ok)return false;const w=v=>v-Math.floor(v/TAU)*TAU;U.uP.value.set(w(x),w(y),dx,dy);U.uN.value=g.instanceCount=n;U.uK.value=keep;U.uG.value=gain*A*Math.sqrt((dx*dx+dy*dy)/2)/n;R.setRenderTarget(rt);R.autoClear=false;R.render(sc,cam);R.autoClear=true;R.setRenderTarget(null);return true}}}
+
+/* ---- the tube, at the true frequencies ---- */
 const grat=document.createElement('canvas');grat.width=grat.height=640;{const g=grat.getContext('2d');g.fillStyle='#050d0c';g.fillRect(0,0,640,640);g.strokeStyle='#1d4a45';g.lineWidth=1.5;for(let i=0;i<=8;i++){const p=48+i*68;g.beginPath();g.moveTo(p,48);g.lineTo(p,592);g.moveTo(48,p);g.lineTo(592,p);g.stroke()}g.strokeStyle='#2f706a';for(let i=0;i<=40;i++){const p=48+i*13.6;g.beginPath();g.moveTo(p,315);g.lineTo(p,325);g.moveTo(315,p);g.lineTo(325,p);g.stroke()}}
-function beam(dt,full){
-  const fade=full?1:1-Math.exp(-dt*26);tx.globalCompositeOperation='source-over';tx.globalAlpha=fade;tx.drawImage(grat,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='lighter';tx.lineJoin='round';
-  const v=IV[st.i],A=226,path=new Path2D();
-  if(full){const d=pa-v.a/v.b*pb;for(let i=0;i<=1400;i++){const q=i/1400*TAU;path.lineTo(320+A*Math.sin(v.a*q+d),320-A*Math.sin(v.b*q))}}
-  else{const n=1000,da=TAU*f1()*dt/n,db=TAU*f2()*dt/n;for(let i=0;i<=n;i++)path.lineTo(320+A*Math.sin(pa+da*i),320-A*Math.sin(pb+db*i));pa=(pa+da*n)%(TAU*v.b*v.a*60);pb=(pb+db*n)%(TAU*v.b*v.a*60)}
-  tx.strokeStyle='rgba(40,220,170,.10)';tx.lineWidth=15;tx.stroke(path);tx.strokeStyle='rgba(90,255,205,.34)';tx.lineWidth=5.5;tx.stroke(path);tx.strokeStyle='rgba(225,255,244,.75)';tx.lineWidth=2.2;tx.stroke(path)}
+const tube=R&&phosphor(640,.706,[.12,.70,.54],[1.25,1.5,1.42],4.4,1.35);
+function beam(dt,full){const v=IV[st.i];
+  if(full)return tube.draw(pa-v.a/v.b*pb,0,v.a*TAU,v.b*TAU,0,1,1024);
+  const da=TAU*f1()*dt,db=TAU*f2()*dt,k=Math.exp(-dt*26),turns=da/TAU/v.a;tube.draw(pa,pb,da,db,k,(1-k)/turns,clamp(Math.ceil(Math.max(da,db)/TAU*56),48,1200));pa=(pa+da)%(TAU*v.b*v.a*60);pb=(pb+db)%(TAU*v.b*v.a*60)}
 
 /* ---- the device ---- */
 const M=R?{body:std(0xe7e7e2,.42,{clearcoat:.25,clearcoatRoughness:.5}),plate:std(0xecece8,.5,{clearcoat:.15,clearcoatRoughness:.6}),dark:std(0x202324,.38,{clearcoat:.5,clearcoatRoughness:.35}),mid:std(0xb4b7b3,.45),orange:std(0xea4a0c,.4,{clearcoat:.45,clearcoatRoughness:.3,envMapIntensity:.62}),steel:std(0xd6d8d6,.2,{metalness:1}),white:std(0xf4f4f0,.4,{clearcoat:.4})}:null;
@@ -237,7 +251,7 @@ if(R){
   const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({opacity:.2}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
   const blobC=document.createElement('canvas');blobC.width=256;blobC.height=128;{const g=blobC.getContext('2d'),q=g.createRadialGradient(128,64,4,128,64,62);q.addColorStop(0,'rgba(20,24,24,.62)');q.addColorStop(.5,'rgba(20,24,24,.22)');q.addColorStop(1,'rgba(20,24,24,0)');g.setTransform(2,0,0,1,-128,0);g.fillStyle=q;g.fillRect(0,0,256,128)}
   const blob=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(blobC),transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;scene.add(blob);
-  const tubeTex=new T.CanvasTexture(tube);tubeTex.colorSpace=T.SRGBColorSpace;tubeTex.anisotropy=8;
+  const gratTex=new T.CanvasTexture(grat);gratTex.anisotropy=8;
   let parts={},tall=null,L,loop;const hit=[];
   const mesh=(g,m,x,y,z,o={})=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=o.cast!==false;q.receiveShadow=true;(o.to||rig).add(q);return q};
   const LAY={wide:{w:30,h:15,d:7,crt:[-8.7,.5,11.4],kA:[2.2,2.55],kB:[7.6,2.55],kr:1,sp:[12.45,2.6,6,11,.52],keys:i=>[-1.35+i*1.62,-3],kd:.66,snd:[12.55,-3.05,.98],sw:[4.4,-6.05],brand:[-14.1,-6.45]},
@@ -262,7 +276,7 @@ if(R){
     const[cx,cy,cs]=L.crt;mesh(new T.RoundedBoxGeometry(cs,cs,1.1,6,.5),M.dark,cx,cy,F+.1);
     const n=48,rr=24,g=new T.BufferGeometry(),pos=[],uv=[],ix=[],hs=cs*.45;for(let j=0;j<=rr;j++)for(let i=0;i<=n;i++){const a=i/n*TAU,r=j/rr,c=Math.cos(a),s=Math.sin(a),q=r/Math.pow(Math.abs(c)**7+Math.abs(s)**7,1/7),x=c*q,y=s*q;pos.push(x*hs,y*hs,.42*(1-.5*x*x-.5*y*y));uv.push(.5+x*.5,.5+y*.5)}
     for(let j=0;j<rr;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;ix.push(a,b,a+1,a+1,b,b+1)}g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
-    const glass=new T.MeshPhysicalMaterial({color:0x04100e,roughness:.12,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:.55,emissive:0xffffff,emissiveMap:tubeTex,emissiveIntensity:1.35});mesh(g,glass,cx,cy,F+.62,{cast:false});
+    const glass=new T.MeshPhysicalMaterial({color:0x04100e,roughness:.12,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:.55,emissive:0xffffff,emissiveMap:gratTex,emissiveIntensity:1.35});glass.onBeforeCompile=q=>{q.uniforms.uBeam={value:tube.tex};q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uBeam;').replace('#include <emissivemap_fragment>','vec2 tq=vEmissiveMapUv;vec3 tb=texture2D(uBeam,tq).rgb+.30*textureLod(uBeam,tq,3.5).rgb+.22*textureLod(uBeam,tq,5.).rgb;totalEmissiveRadiance*=pow(min(texture2D(emissiveMap,tq).rgb+1.-exp(-tb*1.35),1.),vec3(2.2));')};mesh(g,glass,cx,cy,F+.62,{cast:false});
     /* knobs */
     const kn=lathe([[0,1.72],[1.3,1.72],[1.46,1.68],[1.55,1.56],[1.62,.42],[1.7,.34],[2.12,.3],[2.24,.2],[2.26,0]]),ridge=new T.BoxGeometry(.055,.055,1.05);
     for(const[id,p]of[['kA',L.kA],['kB',L.kB]]){const q=new T.Group();q.position.set(p[0],p[1],f);q.scale.setScalar(L.kr);rig.add(q);const m=mesh(kn,M.dark,0,0,0,{to:q}),rs=new T.InstancedMesh(ridge,M.dark,64),o=new T.Object3D();for(let i=0;i<64;i++){const a=i/64*TAU;o.position.set(Math.cos(a)*1.6,Math.sin(a)*1.6,.98);o.rotation.set(0,0,a);o.updateMatrix();rs.setMatrixAt(i,o.matrix)}q.add(rs);
@@ -281,7 +295,7 @@ if(R){
     floor.position.y=b-1.27;blob.position.set(0,b-1.25,-.6);blob.scale.set(L.w*1.28,L.d*2.4,1)}
   const press=[];const depth=new Array(10).fill(0);
   loop=onscreen(box,(dt,dirty,now)=>{
-    const run=!still.matches;beam(dt||.016,!run);tubeTex.needsUpdate=true;
+    const run=!still.matches;beam(dt||.016,!run);
     const s=clamp(scrollY/innerHeight-(tall?.7:0),0,1.2),k=1-Math.exp(-dt*14);let mv=false;
     const ease=(o,p,v)=>{const d=v-o[p];if(Math.abs(d)>1e-4){o[p]+=run?d*k:d;mv=true}};
     ease(parts.kA.rotation,'z',mix(150,-150,st.pitch/240)*Math.PI/180);ease(parts.kB.rotation,'z',mix(150,-150,(st.cents+60)/120)*Math.PI/180);
@@ -315,7 +329,7 @@ class Coil extends (R?T.Curve:Object){constructor(a,b,r,h){super();this.k=[a,b,r
 const coil=(a,b,r,h,w)=>new T.TubeGeometry(new Coil(a,b,r,h),Math.min(900,180+90*(a+b)),w,10,true);
 if(R){
   const box=$('.room .view'),V=view($('#cyl')),scene=new T.Scene(),cam=new T.PerspectiveCamera(27,1,.5,80);scene.environment=studio;
-  const lamp=key(scene,0,1.2,26,1.5,7.5);lamp.shadow.radius=1.6;scene.environmentIntensity=.8;
+  later.push([scene,cam]);const lamp=key(scene,0,1.2,26,1.5,7.5);lamp.shadow.radius=1.6;scene.environmentIntensity=.8;
   const wall=new T.Mesh(new T.PlaneGeometry(60,40),new T.ShadowMaterial({opacity:.62,color:0x23100a}));wall.position.z=-4.1;wall.receiveShadow=true;scene.add(wall);
   const base=new T.Mesh(new T.CylinderGeometry(3.05,3.05,.5,90),M.plate);base.position.y=-3.55;base.castShadow=false;scene.add(base);const cap=new T.Mesh(new T.TorusGeometry(2.72,.05,12,120),M.steel);cap.rotation.x=Math.PI/2;cap.position.y=3.1;scene.add(cap);
   const g=new T.Group();scene.add(g);let wire=null;
@@ -331,7 +345,7 @@ if(R){
 /* ---- shelf ---- */
 {
   const wrap=$('#cells');let scene,cam,wires=[];
-  if(R){scene=new T.Scene();scene.environment=studio;key(scene,-5,9,7,2,5,1024);cam=new T.PerspectiveCamera(26,1,.5,60);cam.position.set(0,2.4,10.4);cam.lookAt(0,-.12,0);
+  if(R){scene=new T.Scene();scene.environment=studio;key(scene,-5,9,7,2,5,1024);cam=new T.PerspectiveCamera(26,1,.5,60);later.push([scene,cam]);cam.position.set(0,2.4,10.4);cam.lookAt(0,-.12,0);
     const f=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.26}));f.rotation.x=-Math.PI/2;f.position.y=-1.72;f.receiveShadow=true;scene.add(f);
     const foot=new T.Mesh(new T.CylinderGeometry(.62,.62,.16,48),M.dark);foot.position.y=-1.64;foot.castShadow=true;scene.add(foot);const pin=new T.Mesh(new T.CylinderGeometry(.03,.03,.5,10),M.steel);pin.position.y=-1.42;scene.add(pin)}
   IV.forEach((v,i)=>{
@@ -346,7 +360,7 @@ if(R){
 /* ---- two tuning forks and a beam of light ---- */
 if(R){
   const box=$('.dark .in'),V=view($('#forks')),scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.5,120);scene.environment=studio;scene.environmentIntensity=.42;
-  key(scene,-10,18,12,.9,16);
+  key(scene,-10,18,12,.9,16);later.push([scene,cam]);
   const wall=new T.Mesh(new T.PlaneGeometry(90,50),std(0x33383a,.95));wall.position.set(0,6,-9);wall.receiveShadow=true;scene.add(wall);const fl=new T.Mesh(new T.PlaneGeometry(90,60),std(0x2a2e2f,.8));fl.rotation.x=-Math.PI/2;fl.position.y=-3.2;fl.receiveShadow=true;scene.add(fl);
   const fork=()=>{const q=new T.Group(),pr=[];const u=new T.Mesh(new T.TorusGeometry(.62,.2,14,40,Math.PI),M.steel);u.rotation.z=Math.PI;q.add(u);for(const s of[-1,1]){const h=new T.Group();h.position.x=s*.62;const m=new T.Mesh(new T.CapsuleGeometry(.2,4.1,8,20),M.steel);m.position.y=2.05;h.add(m);q.add(h);pr.push(h)}const stem=new T.Mesh(new T.CylinderGeometry(.19,.24,1.7,20),M.steel);stem.position.y=-1.4;q.add(stem);q.traverse(o=>{if(o.isMesh)o.castShadow=true});return{q,pr}};
   const A=fork(),B=fork();A.q.position.set(-3.7,-.55,-1.2);scene.add(A.q);B.q.position.set(4.9,1.6,1.3);B.q.rotation.z=Math.PI/2;scene.add(B.q);
@@ -356,20 +370,20 @@ if(R){
   const glow=()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,240,215,1)');q.addColorStop(.2,'rgba(255,170,90,.7)');q.addColorStop(1,'rgba(255,90,20,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)},gt=glow(),spr=z=>{const s=new T.Sprite(new T.SpriteMaterial({map:gt,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));s.scale.setScalar(z);scene.add(s);return s},sA=spr(1.5),sB=spr(1.5),sC=spr(1.9);sC.material.depthTest=false;
   const ray=()=>{const m=new T.Mesh(new T.CylinderGeometry(.035,.035,1,8,1,true),new T.MeshBasicMaterial({color:0xffb07a,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false}));scene.add(m);const h=new T.Mesh(new T.CylinderGeometry(.13,.13,1,10,1,true),new T.MeshBasicMaterial({color:0xff6a22,transparent:true,opacity:.14,blending:T.AdditiveBlending,depthWrite:false}));m.add(h);return m},rs=[ray(),ray(),ray()],up=new T.Vector3(0,1,0);
   const aim=(m,p,q)=>{const d=q.clone().sub(p),l=d.length();m.position.copy(p).addScaledVector(d,.5);m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(up,d.normalize())};
-  const c=document.createElement('canvas');c.width=c.height=768;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,768,768);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
-  const scr=new T.Mesh(new T.PlaneGeometry(7.6,7.6),new T.MeshBasicMaterial({map:tex,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));scr.position.set(-.6,3.5,-8.96);scene.add(scr);
-  let q=0,off=0,lx=null,ly=null,loop;const P=new T.Vector3(),La=new T.Vector3(-9.6,7.6,1.2);
+  const wallP=phosphor(768,.859,[.30,.105,.024],[1.1,.80,.54],4.6,1.5);
+  const scr=new T.Mesh(new T.PlaneGeometry(7.6,7.6),new T.ShaderMaterial({uniforms:{t:{value:wallP.tex}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;varying vec2 u;void main(){vec3 c=texture2D(t,u).rgb+.35*textureLod(t,u,3.5).rgb+.30*textureLod(t,u,5.).rgb;gl_FragColor=vec4(pow(1.-exp(-c*1.3),vec3(2.2)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',blending:T.AdditiveBlending,transparent:true,depthWrite:false}));scr.position.set(-.6,3.5,-8.96);scene.add(scr);
+  let q=0,off=0,px=null,py=0,loop;const P=new T.Vector3(),La=new T.Vector3(-9.6,7.6,1.2);
   const place=(m,n)=>m.quaternion.setFromUnitVectors(up,n);
   loop=onscreen(box,(dt,dirty)=>{
-    const run=!still.matches,v=IV[st.i],n=run?26:900,w=run?dt*1.5:TAU;g.globalCompositeOperation='source-over';g.fillStyle=`rgba(0,0,0,${run?1-Math.exp(-dt*.75):1})`;g.fillRect(0,0,768,768);g.globalCompositeOperation='lighter';g.lineCap='round';
-    const pt=()=>[Math.sin(v.a*q+open(v)+off),Math.sin(v.b*q)];if(!run)q=0;g.beginPath();for(let i=0;i<=n;i++){const[a,b]=pt(),X=384+a*330,Y=384-b*330;i||lx===null||!run?i?g.lineTo(X,Y):g.moveTo(X,Y):(g.moveTo(lx,ly),g.lineTo(X,Y));lx=X;ly=Y;if(i<n)q+=w/n}
-    g.strokeStyle='rgba(255,90,20,.25)';g.lineWidth=13;g.stroke();g.strokeStyle='rgba(255,196,140,.9)';g.lineWidth=4;g.stroke();tex.needsUpdate=true;if(run){q%=TAU*60;off+=dt*TAU*clamp(spin(),-.6,.6)*.4+dt*.05}
+    const run=!still.matches,v=IV[st.i],pt=()=>[Math.sin(v.a*q+open(v)+off),Math.sin(v.b*q)];
+    if(run){q+=dt*1.5;off+=dt*TAU*clamp(spin(),-.6,.6)*.4+dt*.05;const x=v.a*q+open(v)+off,y=v.b*q;if(px!==null&&x!==px)wallP.draw(px,py,x-px,y-py,Math.exp(-dt*.75),1,24);px=x;py=y}
+    else{q=0;wallP.draw(open(v)+off,0,v.a*TAU,v.b*TAU,0,1,900)}
     const[a,b]=pt();A.pr[0].rotation.z=a*.035;A.pr[1].rotation.z=-a*.035;B.pr[0].rotation.z=b*.035;B.pr[1].rotation.z=-b*.035;
     const pA=new T.Vector3(-3.08-a*.13,3.2,-.86),pB=new T.Vector3(1.3,2.22+b*.13,1.66);P.set(scr.position.x+a*3.27,scr.position.y+b*3.27,-8.9);
     mA.position.copy(pA);mB.position.copy(pB);const U=(x,y)=>y.clone().sub(x).normalize();place(mA,U(pA,La).add(U(pA,pB)).normalize());place(mB,U(pB,pA).add(U(pB,P)).normalize());
     aim(rs[0],La,pA);aim(rs[1],pA,pB);aim(rs[2],pB,P);lampB.position.copy(La).addScaledVector(U(pA,La),.85);lampB.quaternion.setFromUnitVectors(up,U(La,pA));sA.position.copy(pA);sB.position.copy(pB);sC.position.copy(P);
     const nar=V.w<700,y=(nar?.1:-.16)+ptr.x*.2;cam.aspect=V.w/V.h;const D=nar?37:24;cam.position.set(Math.sin(y)*D,4.4-ptr.y*1.6,Math.cos(y)*D);cam.lookAt(nar?0:-2.6,nar?-1.4:1.7,-3);cam.updateProjectionMatrix();V.show(scene,cam);return run});
-  subs.push(w=>{if(w==='iv'){q=0;off=0;lx=null}loop.poke()});new ResizeObserver(()=>{V.size(box.clientWidth,box.clientHeight);loop.poke()}).observe(box);
+  subs.push(w=>{if(w==='iv'){q=0;off=0;px=null}loop.poke()});new ResizeObserver(()=>{V.size(box.clientWidth,box.clientHeight);loop.poke()}).observe(box);
 }
 sync('iv');
 }

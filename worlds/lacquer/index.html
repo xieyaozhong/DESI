@@ -22,7 +22,8 @@
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;background:#060302}
 body{margin:0;color:var(--pale);font:18px/1.95 Cactus,"Songti TC","PMingLiU",serif;overflow-x:clip}
-#gl{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;pointer-events:none}
+#gl{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;pointer-events:none;opacity:0}
+#gl.on{opacity:1}@media (prefers-reduced-motion:no-preference){#gl{transition:opacity 1s}}
 h1,h2{font:400 1em/1.25 Antique,Cactus,serif;color:var(--gold);margin:0;word-break:keep-all;overflow-wrap:anywhere}
 h1{font-size:clamp(40px,6.3vw,104px);letter-spacing:.02em}
 h2{font-size:clamp(32px,4.2vw,66px)}
@@ -107,7 +108,7 @@ const cx=+CX,cy=+CY;
 
 const cv=$('#gl'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'});
 const half=gl&&(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
-if(!gl||!half){cv.style.cssText+='background:#060302 url(cover.jpg) center/cover';document.body.insertAdjacentHTML('afterbegin','<p style="position:relative;z-index:9;padding:12px 20px;background:#2a0f0a">這個瀏覽器沒有開啟需要的繪圖功能（WebGL 2），看不到漆盒，但文字仍可閱讀。</p>')}
+if(!gl||!half){cv.style.cssText+='opacity:1;background:#060302 url(cover.jpg) center/cover';document.body.insertAdjacentHTML('afterbegin','<p style="position:relative;z-index:9;padding:12px 20px;background:#2a0f0a">這個瀏覽器沒有開啟需要的繪圖功能（WebGL 2），看不到漆盒，但文字仍可閱讀。</p>')}
 else{
 /* smoothstep with its edges reversed is undefined in GLSL, so spell it out */
 const SS='float ss_(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}vec2 ss_(vec2 a,vec2 b,vec2 x){vec2 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}\n#define smoothstep ss_\n';
@@ -177,8 +178,11 @@ void main(){float as=uR.x/uR.y;vec2 s=vec2(p.x*as,p.y);vec3 c;
  c*=uDim;c=1.-exp(-c*1.55);c=pow(c,vec3(.4545));c+=(h1(gl_FragCoord.xy+fract(uT)*61.)-.5)/170.;o=vec4(c,1);}`;
 const VP='#version 300 es\nin vec4 a;uniform vec3 uRo;uniform mat3 uCam;uniform float uFov,uS;uniform vec2 uR,uShift;out float b;void main(){vec3 v=(a.xyz-uRo)*uCam;float z=max(-v.z,.01);b=a.w;gl_Position=vec4((v.xy/(z*uFov)+uShift)*vec2(uR.y/uR.x,1.),0.,1.);if(-v.z<.05)gl_Position=vec4(9);gl_PointSize=clamp(uS*uR.y/z*.0042*(.6+b),1.,9.);}',
  FP=HD+'in float b;out vec4 o;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.12,d)*b;o=vec4(vec3(1.,.74,.36)*a,a);}';
-const prog=(v,f)=>{const P=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));gl.attachShader(P,x)}gl.bindAttribLocation(P,0,'a');gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(P));const u={};for(let i=0,n=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(P,i);u[a.name]=gl.getUniformLocation(P,a.name)}return{P,u}};
-const K=prog(VS,FK),V=prog(VS,FV),D=prog(VP,FP);
+/* shaders are built off the main thread where the browser can, so the words are there at once */
+const par=gl.getExtension('KHR_parallel_shader_compile'),prog=(v,f)=>{const P=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);gl.attachShader(P,x)}gl.bindAttribLocation(P,0,'a');gl.linkProgram(P);return{P,u:{}}};
+const K=prog(VS,FK),V=prog(VS,FV),D=prog(VP,FP),PR=[K,V,D];let live=false;
+const begin=()=>{if(par&&PR.some(q=>!gl.getProgramParameter(q.P,par.COMPLETION_STATUS_KHR)))return setTimeout(begin,30);
+  for(const{P,u}of PR){if(!gl.getProgramParameter(P,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(P),...gl.getAttachedShaders(P).map(x=>gl.getShaderInfoLog(x)));for(let i=0,n=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(P,i);u[a.name]=gl.getUniformLocation(P,a.name)}}live=true;cv.classList.add('on');wake()};
 const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const pts=gl.createBuffer();gl.enableVertexAttribArray(0);
 const tex=(w,h,i,f,t,d,l)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,d);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,l],[gl.TEXTURE_MAG_FILTER,l],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return x};
 gl.activeTexture(gl.TEXTURE7);tex(PER+1,1,gl.RG32F,gl.RG,gl.FLOAT,orbit,gl.NEAREST);gl.activeTexture(gl.TEXTURE0);
@@ -254,13 +258,13 @@ function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;con
   if(near){const lm=Math.log10(1.15/rv),e=Math.floor(lm+1e-6),t=e<1?`${(10**lm).toFixed(1)}<small>倍</small>`:`10<sup>${e}</sup><small>倍</small>`;if(t!==frame.t)$('#mag').innerHTML=frame.t=t;const w=`盒蓋現在有 ${wide(10**lm)}寬`;if(w!==frame.w)$('#wide').textContent=frame.w=w}
   view={ro,cam,shift,rule};if(more&&!done())wake()}
 let view=null;const done=()=>scrollY>$('#how').offsetTop+4||document.hidden;
-function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+function wake(){if(live&&!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
 /* drag on the lid to choose c */
 const pad=$('#pad');const pick=e=>{if(!view)return null;const as=PW/PH,sx=(e.clientX/W*2-1)*as-view.shift[0],sy=1-e.clientY/H*2-view.shift[1],v=[sx*FOV,sy*FOV,-1],c=view.cam,d=[0,1,2].map(i=>c[i]*v[0]+c[3+i]*v[1]+c[6+i]*v[2]);if(d[1]>-.02)return null;const t=-view.ro[1]/d[1],x=view.ro[0]+d[0]*t,z=view.ro[2]+d[2]*t;return Math.abs(x)<1.05&&Math.abs(z)<.76?[clamp(x*LS+C0[0],-2.35,1.05),clamp(-z*LS+C0[1],-1.2,1.2)]:null};
 pad.onpointerdown=e=>{if(e.target.closest('button'))return;const c=pick(e);if(!c)return;hop.held=true;pad.setPointerCapture(e.pointerId);pad.style.cursor='grabbing';setC(...c)};pad.onpointermove=e=>{if(hop.held){const c=pick(e);if(c)setC(...c)}};pad.onpointerup=pad.onpointercancel=()=>{hop.held=false;pad.style.cursor='';wake()};pad.addEventListener('touchmove',e=>{if(hop.held)e.preventDefault()},{passive:false});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){ptr.tx=e.clientX/innerWidth*2-1;ptr.ty=e.clientY/innerHeight*2-1;wake()}},{passive:true});
 addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);document.addEventListener('visibilitychange',wake);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
-document.fonts?.ready.then(layout);size();
+document.fonts?.ready.then(layout);size();begin();
 }
 }
 </script>

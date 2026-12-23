@@ -231,7 +231,7 @@ if(R){
   $('#want').onclick=()=>{tombAim=1;$('#want').setAttribute('aria-pressed',true);$('#got').setAttribute('aria-pressed',false);wake()};
   $('#got').onclick=()=>{tombAim=0;$('#want').setAttribute('aria-pressed',false);$('#got').setAttribute('aria-pressed',true);wake()};
 
-  let growT=0,yaw=0,vel=0,turn=null,drag=0,W=1,H=1,key='',raf=0,last=0,skinA=0,skinB=0,skinM=0,q_=1,slow=0;const ptr={x:0,y:0,tx:0,ty:0};
+  let live=false,growT=0,yaw=0,vel=0,turn=null,drag=0,W=1,H=1,key='',raf=0,last=0,skinA=0,skinB=0,skinM=0,q_=1,slow=0;const ptr={x:0,y:0,tx:0,ty:0};
 
   /* ---- the map: W across (log), T up ---- */
   const lab={x:.045,y:.74,gap:.5,skin:4,sx:.045,sy:.74,sg:.5,auto:true},map=$('#map');
@@ -255,7 +255,7 @@ if(R){
   function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;const run=!still.matches,k=1-Math.exp(-dt*5);if(run&&dt>.031){if(++slow>26&&q_>.5){q_*=.8;slow=0;size()}}else slow=Math.max(0,slow-1.5);
     const{a,n,t}=where(),nar=W<760||W<=H;
     bg.copy(a.bg).lerp(n.bg,t);const css='#'+bg.getHexString();document.documentElement.style.setProperty('--bg',css);document.documentElement.style.setProperty('--ink',t<.5?a.ink:n.ink);
-    if(growT<1)growT=run?Math.min(1,growT+dt/2.7):1;const g=1-(1-growT)**2.4;
+    if(growT<1)growT=run?Math.min(1,growT+(live?dt/2.7:0)):1;const g=1-(1-growT)**2.4;
     lab.sx+=run?(lab.x-lab.sx)*k:lab.x-lab.sx;lab.sy+=run?(lab.y-lab.sy)*k:lab.y-lab.sy;lab.sg+=run?(lab.gap-lab.sg)*k:lab.gap-lab.sg;const moving=Math.abs(lab.x-lab.sx)+Math.abs(lab.y-lab.sy)+Math.abs(lab.gap-lab.sg)>.0008;
     const get=s=>s<6?K[s]:labK(),q=s=>s<6?quats[s]:quats[lab.skin],sk=s=>s<6?s:lab.skin,isT=x=>x.s===7;
     const p=isT(a)?labK():isT(n)?get(a.s):lerpK(get(a.s),get(n.s),t),gone=isT(a)?1:isT(n)?t:0;
@@ -269,7 +269,7 @@ if(R){
     const wob=run?Math.sin(now*.0007)*.12:0,travel=t*(1-t)*4;body.quaternion.copy(qa);holder.quaternion.setFromEuler(new T.Euler(ptr.y*.16+wob*.4,(run?Math.sin(yaw)*.42:0)+drag+ptr.x*.3+travel*.9,0));
     const sideX=mix(isT(a)?1:a.side,isT(n)?1:n.side,t),off=nar?0:1.18*Math.min(1.25,W/H/1.6);holder.position.set(sideX*off,(nar?1.02:.06)+(run?Math.sin(now*.0011)*.035:0)+gone*3.2,0);const he=1-ease(scrollY/(innerHeight*.9));holder.position.x+=nar?0:he*.38;holder.position.y+=nar?0:he*-.05;holder.scale.setScalar((nar?.74:1)*(1+he*(nar?.12:.3)));holder.visible=gone<.995;floor.position.y=nar?-.42:-1.62;floor.visible=!(nar&&(a.s>=6||n.s===7));floor.material.opacity=.34*(1-Math.abs(gone*(1-gone))*2);
     stone.visible=gone>.005;if(stone.visible){tomb+=run?(tombAim-tomb)*(1-Math.exp(-dt*3)):tombAim-tomb;if(Math.abs(tomb-tombWas)>.002){tombWas=tomb;carve(tomb)}stone.position.set(nar?0:off*1.12,(nar?1.05:-.02)-(1-gone)*4,0);stone.scale.setScalar(nar?.7:.9);stone.rotation.set(-.12+ptr.y*.14,-.42+ptr.x*.4+(run?Math.sin(now*.0005)*.12:0)+drag+(1-gone)*2.6,0)}
-    sun.target.position.set(sideX*off,0,0);sun.position.set(-3.2+sideX*off,8,4.6);cam.position.set(0,.5,nar?10.4:8.6);cam.lookAt(0,nar?.12:0,0);cam.updateProjectionMatrix();const lift=Math.max(0,H-foot.getBoundingClientRect().top);R.domElement.style.transform=lift?`translateY(${-lift}px)`:'';R.render(scene,cam);
+    sun.target.position.set(sideX*off,0,0);sun.position.set(-3.2+sideX*off,8,4.6);cam.position.set(0,.5,nar?10.4:8.6);cam.lookAt(0,nar?.12:0,0);cam.updateProjectionMatrix();const lift=Math.max(0,H-foot.getBoundingClientRect().top);R.domElement.style.transform=lift?`translateY(${-lift}px)`:'';if(live)R.render(scene,cam);
     if(run||growT<1||moving||skinM>0||Math.abs(vel)>.01||Math.abs(tombAim-tomb)>.002)wake()}
   function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
   /* drag anywhere to turn the shell */
@@ -278,6 +278,8 @@ if(R){
   for(const v of['pointerup','pointercancel'])addEventListener(v,()=>{turn=null});
   addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);document.addEventListener('visibilitychange',wake);
   if(still.matches)growT=1;size();
+  /* shaders are built in the background; the shell starts growing once they are ready */
+  const go=()=>{live=true;wake()};R.compileAsync(scene,cam).then(go,go);
 }else document.body.insertAdjacentHTML('afterbegin','<p style="position:relative;z-index:9;padding:12px 20px;background:#fff">這個瀏覽器沒有開啟 WebGL，看不到立體貝殼，但文字仍可閱讀。</p>');
 }
 </script>

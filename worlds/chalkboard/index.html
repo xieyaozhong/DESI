@@ -137,8 +137,10 @@ const follow=dt=>{const k=1-Math.exp(-dt*4);ptr.x+=(ptr.tx-ptr.x)*k;ptr.y+=(ptr.
 if(R){
 R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setClearColor(0,0);R.setPixelRatio(1);R.setScissorTest(true);
 let RW=0,RH=0;
+/* shaders are built in the background, and a scene shows up once its own are ready */
+const built=new Map(),later=[],prep=(scene,cam)=>{if(!built.has(scene)){built.set(scene,false);const go=()=>{built.set(scene,true);for(const l of loops)l.dirty=true;wake();setTimeout(()=>{const n=later.find(a=>!built.has(a[0]));if(n)prep(...n)},200)};R.compileAsync(scene,cam).then(go,go)}return built.get(scene)};
 const view=(cv,cap=2)=>{const x=cv.getContext('2d');let w=1,h=1,S=1;return{x,get w(){return w},get h(){return h},get S(){return S},cv,size(){w=Math.max(1,cv.clientWidth);h=Math.max(1,cv.clientHeight);S=Math.min(devicePixelRatio||1,w*h>7e5?1.5:cap)*Q;if(!VV.includes(this))VV.push(this);cv.width=Math.round(w*S);cv.height=Math.round(h*S)},
-  show(sc,cam){const W=cv.width,H=cv.height;if(W>RW||H>RH){RW=Math.max(RW,W);RH=Math.max(RH,H);R.setSize(RW,RH,false)}R.setViewport(0,0,W,H);R.setScissor(0,0,W,H);R.render(sc,cam);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.drawImage(R.domElement,0,RH-H,W,H,0,0,W,H)}}};
+  show(sc,cam){if(!prep(sc,cam))return;const W=cv.width,H=cv.height;if(W>RW||H>RH){RW=Math.max(RW,W);RH=Math.max(RH,H);R.setSize(RW,RH,false)}R.setViewport(0,0,W,H);R.setScissor(0,0,W,H);R.render(sc,cam);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.drawImage(R.domElement,0,RH-H,W,H,0,0,W,H)}}};
 
 /* ---- chalk: every stroke is a quad with a broken, gritty edge; its shadow is the
    same stroke laid flat on the board ---- */
@@ -178,7 +180,7 @@ const spin=(el,o)=>{let d=null;el.addEventListener('pointerdown',e=>{if(e.target
   new ResizeObserver(()=>{V.size();it.poke()}).observe(V.cv);addEventListener('scroll',()=>it.on&&it.poke(),{passive:true})}
 
 /* ---- lesson 1: any table, any number of points ---- */
-{const V=view($('#c1')),sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40),s=strokes(1100),o=spin($('#v1'),{x:-.35,y:.5,v:0});light(sc);sc.add(s.sh,s.fr);let k=3,sk=3,n=240,h=.55,sh_=.55,auto=false,pal=0,key='';const M=s.U.uM.value,e=new T.Euler();
+{const V=view($('#c1')),sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40),s=strokes(1100),o=spin($('#v1'),{x:-.35,y:.5,v:0});later.push([sc,cam]);light(sc);sc.add(s.sh,s.fr);let k=3,sk=3,n=240,h=.55,sh_=.55,auto=false,pal=0,key='';const M=s.U.uM.value,e=new T.Euler();
   const it=onscreen(V.cv,(dt)=>{const run=!still.matches;if(auto){k+=dt*.42;if(k>60)k=2;$('#k').value=k;say()}const q=run?1-Math.exp(-dt*8):1;sk+=(k-sk)*q;sh_+=(h-sh_)*q;const kk=[sk.toFixed(4),n,sh_.toFixed(4),pal].join();if(kk!==key){key=kk;s.clear();const H=sh_*2.4;circle(s,1.5,-H/2,COL.w,64);if(H>.02)circle(s,1.5,H/2,COL.w,64);chord(s,n,sk,1.5,H,PAL[pal]);if(Math.abs(sk-Math.round(sk))<.04&&sk<26)curve(s,Math.round(sk),1.5,H,pal===1?COL.w:COL.p,4.6,Math.min(420,90+sk*42|0));s.push()}
     if(run&&!o.held()){o.v*=Math.exp(-dt*2);o.y+=o.v*dt*8+dt*.22*sh_*2}cam.aspect=V.w/V.h;cam.position.set(0,0,cam.aspect<1?8.4/Math.max(.8,cam.aspect):7.6);cam.updateProjectionMatrix();const f=ease(sh_*4);e.set(o.x*f,o.y*f,0);M.makeRotationFromEuler(e);M.setPosition(0,0,1.45*f);s.U.uR.value.set(V.cv.width,V.cv.height);s.U.uW.value=n>250?.0056:.007;V.show(sc,cam);return run&&(sh_>.01||auto||Math.abs(k-sk)>.001)});
   const say=()=>{const r=Math.round(k),w=Math.abs(k-r)<.051;$('#kO').textContent=w?r:k.toFixed(1);$('#nO').textContent=n;$('#hO').textContent=Math.round(h*100)+'%';$('#cusp').textContent=w?(r===2?'一個尖角，是一顆心':`乘以 ${r}，有 ${r-1} 個尖角`):'尖角正在換位子'};say();
@@ -186,7 +188,7 @@ const spin=(el,o)=>{let d=null;el.addEventListener('pointerdown',e=>{if(e.target
   $('#auto').onclick=e=>{auto=!auto;e.target.setAttribute('aria-pressed',auto);it.poke()};$('#hue').onclick=()=>{pal=(pal+1)%PAL.length;it.poke()};new ResizeObserver(()=>{V.size();it.poke()}).observe(V.cv)}
 
 /* ---- lesson 2: nine little boards of ones digits ---- */
-{const V=view($('#c2')),sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,60),s=strokes(9*(40+12)),names='一二三四五六七八九',c3=[COL.y,COL.p,COL.b,COL.w];light(sc);const groups=[],R0=.74,G=2.28;
+{const V=view($('#c2')),sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,60),s=strokes(9*(40+12)),names='一二三四五六七八九',c3=[COL.y,COL.p,COL.b,COL.w];later.push([sc,cam]);light(sc);const groups=[],R0=.74,G=2.28;
   /* each figure turns on its own, so matrices are baked into the points */
   const e=new T.Euler(),m=new T.Matrix4(),p=new T.Vector3(),at=(q,g)=>{p.set(...q).applyMatrix4(g);return[p.x,p.y,p.z]};sc.add(s.sh,s.fr);const col=k=>c3[Math.min(k,10-k)%4];let ph=0;const M=[];for(let i=0;i<9;i++)M.push(new T.Matrix4());
   const it=onscreen(V.cv,(dt)=>{const run=!still.matches;if(run)ph+=dt;follow(dt);s.clear();const tilt=.5;for(let k=1;k<=9;k++){const cx=((k-1)%3-1)*G,cy=(1-((k-1)/3|0))*G,g=M[k-1];const on=run?Math.sin(ph*.55-k*.55):.5,a=(k<5?1:k>5?-1:0)*(.42+.28*on);e.set(-.22+ptr.y*.2+(k===5?.3*on:0),a+ptr.x*.25,0);g.makeRotationFromEuler(e);g.setPosition(cx,cy+.13,.55+.18*on);const lift=.34;
@@ -198,7 +200,7 @@ const spin=(el,o)=>{let d=null;el.addEventListener('pointerdown',e=>{if(e.target
     return run});new ResizeObserver(()=>{V.size();it.poke()}).observe(V.cv);document.fonts?.ready.then(()=>it.poke())}
 
 /* ---- lesson 3: light bouncing once inside a cup ---- */
-{const V=view($('#c3')),sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40),k=light(sc);k.intensity=1.5;const q=document.createElement('canvas');q.width=q.height=640;const x=q.getContext('2d'),tx=new T.CanvasTexture(q);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;
+{const V=view($('#c3')),sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40),k=later.push([sc,cam]);light(sc);k.intensity=1.5;const q=document.createElement('canvas');q.width=q.height=640;const x=q.getContext('2d'),tx=new T.CanvasTexture(q);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;
   const cup=new T.Group(),pf=[[.0,-.62],[.80,-.62],[.92,-.54],[1.0,-.2],[1.06,.5],[1.075,.545],[1.04,.57],[1.0,.54],[.985,.2],[.97,-.1]].map(a=>new T.Vector2(...a)),body=new T.Mesh(new T.LatheGeometry(new T.SplineCurve(pf).getPoints(70),96),new T.MeshPhysicalMaterial({color:0xf7f3ea,roughness:.24,clearcoat:1,clearcoatRoughness:.08,side:T.DoubleSide}));body.castShadow=body.receiveShadow=true;
   const hc=new T.CatmullRomCurve3([[1.0,.3,0],[1.42,.34,0],[1.62,.0,0],[1.42,-.34,0],[.96,-.34,0]].map(a=>new T.Vector3(...a))),hd=new T.Mesh(new T.TubeGeometry(hc,48,.095,16),body.material);hd.castShadow=true;
   const tea=new T.Mesh(new T.CircleGeometry(.985,96),new T.MeshBasicMaterial({map:tx,toneMapped:false}));tea.rotation.x=-Math.PI/2;tea.position.y=.16;cup.add(body,hd,tea);cup.rotation.y=-.6;cup.position.x=.12;sc.add(cup);
@@ -216,7 +218,7 @@ const spin=(el,o)=>{let d=null;el.addEventListener('pointerdown',e=>{if(e.target
   const say=()=>{$('#farO').textContent=far<.03?'杯緣':far>.97?'很遠':Math.round(far*100);$('#angO').textContent=Math.round(an/Math.PI*180)+'°'};say();$('#far').oninput=e=>{far=+e.target.value/100;say();it.poke()};$('#ang').oninput=e=>{an=+e.target.value/180*Math.PI;say();it.poke()};new ResizeObserver(()=>{V.size();it.poke()}).observe(V.cv);sm.m.material.fragmentShader=SS+'varying float l;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.98,.94,smoothstep(.5,0.,d)*l*.10);}'}
 
 /* ---- lesson 4: straight threads on a folding card ---- */
-{const V=view($('#c4')),sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40);light(sc);const n=20,s=strokes(n*2+40),paper=new T.MeshStandardMaterial({color:0xf3e3c3,roughness:.94}),bar=Array.from({length:4},()=>{const m=new T.Mesh(new T.BoxGeometry(1,.15,.035),paper);m.castShadow=m.receiveShadow=true;sc.add(m);return m}),holes=new T.InstancedMesh(new T.SphereGeometry(.026,10,8),new T.MeshStandardMaterial({color:0x4b3826,roughness:.9}),(n+1)*4);holes.frustumCulled=false;sc.add(holes,s.sh,s.fr);
+{const V=view($('#c4')),sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40);later.push([sc,cam]);light(sc);const n=20,s=strokes(n*2+40),paper=new T.MeshStandardMaterial({color:0xf3e3c3,roughness:.94}),bar=Array.from({length:4},()=>{const m=new T.Mesh(new T.BoxGeometry(1,.15,.035),paper);m.castShadow=m.receiveShadow=true;sc.add(m);return m}),holes=new T.InstancedMesh(new T.SphereGeometry(.026,10,8),new T.MeshStandardMaterial({color:0x4b3826,roughness:.9}),(n+1)*4);holes.frustumCulled=false;sc.add(holes,s.sh,s.fr);
   let fold=.7,sf=.7;const o=spin($('#v4'),{x:.12,y:.62,v:0}),q4=new T.Quaternion(),X=new T.Vector3(),Yv=new T.Vector3(),Zv=new T.Vector3(),MB=new T.Matrix4(),a=new T.Vector3(),b=new T.Vector3(),m4=new T.Matrix4(),grp=new T.Euler(),RM=new T.Matrix4();
   /* a kite folded along its diagonal: the four edges stop lying in one plane, so the threads span a saddle */
   const it=onscreen(V.cv,(dt)=>{const run=!still.matches,f=run?1-Math.exp(-dt*7):1;sf+=(fold-sf)*f;if(run&&!o.held()){o.v*=Math.exp(-dt*2);o.y+=o.v*dt*8+dt*.18}
