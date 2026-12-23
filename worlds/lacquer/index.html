@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>無盡蒔繪</title>
+<meta name="claude:search" content="A Traditional Chinese scroll piece: a black lacquer box whose gold maki-e lid is the Mandelbrot set. Scrolling dives through the lid to 10^27 magnification, computed live with perturbation, until the same shape returns on a vermilion box. Also a gold ball that bounces on the lid to show the rule z squared plus c.">
+<meta name="description" content="公式只有一行，邊界卻看不完。一只黑漆盒的蓋子，用金線畫著 z² + c。往下捲，放大到 10²⁷ 倍。">
+<meta name="theme-color" content="#060302">
+<meta property="og:type" content="website">
+<meta property="og:title" content="無盡蒔繪 — 公式只有一行，邊界卻看不完">
+<meta property="og:description" content="一只黑漆盒的蓋子，用金線畫著 z² + c。往下捲，放大到 10²⁷ 倍。">
+<meta property="og:image" content="https://xieyaozhong.github.io/DESI/worlds/lacquer/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23120604'/%3E%3Cpath d='M20 8a8 8 0 1 0 0 16c3 0 3-4 0-5-3-1-3-5 0-6 3-1 3-5 0-5zM6 16H2' fill='%23d9ab57' stroke='%23d9ab57' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/antique.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Urushi: black, gold powder, mother-of-pearl, and one coat of vermilion kept for the end. */
+@font-face{font-family:Antique;src:url(fonts/antique.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Cactus;src:url(fonts/cactus.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--gold:#dcb064;--pale:#e9dcc6;--shu:#a51d12;--gut:clamp(20px,5vw,84px)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:#060302}
+body{margin:0;color:var(--pale);font:18px/1.95 Cactus,"Songti TC","PMingLiU",serif;overflow-x:clip}
+#gl{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;pointer-events:none}
+h1,h2{font:400 1em/1.25 Antique,Cactus,serif;color:var(--gold);margin:0;word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:clamp(40px,6.3vw,104px);letter-spacing:.02em}
+h2{font-size:clamp(32px,4.2vw,66px)}
+p{margin:0}a{color:inherit;text-underline-offset:.3em;text-decoration-thickness:1px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:20;background:#000;padding:6px 14px}
+.bar{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:baseline;padding:clamp(16px,2.6vw,34px) var(--gut)}
+.bar a{text-decoration:none}.bar .brand{font:24px/1 Antique,serif;color:var(--gold)}.bar nav{display:flex;gap:clamp(16px,2.4vw,36px)}.bar nav a:hover{text-decoration:underline}
+main{position:relative;z-index:1}
+section{position:relative}
+.stick{position:sticky;top:0;height:100svh}
+#hero{height:250vh}
+#hero .stick{position:static;display:flex;flex-direction:column;justify-content:center;padding:0 var(--gut)}
+#hero p{width:min(23em,38vw);margin-top:clamp(18px,3vh,34px)}
+#zoom{height:2300vh}
+#zoom blockquote{position:absolute;left:0;margin:0;width:min(30em,62vw);padding:70px 90px 70px var(--gut);translate:0 -50%;background:radial-gradient(closest-side at 38% 50%,#050201f2,#050201b8 55%,#05020100)}
+#zoom blockquote b{display:block;font:400 clamp(26px,3vw,46px)/1.35 Antique,Cactus,serif;color:var(--gold)}
+.hud{position:sticky;top:0;height:100svh;display:flex;justify-content:flex-end;align-items:flex-end;padding:0 var(--gut) clamp(20px,4vh,44px);pointer-events:none}
+.hud div{text-align:right;margin:0 calc(var(--gut)*-1) calc(clamp(20px,4vh,44px)*-1);padding:90px var(--gut) clamp(20px,4vh,44px) 150px;background:radial-gradient(farthest-side at 100% 100%,#050201f0,#050201a8 55%,#05020100)}
+.hud .m{font:400 clamp(46px,7vw,112px)/1 Antique,serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.hud .m sup{font-size:.5em;line-height:0;vertical-align:.78em}.hud .m small{font-size:.32em;margin-left:.25em}
+#again{height:320vh}
+#again .stick{display:flex;align-items:flex-end;padding:0 var(--gut) clamp(28px,8vh,90px)}
+#again .t{width:min(24em,33vw);opacity:var(--o,0)}
+#again p,#rule p{margin-top:.8em}
+#rule{height:150vh}
+#rule .stick{display:flex;align-items:center;justify-content:flex-start;padding:0 var(--gut)}
+#rule .t{width:min(25em,36vw);pointer-events:auto}
+#rule .stick{touch-action:pan-y;cursor:grab}
+.say{color:var(--gold);min-height:4em}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.chips button{border:1px solid var(--gold);background:#0a0403cc;border-radius:3px;min-height:46px;padding:4px 18px;cursor:pointer}
+.chips button:hover,.chips [aria-pressed=true]{background:var(--gold);color:#140803}
+footer{position:relative;z-index:1;background:linear-gradient(100deg,#8d170e,#b4261a 42%,#a21c12 60%,#7d130b);color:#ffeccd;padding:clamp(70px,10vw,150px) var(--gut) clamp(34px,4vw,60px)}
+footer h2{color:#ffdc93}
+footer .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,90px);margin-top:28px;max-width:70em}
+footer .by{margin-top:clamp(50px,7vw,110px)}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  body{font-size:17px;line-height:1.85}
+  h1{font-size:min(12.4vw,84px)}
+  #hero .stick{justify-content:flex-end;padding-bottom:5vh}#hero p,#again .t,#rule .t{width:auto}
+  .bar nav{gap:16px;font-size:16px}
+  #zoom blockquote{width:100%;padding:60px 30px 60px 20px}
+  #rule .stick{align-items:flex-end;padding-bottom:3vh}
+  .say{min-height:5.6em}
+  footer .cols{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#rule">跳到互動漆盒</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="bar"><a class="brand" href="#top">無盡蒔繪</a><nav aria-label="主要段落"><a href="#zoom">放大</a><a href="#rule">規則</a><a href="#how">算法</a></nav></header>
+<main id="top">
+<section id="hero"><div class="stick"><h1>公式只有一行，<br>邊界卻<wbr>看不完</h1><p>這只黑漆盒的蓋子上，金線畫的是 z² + c。往下捲，一直靠近它，看看有沒有盡頭。</p></div></section>
+<section id="zoom" aria-label="放大漆盒的蓋子">
+  <div class="hud" aria-hidden="true"><div><p class="m" id="mag"></p><p id="wide"></p></div></div>
+  <blockquote data-at=".75"><b>左邊那根長針上，有一座小島</b>我們往那裡去。</blockquote>
+  <blockquote data-at="2.5"><b>小島長得和整幅圖一樣</b>它的四周長滿松枝，每一枝又分出更小的枝。</blockquote>
+  <blockquote data-at="4.9"><b>金線都還能再靠近</b>金線之間的細圈，是到邊界的距離。每往裡一圈，距離剛好減半。</blockquote>
+  <blockquote data-at="7.63"><b>盒蓋和地球一樣寬了</b>要是把一開始那只三十公分的盒子，照現在的倍數放大。</blockquote>
+  <blockquote data-at="11.7"><b>從這裡到太陽</b>螢幕上看到的，只是蓋子上比原子還小的一點。</blockquote>
+  <blockquote data-at="16.5"><b>一光年寬的盒子</b>圖案還沒有變模糊，也沒有重複。</blockquote>
+  <blockquote data-at="21.5"><b>和銀河系一樣寬</b>枝條開始往中間聚，像有什麼東西在那裡。</blockquote>
+  <blockquote data-at="25.2"><b>中心是一輪菊花</b>一層包著一層，中心還看不清楚。</blockquote>
+</section>
+<section id="again"><div class="stick"><div class="t"><h2>它又出現了</h2><p>放大到這裡，一開始的盒子會和看得見的整個宇宙一樣寬。中間是同一個形狀，完整地躺在那裡。</p><p>沒有人把它畫進去。那一行公式本來就包含它。</p></div></div></section>
+<section id="rule"><div class="stick" id="pad"><div class="t"><h2>怎麼撒金粉</h2><p>蓋子上每一點都是一個數，叫它 c。金球從 0 出發，每一跳都把現在的位置平方，再加上 c。</p><p>飛出盒子的點，留著黑漆；撐得愈久，撒的金愈密；怎麼跳都不離開的，就是圖案本身。</p><p class="say" id="say" aria-live="polite"></p><div class="chips" id="chips"></div></div></div></section>
+</main>
+<footer id="how"><h2>金粉都是現在算出來的</h2><div class="cols"><p>電腦平常用的小數大約有十六位，放大到 10¹³ 倍就不夠用，畫面會碎成方塊。所以這裡先用很長的整數，把正中央那一點的路線算準，一共一百一十三步。</p><p>其他的點不必重算，只要記得自己和那條路線差多少。差距再小也只是一個很小的數，顯示卡應付得來。你停在哪一層，它就畫哪一層。</p></div><p class="by">內容取自 <a href="https://xieyaozhong.github.io/DESI/#fractal">DESI 水光數域，一條規則的無限</a></p></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+/* ---- where we are going: the centre of a copy of the whole set, period 113,
+   about 1.5e-28 across. 36 digits, kept as big integers. ---- */
+const PER=113,CX='-1.77063839315892408694254524803927657',CY='0.0107350995532556464446873889687836105',RF=3.97e-28,C0=[-.65,0],LS=1.66;
+const orbit=(()=>{const B=190n,fx=s=>{const n=s[0]==='-',[i,f]=s.replace('-','').split('.');const v=(BigInt(i+f)<<B)/10n**BigInt(f.length);return n?-v:v},num=v=>Number(v>>(B-64n))/2**64,a=fx(CX),b=fx(CY),o=new Float32Array((PER+1)*2);let x=0n,y=0n;for(let i=0;i<=PER;i++){o[i*2]=num(x);o[i*2+1]=num(y);[x,y]=[(x*x-y*y>>B)+a,(2n*x*y>>B)+b]}return o})();
+const cx=+CX,cy=+CY;
+
+const cv=$('#gl'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'});
+const half=gl&&(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
+if(!gl||!half){cv.style.cssText+='background:#060302 url(cover.jpg) center/cover';document.body.insertAdjacentHTML('afterbegin','<p style="position:relative;z-index:9;padding:12px 20px;background:#2a0f0a">這個瀏覽器沒有開啟需要的繪圖功能（WebGL 2），看不到漆盒，但文字仍可閱讀。</p>')}
+else{
+/* smoothstep with its edges reversed is undefined in GLSL, so spell it out */
+const SS='float ss_(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}vec2 ss_(vec2 a,vec2 b,vec2 x){vec2 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}\n#define smoothstep ss_\n';
+const VS='#version 300 es\nin vec2 a;out vec2 p;void main(){p=a;gl_Position=vec4(a,0,1);}',HD='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n'+SS;
+/* ---- one keyframe: direction and distance to the set, for a window centred on the target ---- */
+const FK=HD+`in vec2 p;out vec4 o;uniform sampler2D orb;uniform int uP,uMax,uLid;uniform vec2 uHalf,uC;uniform float uPx,uH;
+vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+void main(){vec2 dc=p*uHalf,d=vec2(0),z=vec2(0),e=vec2(0),Z=vec2(0);int m=0;float A=0.;bool esc=false;
+ if(uLid==1){vec2 c=uC+dc;float q=dot(c-vec2(.25,0),c-vec2(.25,0));bool in_=q*(q+c.x-.25)<.25*c.y*c.y||dot(c+vec2(1,0),c+vec2(1,0))<.0625;if(!in_)for(int n=0;n<uMax;n++){e=2.*cm(z,e)+vec2(uPx,0);z=cm(z,z)+c;A=dot(z,z);if(A>1e6){esc=true;break;}}}
+ else for(int n=0;n<uMax;n++){e=2.*cm(z,e)+vec2(uPx,0);d=cm(2.*Z+d,d)+dc;m++;Z=texelFetch(orb,ivec2(m,0),0).xy;z=Z+d;A=dot(z,z);if(A>1e6){esc=true;break;}if(A<dot(d,d)||m==uP){d=z;Z=vec2(0);m=0;}}
+ if(!esc){o=vec4(0,0,-24,0);return;}
+ vec2 u=vec2(z.x*e.x+z.y*e.y,z.y*e.x-z.x*e.y);float l=length(e);o=vec4(u/max(length(u),1e-20),log2(max(sqrt(A)*.5*log(A)/l*2./uH,1e-6)),abs(atan(z.y,z.x))/3.14159265);}`;
+/* ---- the picture: a lacquered box, or its lid seen from very close ---- */
+const FV=HD+`in vec2 p;out vec4 o;uniform vec2 uR,uOff,uSun,uShift;uniform sampler2D t0,t1,t2,t3,tL;uniform vec4 k0,k1,k2,k3,uL,uQ;uniform float uMode,uFov,uLv,uFl,uRed,uW,uT,uDim,uLidOn,uG;uniform vec3 uRo;uniform mat3 uCam;uniform vec4 uBall;
+const vec3 GOLD=vec3(1.,.60,.205);
+float h1(vec2 q){q=fract(q*vec2(123.34,456.21));q+=dot(q,q+45.32);return fract(q.x*q.y);}
+vec4 put(vec4 s,sampler2D t,vec4 k,vec2 q){vec2 v=q*k.x/vec2(k.w,1.);float m=max(abs(v.x),abs(v.y));if(k.y<=0.||m>=1.)return s;vec4 a=textureLod(t,v*.5+.5,0.);a.z+=k.z;float w=k.y*(1.-smoothstep(.86,.99,m));if((a.z<-15.)!=(s.z<-15.))return w>.5?a:s;return mix(s,a,w);}
+vec4 S(vec2 q){vec4 s=vec4(0,0,6.,0);vec2 v=uL.xy+q*uL.z*vec2(1.,uL.w);if(uLidOn>.5&&max(abs(v.x),abs(v.y))<1.){s=textureLod(tL,v*.5+.5,0.);s.z-=log2(uL.z)+log2(uL.w);}
+ s=put(s,t0,k0,q);s=put(s,t1,k1,q);s=put(s,t2,k2,q);s=put(s,t3,k3,q);return s;}
+vec3 env(vec3 d,float r){vec3 c=vec3(.013,.010,.009)+vec3(.055,.046,.040)*max(d.y,0.);if(d.y>.03){vec2 h=d.xz/d.y*3.-uSun;vec2 e=smoothstep(vec2(1.75,.62)+.12+r*2.4,vec2(1.75,.62)-.12-r*.5,abs(h));c+=vec3(1.5,1.36,1.16)*e.x*e.y/(1.+r*1.3);}
+ c+=vec3(.75,.33,.12)*pow(max(0.,dot(d,normalize(vec3(-.55,.30,-.78)))),mix(60.,5.,r))*mix(.38,.8,r);c+=vec3(.10,.16,.22)*pow(max(0.,dot(d,normalize(vec3(.9,.25,.2)))),mix(40.,4.,r));return c;}
+/* gold powder keeps the same grain size on screen at every depth */
+vec2 grain(vec2 q,float px,float dens){float e=log2(uG*px)+uFl,i=ceil(e),fr=i-e;vec2 r=vec2(0);for(int l=0;l<2;l++){float cs=exp2(i-float(l)-uFl);vec2 g=q/cs,c=floor(g);g-=c;float a=h1(c+.37),z=h1(c+4.9),w=l==0?1.-smoothstep(.35,1.,fr):smoothstep(.35,1.,fr);vec2 j=vec2(h1(c+7.1),h1(c+3.3))*.6+.2;float R=.24+.26*z;r+=vec2(smoothstep(a-.06,a+.02,dens)*(1.-smoothstep(R*.45,R,length(g-j))),h1(c+9.7))*w;}return r;}
+vec3 gold(vec3 V,vec3 n,float g){vec3 R=reflect(V,n);return GOLD*(env(R,.38)*1.2+.135)*(.74+.46*g);}
+float ball(vec3 ro,vec3 rd){vec3 oc=ro-uBall.xyz;float b=dot(oc,rd),c=dot(oc,oc)-uBall.w*uBall.w,h=b*b-c;return h<0.||uBall.w<=0.?-1.:-b-sqrt(h);}
+vec3 ballCol(vec3 P,vec3 V){vec3 n=normalize(P-uBall.xyz);vec3 R=reflect(V,n);float f=pow(1.-max(0.,-dot(V,n)),4.);return mix(GOLD,vec3(1),f)*(env(R,.08)*1.3+.05+.10*max(0.,n.y));}
+/* every decorated surface goes through here */
+vec3 lacquer(vec3 P,vec3 V,vec3 N,vec2 q,float px,float deco,float dust){
+ vec3 base=mix(vec3(.0035,.0026,.0024),vec3(.31,.0135,.0045),uRed);float cg=0.;vec2 tl=vec2(0);float nac=0.,hue=0.,spk=0.;
+ if(deco>.5){vec4 s=S(q);float D=exp2(s.z)/px;
+  if(s.z<-15.){float d=(.30+.85*smoothstep(1.0,-1.2,dot(q*uQ.w,vec2(.82,-.57))))*mix(1.,.22,uRed);vec2 g=grain(q,px,d);cg=max(g.x*.92,smoothstep(.66,1.02,d));spk=g.y;}
+  else{float w=uW,a=1.-smoothstep(w*.8,w*1.9,D);cg=a;tl=s.xy*clamp(D/(w*1.5),0.,1.)*a;
+   float La=s.z+uLv,f=fract(La+.5)-.5,ds=f*.693*D,ww=w*.62,b=(1.-smoothstep(ww*.6,ww*1.7,abs(ds)))*smoothstep(4.*w,10.*w,D)*(1.-.55*smoothstep(uR.y*.12,uR.y*.5,D));if(b>cg){cg=b;tl=s.xy*clamp(ds/ww,-1.,1.)*b;}
+   float bd=floor(La),fb=La-bd,m2=mod(bd,2.),m4=mod(bd,4.);
+   float den=.62*exp(-D/(uR.y*.011))+.10*exp(-D/(uR.y*.05))+.30*pow(1.-fb,6.)*step(.5,m2)*smoothstep(12.*w,40.*w,D);
+   vec2 g=grain(q,px,den);spk=g.y;if(g.x>cg){cg=g.x*.88;tl*=.3;}
+   float e0=(fb-.24)*.693*D,e1=(.60-fb)*.693*D;nac=step(1.5,m4)*step(m4,2.5)*smoothstep(-.6,.6,min(e0,e1))*smoothstep(14.*w,30.*w,D)*(1.-smoothstep(uR.y*.17,uR.y*.33,D))*(1.-cg);hue=s.w*.8+fb*.9+dot(s.xy,vec2(.35,.2));}}
+ else if(dust>0.){vec2 g=grain(q,px,dust);cg=g.x*.9;spk=g.y;}
+ vec3 T=vec3(1,0,0),B=vec3(0,0,-1);if(abs(N.y)<.6){T=normalize(cross(vec3(0,1,0),N));B=vec3(0,1,0);}
+ float F=mix(.017,.007,uMode)+.95*pow(1.-max(0.,-dot(V,N)),5.);vec3 R=reflect(V,normalize(N+.0025*vec3(sin(P.x*3.+P.z*2.),0.,cos(P.z*3.4-P.x))));vec3 rf=env(R,0.);
+ float bt=ball(P,R);if(bt>0.)rf+=ballCol(P+R*bt,R)*5.;
+ vec3 c=base*(.45+env(N,1.)*.9)+rf*F;
+ if(nac>0.){vec3 n=normalize(N+.12*(T*sin(hue*9.)+B*cos(hue*7.)));vec3 ir=.5+.5*cos(6.2831853*(vec3(.02,.30,.52)+hue+.35*dot(reflect(V,n),vec3(.5,.2,.6))));vec3 pearl=mix(vec3(.30,.58,.56),ir,.60)*(env(reflect(V,n),.55)*.95+.055);c=mix(c,pearl,nac*.92);}
+ if(cg>0.){float rn=spk*6.2832;vec3 n=normalize(N+(T*tl.x+B*tl.y)*1.25+(T*cos(rn)+B*sin(rn*1.7))*.17);c=mix(c,gold(V,n,spk),min(cg,1.));}
+ return c;}
+float bx(vec3 q,vec3 b,float r){vec3 d=abs(q)-b;return length(max(d,0.))+min(max(d.x,max(d.y,d.z)),0.)-r;}
+const vec3 LB=vec3(.965,.065,.665),BB=vec3(.945,.17,.645);const float RR=.055;
+float map(vec3 q){return min(bx(q+vec3(0,LB.y+RR,0),LB,RR),bx(q+vec3(0,.255+BB.y+RR,0),BB,RR));}
+float trace(vec3 ro,vec3 rd,out float mn){float t=0.;mn=1e3;for(int i=0;i<56;i++){float d=map(ro+rd*t);mn=min(mn,d/max(t,.01));if(d<.0006*t+.0002)return t;t+=d;if(t>14.)break;}return -1.;}
+vec3 box(vec3 P,vec3 V,float t,bool full){vec2 h=vec2(.0008,0);vec3 N=normalize(vec3(map(P+h.xyy)-map(P-h.xyy),map(P+h.yxy)-map(P-h.yxy),map(P+h.yyx)-map(P-h.yyx)));float ang=2.*uFov/uR.y*t;
+ bool top=N.y>.6&&P.y>-.12;float px=ang*uQ.x/max(.35,sqrt(max(.05,-dot(V,N))));vec2 q=vec2(P.x,-P.z)*uQ.x+uQ.yz;
+ if(top&&full)return lacquer(P,V,N,q,px,1.,0.);
+ float y=-P.y;float du=y<.24?.05+.18*smoothstep(.06,.24,y):.26*smoothstep(.62,.26,y);vec2 s=abs(N.x)>abs(N.z)?vec2(P.z,P.y):vec2(P.x,P.y);vec3 c=lacquer(P,V,N,s*uQ.x+3.,ang*uQ.x/max(.4,sqrt(max(.05,-dot(V,N)))),0.,du);
+ float rim=1.-smoothstep(.006,.011,abs(y-.228));if(rim>0.)c=mix(c,gold(V,normalize(N+vec3(0,(y-.228)*60.,0)),.6),rim);
+ float sm=smoothstep(.016,.004,abs(y-.251));return c*(1.-sm*.9);}
+vec3 scene(vec3 ro,vec3 rd){float mn;float t=trace(ro,rd,mn),b=ball(ro,rd);vec3 c;float fl=-.66,tf=rd.y<0.?(fl-ro.y)/rd.y:-1.;
+ vec3 bg=vec3(.010,.0065,.005)+vec3(.05,.020,.009)*exp(-6.*length(vec2(p.x*.5,p.y-.05)));
+ if(tf>0.){vec3 P=ro+rd*tf,R=reflect(rd,vec3(0,1,0));float F=.05+.95*pow(1.-max(0.,-rd.y),5.),m2;float tr=trace(P+vec3(0,.002,0),R,m2);vec3 rf=tr>0.?box(P+R*tr,R,tr+tf,true)*exp(-tr*.35):env(R,.12);float ao=smoothstep(0.,.5,map(P));vec3 g=(rf*(F*1.25-.035)+vec3(.0028,.0020,.0017))*(.35+.65*ao);bg=mix(bg,g,exp(-max(0.,tf-4.)*.16));}
+ float ang=2.*uFov/uR.y;c=bg;if(t>0.)c=box(ro+rd*t,rd,t,true);else{float cov=1.-smoothstep(0.,ang*1.3,mn);c=mix(c,vec3(.03,.018,.012),cov*.5);}
+ if(b>0.&&(t<0.||b<t))c=ballCol(ro+rd*b,rd);return c;}
+void main(){float as=uR.x/uR.y;vec2 s=vec2(p.x*as,p.y);vec3 c;
+ if(uMode<.5){vec3 rd=normalize(uCam*vec3((s-uShift)*uFov,-1.));c=scene(uRo,rd);}
+ else{vec3 rd=normalize(vec3(s.x*.30,-1.,-s.y*.30));c=lacquer(vec3(s.x,0.,-s.y),rd,vec3(0,1,0),s+uOff,2./uR.y,1.,0.);}
+ c*=uDim;c=1.-exp(-c*1.55);c=pow(c,vec3(.4545));c+=(h1(gl_FragCoord.xy+fract(uT)*61.)-.5)/170.;o=vec4(c,1);}`;
+const VP='#version 300 es\nin vec4 a;uniform vec3 uRo;uniform mat3 uCam;uniform float uFov,uS;uniform vec2 uR,uShift;out float b;void main(){vec3 v=(a.xyz-uRo)*uCam;float z=max(-v.z,.01);b=a.w;gl_Position=vec4((v.xy/(z*uFov)+uShift)*vec2(uR.y/uR.x,1.),0.,1.);if(-v.z<.05)gl_Position=vec4(9);gl_PointSize=clamp(uS*uR.y/z*.0042*(.6+b),1.,9.);}',
+ FP=HD+'in float b;out vec4 o;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.12,d)*b;o=vec4(vec3(1.,.74,.36)*a,a);}';
+const prog=(v,f)=>{const P=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));gl.attachShader(P,x)}gl.bindAttribLocation(P,0,'a');gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(P));const u={};for(let i=0,n=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(P,i);u[a.name]=gl.getUniformLocation(P,a.name)}return{P,u}};
+const K=prog(VS,FK),V=prog(VS,FV),D=prog(VP,FP);
+const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const pts=gl.createBuffer();gl.enableVertexAttribArray(0);
+const tex=(w,h,i,f,t,d,l)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,d);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,l],[gl.TEXTURE_MAG_FILTER,l],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return x};
+gl.activeTexture(gl.TEXTURE7);tex(PER+1,1,gl.RG32F,gl.RG,gl.FLOAT,orbit,gl.NEAREST);gl.activeTexture(gl.TEXTURE0);
+const fbo=gl.createFramebuffer(),blank=tex(1,1,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4),gl.LINEAR);
+
+/* ---- keyframes are drawn a strip at a time, so scrolling never waits ---- */
+let W=1,H=1,PW=1,PH=1,KW=1,KH=1,rows=64,fence=null,sent=0;const levels=new Map(),LID={k:-1,lid:true,y:0};
+const newTex=(w,h)=>tex(w,h,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT,null,gl.LINEAR);
+function strip(j){if(!j.tex){j.w=j.lid?LID.W:KW;j.h=j.lid?LID.H:KH;j.tex=newTex(j.w,j.h);j.y=0}
+  const h=Math.min(rows,j.h-j.y),r=j.lid?LS*.73:2**-j.k;gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,j.tex,0);gl.viewport(0,0,j.w,j.h);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,j.y,j.w,h);gl.useProgram(K.P);const u=K.u;
+  gl.uniform1i(u.orb,7);gl.uniform1i(u.uP,PER);gl.uniform1i(u.uLid,j.lid?1:0);gl.uniform1i(u.uMax,j.lid?700:j.k>84?1500:j.k<5?900:700);gl.uniform2f(u.uC,C0[0],C0[1]);gl.uniform2f(u.uHalf,r*j.w/j.h,r);gl.uniform1f(u.uPx,2*r/j.h);gl.uniform1f(u.uH,j.h);
+  gl.disable(gl.BLEND);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);j.y+=h;j.done=j.y>=j.h;if(j.done)j.t=performance.now()}
+const KM=Math.ceil(-Math.log2(RF))+1;
+function work(kc,want){ /* returns true while something is still missing */
+  if(fence){const s=gl.clientWaitSync(fence,0,0);if(s===gl.TIMEOUT_EXPIRED){sent++;if(sent>2)rows=Math.max(8,rows>>1);return true}gl.deleteSync(fence);fence=null;if(sent<1)rows=Math.min(512,Math.ceil(rows*1.6));}
+  let j=null;if(!LID.done)j=LID;else for(const k of want){if(k<0||k>KM)continue;let l=levels.get(k);if(!l){if(levels.size>9){let far=null;for(const x of levels.values())if(!want.includes(x.k)&&(!far||Math.abs(x.k-kc)>Math.abs(far.k-kc)))far=x;if(far){gl.deleteTexture(far.tex);levels.delete(far.k)}}l={k};levels.set(k,l)}if(!l.done){j=l;break}}
+  if(!j)return false;strip(j);fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();sent=0;return true}
+
+/* ---- scroll position decides the scene ---- */
+const sec={h:$('#hero'),z:$('#zoom'),a:$('#again'),r:$('#rule')},LM0=.05,LM1=Math.log10(1.15/RF),sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
+let zs=null,yaw=.5,raf=0,last=0,q_=1,slow=0;const ptr={x:0,y:0,tx:0,ty:0};
+const look=(ro,ta,roll=0)=>{const n=(v)=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},x3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],b=n(ro.map((v,i)=>v-ta[i])),up=[Math.sin(roll),0,-Math.cos(roll)];const flat=Math.abs(b[1])>.96,r=n(x3(flat?up:[0,1,0].map((v,i)=>mix(v,up[i],clamp((Math.abs(b[1])-.8)/.16))),b)),u=x3(b,r);return new Float32Array([...r,...u,...b])};
+const FOV=.30;
+function layout(){for(const q of document.querySelectorAll('#zoom blockquote')){const u=(+q.dataset.at-LM0)/(LM1-LM0);q.style.top=u*(sec.z.offsetHeight-innerHeight)+innerHeight*.5+'px'}}
+function size(){W=innerWidth;H=cv.clientHeight||innerHeight;let d=Math.min(devicePixelRatio||1,1.6);if(W*H*d*d>2.1e6)d=Math.sqrt(2.1e6/(W*H));PW=cv.width=Math.round(W*d*q_);PH=cv.height=Math.round(H*d*q_);
+  const area=Math.min(W*H*d*d,W<800?5.2e5:1.15e6),as=clamp(PW/PH,.5,2.4);const kh=Math.round(Math.sqrt(area/as)),kw=Math.round(kh*as);if(Math.abs(kh-KH)>40||Math.abs(kw-KW)>40){KH=kh;KW=kw;for(const l of levels.values())gl.deleteTexture(l.tex);levels.clear();if(LID.tex)gl.deleteTexture(LID.tex);LID.tex=null;LID.done=false;LID.W=Math.round(Math.sqrt(area*1.25*1.37));LID.H=Math.round(LID.W/1.37)}layout();wake()}
+const wide=m=>{const w=.3*m;const n=(v,u)=>{const s=v>=100?Math.round(v).toLocaleString('en'):v.toFixed(v<10?1:0);return s+' '+u};if(w<1e3)return n(w,'公尺');if(w<1e7)return n(w/1e3,'公里');if(w<1e11)return n(w/1e7,'萬公里');if(w<4e15)return n(w/1e11,'億公里');const ly=w/9.4607e15;return ly<1e4?n(ly,'光年'):ly<1e8?n(ly/1e4,'萬光年'):n(ly/1e8,'億光年')};
+
+/* ---- the ball that hops by the rule ---- */
+const hop={c:[-.12,.75],z:[0,0],from:[0,0],t:0,n:0,out:false,rest:0,held:false},marks=[],PRE=[['待在盒子裡',-.12,.75],['繞著打轉',-.39,.58],['撐很久才飛走',-.75,.11],['馬上飛走',.62,.62]];
+const w3=z=>[(z[0]-C0[0])/LS,0,-(z[1]-C0[1])/LS],ground=q=>Math.abs(q[0])<1.02&&Math.abs(q[2])<.72?0:-.66;
+function setC(x,y,name){hop.c=[x,y];hop.z=[0,0];hop.from=[0,0];hop.t=0;hop.n=0;hop.out=false;hop.rest=0;marks.length=0;for(const b of $('#chips').children)b.setAttribute('aria-pressed',b.textContent===name);tell();wake()}
+const tell=()=>{const f=v=>(v<0?'−':'')+Math.abs(v).toFixed(2),[x,y]=hop.c;$('#say').textContent=`c = ${f(x)} ${y<0?'−':'+'} ${Math.abs(y).toFixed(2)}i。`+(hop.out?`第 ${hop.n} 跳飛走了，這一點${hop.n<5?'留著黑漆':hop.n<16?'撒一點金':'撒很密的金'}。`:hop.n>60?'跳了六十次都沒有離開，它屬於圖案本身。':hop.n?`第 ${hop.n} 跳，還在。`:'準備起跳。')};
+for(const[n,x,y]of PRE){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>setC(x,y,n);$('#chips').append(b)}setC(-.12,.75,PRE[0][0]);
+function hopStep(dt){const h=hop;if(h.held)return;if(h.rest>0){h.rest-=dt;if(h.rest<=0&&h.out){h.out=false;h.z=[0,0];h.from=[0,0];h.n=0;h.t=0;marks.length=0;tell()}return}
+  h.t+=dt/(h.n<14?.5:.5*Math.max(.3,1-(h.n-14)*.03));if(h.t>=1){h.t=0;h.from=h.z;const[x,y]=h.from;const nx=x*x-y*y+h.c[0],ny=2*x*y+h.c[1];if(h.n){marks.push([...w3(h.from),1]);if(marks.length>90)marks.shift()}h.z=[nx,ny];h.n++;if(Math.hypot(nx,ny)>2.4){h.out=true;h.rest=2.6}tell();if(h.n>90){h.n=0;h.z=h.from=[0,0];marks.length=0}}}
+const DN=W<800?260:460,dust=Array.from({length:DN},(_,i)=>{const r=k=>{const x=Math.sin((i+1)*k)*43758.5453;return x-Math.floor(x)};return[r(12.9)*5-2.5,r(78.2)*2.4-.6,r(37.7)*4-2.4,.35+r(94.6)*.65,r(5.3)*TAU]}),pbuf=new Float32Array((DN+140)*4);
+
+function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;const run=!still.matches,vh=innerHeight,y=scrollY;ptr.x+=(ptr.tx-ptr.x)*(1-Math.exp(-dt*5));ptr.y+=(ptr.ty-ptr.y)*(1-Math.exp(-dt*5));if(!run){ptr.x=ptr.tx;ptr.y=ptr.ty}
+  const nar=W<760||W<=H,as=PW/PH,rs=Math.min(1,1.42/as),T=run?now/1000:3;let more=run;
+  /* targets */
+  const dive=clamp((y-vh*.25)/(sec.h.offsetHeight-vh*.25)),zt=(y-sec.z.offsetTop)/(sec.z.offsetHeight-vh),back=clamp((y-sec.a.offsetTop+vh*.5)/(sec.a.offsetHeight-vh*.8)),rule=y>sec.r.offsetTop-vh*.55;
+  const lg=mix(Math.log2(rs),Math.log2(RF),clamp(zt));if(zs===null||!run)zs=lg;else{const d=lg-zs,m=Math.max(3.4,Math.abs(d)*1.6)*dt;zs+=clamp(d*(1-Math.exp(-dt*6)),-m,m);if(Math.abs(d)<.0005)zs=lg}
+  const rv=2**zs,mode=!rule&&dive>=1&&back<=0?1:0,near=dive>=1&&!rule;
+  const kc=Math.floor(-zs),want=back>0?[kc,kc-1,kc-2,kc-3]:near||zt>-.2&&!rule?[kc,kc-1,kc+1,kc+2,kc-2,kc+3]:[0,1,2];const busy=work(kc,want);if(run&&!busy&&dt>.031){if(++slow>26&&q_>.45){q_*=.8;slow=0;size()}}else slow=Math.max(0,slow-1.5);more=more||busy||Math.abs(lg-zs)>.0005;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,PW,PH);gl.useProgram(V.P);const u=V.u;
+  /* which textures, coarse to fine */
+  const have=[];for(let k=kc-4;k<=kc+(back>0?0:3);k++){const l=levels.get(k);if(l&&l.done)have.push(l)}while(have.length>4)have.shift();
+  const fin=back>0&&!rule,ref=mode||fin?rv:1;const useK=mode||fin;
+  for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE0+i);const l=useK?have[i]:null;gl.bindTexture(gl.TEXTURE_2D,l?l.tex:blank);gl.uniform1i(u['t'+i],i);if(l){const f=run?clamp((now-l.t)/260):1;if(f<1)more=true;gl.uniform4f(u['k'+i],2**(zs+l.k),f,-l.k-zs,l.w/l.h)}else gl.uniform4f(u['k'+i],1,0,0,1)}
+  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,LID.done?LID.tex:blank);gl.uniform1i(u.tL,4);gl.activeTexture(gl.TEXTURE0);
+  const lh=LS*.73,lw=lh*LID.W/LID.H;gl.uniform4f(u.uL,(cx-C0[0])/lw,(cy-C0[1])/lh,ref/lw,lw/lh);gl.uniform1f(u.uLidOn,LID.done&&(rule||!fin&&zs>-16)?1:0);
+  const lv=mode||fin?zs:0;gl.uniform1f(u.uLv,((lv%4)+4)%4);gl.uniform1f(u.uFl,lv-Math.floor(lv));
+  const off=Math.pow(rv/rs,1.28)/rv;gl.uniform2f(u.uOff,(C0[0]-cx)*off,(C0[1]-cy)*off);
+  /* camera */
+  let ro,cam,shift=[0,0],dim=1,red=0,bs=0,bp=[0,0,0];
+  if(run)yaw+=dt*.12;const sway=run?Math.sin(yaw)*.34:.12;
+  const topD=rs/LS/FOV;
+  if(rule){const t=ease((y-sec.r.offsetTop+vh*.55)/(vh*.5)),a=.28+ptr.x*.10+sway*.25,el=.86-ptr.y*.06,d=nar?6.6:4.15;ro=[Math.sin(a)*Math.cos(el)*d,Math.sin(el)*d-.1,Math.cos(a)*Math.cos(el)*d];cam=look(ro,[0,-.1,0]);shift=nar?[0,.5]:[Math.min(.6,as*.35),.02];dim=t;hopStep(run?dt:0);
+    if(!run){hop.n=9;hop.t=.5;hop.from=[0,0];hop.z=[...hop.c]}
+    const A=w3(hop.from),Bq=w3(hop.z),g0=ground(A),g1=ground(Bq),k=hop.t,hgt=.24+.22*Math.hypot(A[0]-Bq[0],A[2]-Bq[2]);bs=.045;bp=hop.held?[w3(hop.c)[0],bs,w3(hop.c)[2]]:[mix(A[0],Bq[0],k),mix(g0,g1,k)+bs+4*hgt*k*(1-k),mix(A[2],Bq[2],k)];if(hop.out&&hop.rest>0&&hop.t===0){const q=1-hop.rest/2.6;bp=[mix(A[0],Bq[0],q*2.2),.1+hgt*4*q-q*q*2,mix(A[2],Bq[2],q*2.2)];if(q>.6)bs=0}}
+  else if(fin){const t=ease(back*1.25),a=-.5*t+ptr.x*.18*t+sway*t*.5,el=mix(Math.PI/2,.62,t)-ptr.y*.06*t,d=mix(.62/FOV,nar?6.8:4.2,t);ro=[Math.sin(a)*Math.cos(el)*d,Math.sin(el)*d-.0*t,Math.cos(a)*Math.cos(el)*d];cam=look(ro,[0,-.16*t,0],0);shift=nar?[0,.42*t]:[Math.min(.62,as*.36)*t,.04*t];dim=1-clamp((y-(sec.r.offsetTop-vh*.95))/(vh*.4));$('#again .t').style.setProperty('--o',ease(back*3.2-1.1))}
+  else{const t=ease(dive),a=mix(.62+sway+ptr.x*.22,0,ease(dive*1.15)),el=mix(.56-ptr.y*.08,Math.PI/2,t),d=mix(nar?6.9:4.25,topD,t);const s=1-t;ro=[Math.sin(a)*Math.cos(el)*d,Math.sin(el)*d-.22*s,Math.cos(a)*Math.cos(el)*d];cam=look(ro,[0,-.22*s,0]);shift=nar?[0,.4*s]:[Math.min(.62,as*.36)*s,.02*s]}
+  red=fin?1:mode?ease((zs-Math.log2(RF)-4.2)/-3.6):0;
+  gl.uniform4f(u.uQ,fin?1/.62:LS,fin?0:C0[0]-cx,fin?0:C0[1]-cy,fin||mode?RF?Math.min(1,.8*(mode?rv/RF:1)):1:.8);
+  gl.uniform1f(u.uMode,mode);gl.uniform1f(u.uFov,FOV);gl.uniform2f(u.uR,PW,PH);gl.uniform2f(u.uShift,...shift);gl.uniform3f(u.uRo,...ro);gl.uniformMatrix3fv(u.uCam,false,cam);gl.uniform1f(u.uRed,red);gl.uniform1f(u.uDim,dim);gl.uniform1f(u.uT,run?T:0);gl.uniform1f(u.uW,Math.max(1.2,PH/680));gl.uniform1f(u.uG,Math.max(2.3,PH/330));
+  const dv=ease(dive),s0=rule?[-.45,-1.95]:fin?[mix(-.4,1.5,ease(back*1.25)),mix(-1.2,-3.1,ease(back*1.25))]:[mix(-2.5,-.5,dv),mix(-3.05,-1.4,dv)];gl.uniform2f(u.uSun,(mode?-ptr.x*2.6:s0[0]-ptr.x*1.8)+(run?Math.sin(T*.23)*.7:0),(mode?ptr.y*1.7:s0[1]+ptr.y*1.2)+(run?Math.cos(T*.19)*.45:0));gl.uniform4f(u.uBall,...bp,bs);
+  gl.disable(gl.BLEND);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);
+  /* loose gold powder in the air, and the spots the ball has marked */
+  if(!mode){let n=0;const amt=rule?.5:fin?ease(back*2):1-ease(dive*1.6);for(const q of dust){const tt=T*.09*(.5+q[3]*.6),yy=1.7-((1.7-q[1]+tt)%2.4),a=q[4]+T*.35;pbuf[n++]=q[0]+Math.sin(a)*.12;pbuf[n++]=yy;pbuf[n++]=q[2]+Math.cos(a*.8)*.12;pbuf[n++]=q[3]*amt*(.25+.75*Math.pow(.5+.5*Math.sin(T*1.7*q[3]+q[4]*9),3))*clamp((yy+.68)*3)}
+    if(rule)for(const m of marks){pbuf[n++]=m[0];pbuf[n++]=ground(m)+.006;pbuf[n++]=m[2];pbuf[n++]=.95*dim}if(rule&&!hop.held){const q=w3(hop.c);pbuf[n++]=q[0];pbuf[n++]=ground(q)+.01;pbuf[n++]=q[2];pbuf[n++]=1.6}
+    gl.useProgram(D.P);const d=D.u;gl.uniform3f(d.uRo,...ro);gl.uniformMatrix3fv(d.uCam,false,cam);gl.uniform1f(d.uFov,FOV);gl.uniform1f(d.uS,rule?2.3:1.7);gl.uniform2f(d.uR,PW,PH);gl.uniform2f(d.uShift,...shift);gl.bindBuffer(gl.ARRAY_BUFFER,pts);gl.bufferData(gl.ARRAY_BUFFER,pbuf.subarray(0,n),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.POINTS,0,n/4)}
+  if(near){const lm=Math.log10(1.15/rv),e=Math.floor(lm+1e-6),t=e<1?`${(10**lm).toFixed(1)}<small>倍</small>`:`10<sup>${e}</sup><small>倍</small>`;if(t!==frame.t)$('#mag').innerHTML=frame.t=t;const w=`盒蓋現在有 ${wide(10**lm)}寬`;if(w!==frame.w)$('#wide').textContent=frame.w=w}
+  view={ro,cam,shift,rule};if(more&&!done())wake()}
+let view=null;const done=()=>scrollY>$('#how').offsetTop+4||document.hidden;
+function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+/* drag on the lid to choose c */
+const pad=$('#pad');const pick=e=>{if(!view)return null;const as=PW/PH,sx=(e.clientX/W*2-1)*as-view.shift[0],sy=1-e.clientY/H*2-view.shift[1],v=[sx*FOV,sy*FOV,-1],c=view.cam,d=[0,1,2].map(i=>c[i]*v[0]+c[3+i]*v[1]+c[6+i]*v[2]);if(d[1]>-.02)return null;const t=-view.ro[1]/d[1],x=view.ro[0]+d[0]*t,z=view.ro[2]+d[2]*t;return Math.abs(x)<1.05&&Math.abs(z)<.76?[clamp(x*LS+C0[0],-2.35,1.05),clamp(-z*LS+C0[1],-1.2,1.2)]:null};
+pad.onpointerdown=e=>{if(e.target.closest('button'))return;const c=pick(e);if(!c)return;hop.held=true;pad.setPointerCapture(e.pointerId);pad.style.cursor='grabbing';setC(...c)};pad.onpointermove=e=>{if(hop.held){const c=pick(e);if(c)setC(...c)}};pad.onpointerup=pad.onpointercancel=()=>{hop.held=false;pad.style.cursor='';wake()};pad.addEventListener('touchmove',e=>{if(hop.held)e.preventDefault()},{passive:false});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){ptr.tx=e.clientX/innerWidth*2-1;ptr.ty=e.clientY/innerHeight*2-1;wake()}},{passive:true});
+addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);document.addEventListener('visibilitychange',wake);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
+document.fonts?.ready.then(layout);size();
+}
+}
+</script>
+</body>
+</html>

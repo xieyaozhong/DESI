@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>疊印</title>
+<meta name="claude:search" content="An interactive two-ink riso-print website about wave interference, in Traditional Chinese. Fluorescent pink rings and blue rings are two water waves; where they overprint, a third colour and moiré bands appear. Visitors drag the wave sources, scroll a printing sequence, and print and pin their own proofs.">
+<meta name="description" content="整個網站只用兩種油墨。粉紅是一列波，藍是另一列波，它們相遇的地方會印出第三個答案。">
+<meta name="theme-color" content="#ff48b0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="疊印 — 兩滴水，寫出第三個答案">
+<meta property="og:description" content="整個網站只用兩種油墨。粉紅是一列波，藍是另一列波，它們相遇的地方會印出第三個答案。">
+<meta property="og:image" content="https://xieyaozhong.github.io/DESI/worlds/overprint/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fdfdfb'/%3E%3Ccircle cx='12' cy='16' r='9' fill='%23ff48b0'/%3E%3Ccircle cx='20' cy='16' r='9' fill='%230078bf' style='mix-blend-mode:multiply'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/dela.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Two inks on white paper. --deep is never a third ink: it is what pink and
+   blue make when they are printed on top of each other. */
+@font-face{font-family:Dela;src:url(fonts/dela.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Body;src:url(fonts/text-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Body;src:url(fonts/text-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--paper:#fdfdfb;--pink:#ff48b0;--blue:#0078bf;--deep:#002284;--gut:clamp(16px,4vw,64px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--deep);font:400 17px/1.8 Body,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Dela,"PingFang TC","Microsoft JhengHei",sans-serif;font-weight:400;line-height:1.16;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,6.4vw,88px)}
+p{margin:0}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+canvas{display:block;width:100%;height:100%}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:20;background:var(--paper);padding:8px 14px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- first sheet ---- */
+.sheet{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--paper)}
+.sheet>canvas{position:absolute;inset:0}
+.bar{position:absolute;z-index:4;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:clamp(14px,2.2vw,28px) var(--gut)}
+.brand{display:flex;align-items:center;gap:10px;background:var(--paper);padding:6px 16px 6px 8px;font:400 24px/1 Dela,sans-serif;text-decoration:none}
+.brand svg{width:38px;height:26px}
+.bar nav{display:flex;background:var(--paper)}
+.bar nav a{padding:9px 14px;font-weight:700;text-decoration:none;line-height:1.4}
+.bar nav a:hover,.bar nav a:focus-visible{background:var(--pink)}
+.title{position:absolute;z-index:3;left:var(--gut);right:var(--gut);bottom:clamp(20px,4.4vh,52px);pointer-events:none}
+h1{position:relative;isolation:isolate;font-size:min(12.6vw,27vh);line-height:1.12;letter-spacing:-.02em;display:inline-block;text-wrap:nowrap}
+h1 span{display:block}
+h1 .halo{color:var(--paper);-webkit-text-stroke:.2em var(--paper);paint-order:stroke;stroke-linejoin:round}
+h1 .ink{position:absolute;inset:0;mix-blend-mode:multiply}
+h1 .p{color:var(--pink);transform:translate(calc(-.03em - var(--mx,0)*.07em),calc(.018em - var(--my,0)*.05em));animation:regp 1.1s cubic-bezier(.2,.8,.2,1)}
+h1 .b{color:var(--blue);transform:translate(calc(.022em + var(--mx,0)*.07em),calc(-.014em + var(--my,0)*.05em));animation:regb 1.1s cubic-bezier(.2,.8,.2,1)}
+@keyframes regp{from{transform:translate(-.9em,.1em)}}
+@keyframes regb{from{transform:translate(.9em,-.1em)}}
+.lede{display:inline-block;background:var(--paper);margin-top:clamp(8px,1.6vh,18px);padding:10px 16px;max-width:43em;line-height:1.75}
+.mark{position:absolute;z-index:2;left:0;top:0;width:72px;height:72px;margin:-36px 0 0 -36px;border:0;padding:0;background:none;cursor:grab;touch-action:none;border-radius:50%}
+.mark:active{cursor:grabbing}
+.mark svg{width:100%;height:100%;display:block}
+.mark .hint{position:absolute;left:50%;bottom:100%;translate:-50% -2px;background:var(--paper);padding:1px 9px;font-size:14px;font-weight:700;white-space:nowrap;line-height:1.7}
+
+/* ---- the press ---- */
+.press{position:relative;height:560vh}
+.press .stick{position:sticky;top:0;height:100svh;overflow:hidden}
+.press canvas{position:absolute;inset:0}
+.cap{position:absolute;left:var(--gut);bottom:clamp(24px,6vh,64px);width:min(30em,calc(100vw - 2*var(--gut)));background:var(--paper);padding:clamp(18px,2.4vw,30px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.cap.on{opacity:1;visibility:visible}
+.cap h2{font-size:clamp(28px,3.6vw,50px);margin-bottom:.4em}
+
+/* ---- adding two waves ---- */
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sum>div{position:relative;height:min(92vh,820px);overflow:hidden}
+.sum>div+div{box-shadow:-2px 0 0 var(--deep)}
+.sum{box-shadow:0 -2px 0 var(--deep),0 2px 0 var(--deep)}
+.sum canvas{position:absolute;inset:0}
+.sum article{position:absolute;left:var(--gut);right:var(--gut);bottom:clamp(20px,4vw,48px);max-width:26em}
+.sum h3{font-size:clamp(28px,4.2vw,60px);margin-bottom:.25em}
+.sum article{background:var(--paper);right:auto;padding:14px 20px 16px 0;width:min(26em,calc(100% - 2*var(--gut)))}
+
+/* ---- proof press ---- */
+.lab{padding:clamp(64px,10vw,150px) var(--gut) clamp(48px,7vw,110px)}
+.lab header{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px clamp(20px,5vw,80px);align-items:end;margin-bottom:clamp(24px,4vw,56px)}
+.bed{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:clamp(18px,3vw,48px);align-items:stretch}
+.plate{position:relative;aspect-ratio:4/3;overflow:hidden;box-shadow:0 0 0 2px var(--deep)}
+.plate canvas{position:absolute;inset:0;cursor:grab;touch-action:pan-y}.plate canvas:active{cursor:grabbing}
+.ctl{display:flex;flex-direction:column;gap:20px;justify-content:space-between}
+.ctl label{display:grid;grid-template-columns:1fr auto;font-weight:700;line-height:1.5}
+.ctl output{font-size:18px}
+input[type=range]{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:linear-gradient(var(--deep),var(--deep)) center/100% 4px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--pink);border:4px solid var(--deep)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--pink);border:4px solid var(--deep)}
+.seg{display:grid;grid-template-columns:1fr 1fr;box-shadow:inset 0 0 0 3px var(--deep)}
+.seg button{border:0;background:none;min-height:46px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:var(--paper)}
+.go{position:relative;isolation:isolate;border:0;background:var(--pink);min-height:64px;font:400 24px/1 Dela,sans-serif;cursor:pointer;color:var(--deep)}
+.go:hover{background:var(--blue);color:var(--paper)}
+.fact{line-height:1.6}
+.fact b{font:400 1.5em/1 Dela,sans-serif}
+.eq{margin-top:clamp(18px,2.6vw,34px);font-size:clamp(16px,1.7vw,22px);overflow-x:auto;white-space:nowrap;padding-bottom:6px}
+.eq .n{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.5}
+.eq .n span:first-child{border-bottom:2px solid}
+.eq .pp{box-shadow:inset 0 -.55em var(--pink)}.eq .bb{box-shadow:inset 0 -.55em color-mix(in srgb,var(--blue) 45%,transparent)}
+.wall{padding:0 0 clamp(60px,9vw,130px)}
+.wall h2{font-size:clamp(26px,3.4vw,46px);padding:0 var(--gut)}
+.wall p{padding:6px var(--gut) 0}
+.proofs{perspective:900px;display:flex;gap:clamp(18px,2.4vw,36px);overflow-x:auto;padding:34px var(--gut) 26px;scroll-snap-type:x proximity;scroll-padding:var(--gut)}
+.proofs button{position:relative;flex:none;width:clamp(200px,22vw,300px);border:0;padding:0;background:var(--paper);cursor:pointer;scroll-snap-align:start;box-shadow:0 0 0 2px var(--deep);text-align:left;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .18s ease-out}
+.proofs button:nth-child(3n+1){rotate:-1.4deg}.proofs button:nth-child(3n){rotate:1.2deg}
+.proofs button::before{content:"";position:absolute;z-index:1;top:-13px;left:50%;width:76px;height:26px;translate:-50%;rotate:-2deg;background:color-mix(in srgb,var(--blue) 42%,transparent);mix-blend-mode:multiply}
+.proofs button:nth-child(even)::before{background:color-mix(in srgb,var(--pink) 55%,transparent);rotate:2.5deg}
+.proofs canvas{height:auto;aspect-ratio:4/3}
+.proofs span{display:block;padding:8px 12px 10px;font-size:14px;font-weight:700;line-height:1.5}
+
+/* ---- where it happens ---- */
+.use{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;overflow:hidden}
+.use>div{padding:clamp(48px,7vw,110px) var(--gut);display:flex;flex-direction:column;justify-content:center;gap:18px}
+.use h2{font-size:clamp(32px,5vw,72px)}
+.use p{max-width:29em}
+.use canvas{min-height:clamp(380px,50vw,680px);height:100%;touch-action:pan-y}
+.use.pinkbed{background:var(--pink)}
+.use.bluebed{background:var(--blue);color:var(--paper)}
+.use.flip>div{order:2}
+.mul{mix-blend-mode:multiply}
+.colo{border-top:0;padding:clamp(56px,8vw,120px) var(--gut) clamp(40px,5vw,72px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px clamp(24px,6vw,110px);align-items:end}
+.colo dl{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;margin:0}
+.colo dt{font-weight:700}.colo dd{margin:0}
+.toast{position:fixed;z-index:30;left:50%;bottom:26px;translate:-50% 90px;visibility:hidden;background:var(--deep);color:var(--paper);padding:12px 22px;font-weight:700;transition:translate .3s,visibility .3s}
+.toast.on{translate:-50% 0;visibility:visible}
+
+@media (max-width:860px){
+  .lab header,.bed,.colo,.use{grid-template-columns:minmax(0,1fr)}
+  .use.flip>div{order:0}
+  .use canvas{min-height:0;height:auto;aspect-ratio:6/5}
+  .use>div{padding-bottom:28px}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  .bar nav a{padding:8px 9px;font-size:15px}
+  .brand{font-size:21px;padding-right:11px}
+  h1{font-size:12.9vw}
+  .sum{grid-template-columns:minmax(0,1fr)}
+  .sum>div{height:66vh}
+  .sum>div+div{box-shadow:0 -2px 0 var(--deep)}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#press">跳到內容</a>
+<header class="sheet" id="top">
+  <canvas id="hero" aria-hidden="true"></canvas>
+  <div class="bar">
+    <a class="brand" href="#top"><svg viewBox="0 0 38 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#ff48b0"/><circle cx="25" cy="13" r="12" fill="#0078bf" class="mul"/></svg>疊印</a>
+    <nav aria-label="主要段落"><a href="#press">印法</a><a href="#lab">試印機</a><a href="#use">用途</a></nav>
+  </div>
+  <button class="mark" id="ma" type="button" aria-label="粉紅波源，拖動或用方向鍵移動"></button>
+  <button class="mark" id="mb" type="button" aria-label="藍色波源，拖動或用方向鍵移動"></button>
+  <div class="title">
+    <h1 aria-label="兩滴水，寫出第三個答案"><span class="halo" aria-hidden="true">兩滴水，<br>寫出第三個答案</span><span class="ink p" aria-hidden="true">兩滴水，<br>寫出第三個答案</span><span class="ink b" aria-hidden="true">兩滴水，<br>寫出第三個答案</span></h1><br>
+    <p class="lede">整個網站只用兩種油墨。粉紅是第一列波，藍是第二列波。深藍色沒有自己的墨，它只出現在兩列波相遇的地方。</p>
+  </div>
+</header>
+
+<main>
+<section class="press" id="press" aria-label="印法">
+  <div class="stick">
+    <canvas id="run" aria-hidden="true"></canvas>
+    <div class="cap on"><h2>先印粉紅</h2><p>滾筒從左邊滾過去，第一列波留在紙上。粉紅是波峰，白紙是波谷。</p></div>
+    <div class="cap"><h2>再印藍</h2><p>第二支滾筒從右邊滾回來。疊在一起的地方，出現了誰也沒畫過的弧線，那就是干涉條紋。</p></div>
+    <div class="cap"><h2>紙站起來了</h2><p>把墨色換成高度，紙就變回水面。兩道波峰相遇的地方隆得最高，深藍是最高的那幾座山。</p></div>
+    <div class="cap"><h2>推半個波長</h2><p>藍色只慢了半拍，中央的山就塌了：波峰剛好落進波谷，水面在這裡一動也不動。</p></div>
+  </div>
+</section>
+
+<section class="sum" aria-label="兩列波相加">
+  <div><canvas id="sumA" aria-hidden="true"></canvas><article><h3>同相</h3><p>波峰疊著波峰，高度加倍。兩條色帶合起來，是一條更深、更高的浪。</p></article></div>
+  <div><canvas id="sumB" aria-hidden="true"></canvas><article><h3>反相</h3><p>波峰遇上波谷，高度互相扣光。兩條都在用力起伏的色帶，合起來是一條直線。</p></article></div>
+</section>
+
+<section class="lab" id="lab">
+  <header>
+    <h2>試印機</h2>
+    <p>拖動 ⊕ 移動波源，拖動水面可以轉過來看背面。觀察任務：把相位差調到 π，看看中央的山變成什麼。</p>
+  </header>
+  <div class="bed">
+    <div class="plate" id="plate">
+      <canvas id="proof" role="img" aria-label="兩列波疊加後的立體水面"></canvas>
+      <button class="mark" id="pa" type="button" aria-label="粉紅波源，用左右方向鍵移動"></button>
+      <button class="mark" id="pb" type="button" aria-label="藍色波源，用左右方向鍵移動"></button>
+    </div>
+    <div class="ctl">
+      <label for="dist">波源距離<output id="distO"></output><input id="dist" type="range" min="40" max="560" value="236"></label>
+      <label for="lam">波長<output id="lamO"></output><input id="lam" type="range" min="16" max="96" value="38"></label>
+      <label for="phi">相位差<output id="phiO"></output><input id="phi" type="range" min="0" max="200" value="0"></label>
+      <div class="seg" role="group" aria-label="視角"><button type="button" id="modeL" aria-pressed="true">立體</button><button type="button" id="modeD" aria-pressed="false">俯視</button></div>
+      <div class="seg" role="group" aria-label="標示"><button type="button" id="quietB" aria-pressed="false">標出安靜的線</button><button type="button" id="runB" aria-pressed="false">停住水面</button></div>
+      <p class="fact" id="fact"></p>
+      <button class="go" type="button" id="go">印下這張</button>
+    </div>
+  </div>
+  <p class="eq"><i>H</i> = <span class="n"><span><span class="pp">sin(2π<i>d</i>₁/λ − ω<i>t</i>)</span> + <span class="bb">sin(2π<i>d</i>₂/λ − ω<i>t</i> + Δφ)</span></span><span>2</span></span></p>
+</section>
+
+<section class="wall" aria-labelledby="wallh">
+  <h2 id="wallh">樣張牆</h2>
+  <p>印過的都釘在這裡。點任何一張，試印機會回到那組設定。</p>
+  <div class="proofs" id="proofs" tabindex="0" aria-label="樣張，可左右捲動"></div>
+</section>
+
+<div id="use">
+<section class="use pinkbed">
+  <div><h2>抗噪耳機</h2><p>麥克風先聽見引擎聲，耳機立刻放出一列剛好相反的波。兩列波在耳朵裡相加，剩下安靜。</p></div>
+  <canvas id="useA" role="img" aria-label="噪音的波通過耳機後變成一直線"></canvas>
+</section>
+<section class="use bluebed flip">
+  <div><h2>肥皂泡</h2><p>光在薄膜的正面和背面各反射一次，再疊在一起。膜的厚度不同，被抵消的顏色就不同，所以泡泡上的彩色一直在流動。</p></div>
+  <canvas id="useB" role="img" aria-label="漂浮的肥皂泡，表面流動著兩色條紋"></canvas>
+</section>
+<section class="use">
+  <div><h2>聽見黑洞</h2><p>LIGO 把一道雷射分成兩道，各跑四公里再相遇。2015 年，兩道光錯開了比一顆質子還小得多的距離，人類第一次偵測到兩個黑洞相撞的重力波。</p></div>
+  <canvas id="useC" role="img" aria-label="兩個黑洞互相繞行，掀起螺旋狀的重力波"></canvas>
+</section>
+</div>
+</main>
+
+<footer class="colo">
+  <h2>版權頁</h2>
+  <dl>
+    <dt>用紙</dt><dd>螢幕白</dd>
+    <dt>用墨</dt><dd>粉紅、藍</dd>
+    <dt>深藍</dt><dd>兩色重疊，沒有第三種墨</dd>
+    <dt>底稿</dt><dd><a href="https://xieyaozhong.github.io/DESI/#wave">DESI 水光數域，相遇的波</a></dd>
+    <dt>重印</dt><dd><a href="#top">回到第一張</a></dd>
+  </dl>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), TAU=Math.PI*2, clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,t)=>a+(b-a)*t;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+
+/* ---- small matrix kit (column-major) ---- */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+const mul=(a,b)=>{const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
+const persp=(f,a,n,z)=>{const t=1/Math.tan(f/2),d=1/(n-z);return[t/a,0,0,0,0,t,0,0,0,0,(z+n)*d,-1,0,0,2*z*n*d,0]};
+const look=(e,c)=>{const z=unit(sub(e,c)),x=unit(cross(Math.abs(z[1])>.999?[0,0,-1]:[0,1,0],z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]};
+const inv=m=>{const[a,b,c,d,e,f,g,h,i,j,k,l,n,o,p,q]=m,A=a*f-b*e,B=a*g-c*e,C=a*h-d*e,D=b*g-c*f,E=b*h-d*f,F=c*h-d*g,G=i*o-j*n,H=i*p-k*n,I=i*q-l*n,J=j*p-k*o,K=j*q-l*o,L=k*q-l*p,t=1/(A*L-B*K+C*J+D*I-E*H+F*G);
+  return[(f*L-g*K+h*J)*t,(c*K-b*L-d*J)*t,(o*F-p*E+q*D)*t,(k*E-j*F-l*D)*t,(g*I-e*L-h*H)*t,(a*L-c*I+d*H)*t,(p*C-n*F-q*B)*t,(i*F-k*C+l*B)*t,(e*K-f*I+h*G)*t,(b*I-a*K-d*G)*t,(n*E-o*C+q*A)*t,(j*C-i*E-l*A)*t,(f*H-e*J-g*G)*t,(a*J-b*H+c*G)*t,(o*B-n*D-p*A)*t,(i*D-j*B+k*A)*t]};
+const place3=(x,y,z,ry=0,rz=0,k=1)=>{const c=Math.cos(ry),s=Math.sin(ry),C=Math.cos(rz),S=Math.sin(rz);return[c*C*k,S*k,-s*C*k,0,-c*S*k,C*k,s*S*k,0,s*k,0,c*k,0,x,y,z,1]};
+const xf=(m,p)=>{const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return[0,1,2].map(i=>(m[i]*p[0]+m[4+i]*p[1]+m[8+i]*p[2]+m[12+i])/w)};
+
+/* ---- the press ----
+   Everything is drawn with two inks. Shading is not a darker colour: it is
+   extra halftone dots, blue on the shaded side and pink on the lit side. */
+/* smoothstep with its edges reversed is undefined in GLSL, so spell it out */
+const SS='float ss_(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}vec2 ss_(vec2 a,vec2 b,vec2 x){vec2 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}\n#define smoothstep ss_\n';
+const VERT=`#version 300 es
+precision highp float;
+${SS}layout(location=0) in vec2 aUv;
+uniform mat4 uVP,uInv,uM;uniform int uShape;uniform vec2 uA,uB;uniform vec4 uBox,uW;uniform float uT,uPhi,uAmp,uLift,uR,uDamp,uSp;
+out vec3 vP,vN;out vec2 vUv;out float vB;
+const float TAU=6.2831853;
+float env(float d){return 1./sqrt(1.+d*.16);}
+float H(vec2 p){float a=length(p-uA),b=length(p-uB);return uAmp*.5*(env(a)*cos(TAU*a-uT)+env(b)*cos(TAU*b-uT-uPhi));}
+float G(vec2 p){float r=length(p),t=atan(p.y,p.x);return uAmp*smoothstep(.8,2.6,r)*env(r*2.)*cos(2.*t+TAU*r*uSp-uT);}
+void main(){vec3 P=vec3(0),N=vec3(0,1,0);float th=aUv.x*TAU,v=aUv.y;vUv=aUv;vB=0.;
+  if(uShape==0){vec2 n=(aUv*2.-1.)*1.22;vec4 a=uInv*vec4(n,-1,1),b=uInv*vec4(n,1,1);vec3 o=a.xyz/a.w,r=normalize(b.xyz/b.w-o);
+    float t=r.y<-.004?-o.y/r.y:1e4;vec2 q=o.xz+r.xz*min(t,150.);float d=length(q-o.xz);if(d>120.)q=o.xz+normalize(r.xz)*120.;
+    P=vec3(q.x,H(q)*smoothstep(110.,25.,d),q.y);}
+  else if(uShape==1){vec2 q=uBox.xy+(aUv-.5)*uBox.zw;P=vec3(q.x,uLift+(uSp>0.?G(q):H(q)),q.y);}
+  else if(uShape==2){float c=min(1.,min(v,1.-v)/.06),z=uBox.z*(clamp((v-.06)/.88,0.,1.)-.5);P=vec3(sin(th)*uR*c,-cos(th)*uR*c,z);vB=th>3.14159?th-TAU:th;N=vec3(sin(th),-cos(th),0);}
+  else if(uShape==3){float x=(aUv.x-.5)*uBox.z;float k=uDamp>90.?1.:smoothstep(uDamp+1.4,uDamp-1.,x);
+    P=vec3(x,uLift+k*(uW.x*sin(uBox.x*x-uT)+uW.y*sin(uBox.x*x-uT+uPhi)),(v-.5)*uBox.w);
+    float s=k*(uW.x*cos(uBox.x*x-uT)+uW.y*cos(uBox.x*x-uT+uPhi))*uBox.x;N=normalize(vec3(-s,1,0));}
+  else if(uShape==4){float f=v*3.14159;N=vec3(cos(th)*sin(f),cos(f),sin(th)*sin(f));P=N*uR;}
+  else{float a=v*3.14159;vec3 c=vec3(cos(a),sin(a),0)*uR;vec3 e=normalize(c);N=e*cos(th)+vec3(0,0,1)*sin(th);P=c+N*vec3(uBox.w,uBox.w,uBox.w*2.2);N=normalize(N*vec3(1,1,.45));}
+  if(uShape>1){P=(uM*vec4(P,1)).xyz;N=mat3(uM)*N;}
+  vP=P;vN=N;gl_Position=uVP*vec4(P,1);}`;
+const FRAG=`#version 300 es
+precision highp float;precision highp int;
+${SS}in vec3 vP,vN;in vec2 vUv;in float vB;out vec4 o;
+uniform vec2 uA,uB,uMask,uDrum;uniform vec3 uEye;uniform vec4 uBox,uInk;uniform int uKind,uShape;uniform float uS,uT,uPhi,uAmp,uFar,uFog,uR,uSp,uQuiet,uMulti,uSeed;
+const float TAU=6.2831853;const vec3 PINK=vec3(1.,.282,.690),BLUE=vec3(0.,.471,.749),PAPER=vec3(.992,.992,.984);
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float dots(vec2 p,float a,float tone){float c=cos(a),s=sin(a);p=mat2(c,-s,s,c)*p*(TAU/6.2);float v=.5+.25*(cos(p.x)+cos(p.y)),w=.34/uS;return smoothstep(-w,w,tone*(1.+2.*w)-1.-w+v);}
+float env(float d){return 1./sqrt(1.+d*.16);}
+float ring(float ph,float duty){float f=fwidth(ph);f=min(f,6.);float w=.5+.5*cos(ph),t=.5+.5*cos(3.14159*duty),a=f*.5;return mix(smoothstep(t-a,t+a,w),duty,smoothstep(1.4,3.4,f));}
+float duty(float d){return mix(.54,.3,smoothstep(0.,uFar,d));}
+vec2 slope(vec2 p){vec2 a=p-uA,b=p-uB;float da=max(length(a),.02),db=max(length(b),.02);return -uAmp*.5*TAU*(a/da*env(da)*sin(TAU*da-uT)+b/db*env(db)*sin(TAU*db-uT-uPhi));}
+void main(){
+  vec2 px=gl_FragCoord.xy/uS,ink=vec2(0);vec3 N=normalize(vN),L=normalize(vec3(-.5,.72,.5));float sh=0.,li=0.,wh=0.,fog=0.,dist=length(uEye-vP);
+  if(uKind==0){vec2 q=vP.xz;float da=length(q-uA),db=length(q-uB),pa=TAU*da-uT,pb=TAU*db-uT-uPhi;
+    ink=vec2(ring(pa,duty(da))*step(q.x,uMask.x),ring(pb,duty(db))*step(uMask.y,q.x));
+    vec2 g=slope(q);N=normalize(vec3(-g.x,1,-g.y));fog=smoothstep(uFog*.35,uFog,dist);
+    float l=dot(N,L);sh=clamp((L.y-l)*1.7,0.,1.)*.62;li=clamp((l-L.y)*2.2,0.,1.)*.3;
+    vec2 dr=abs(q.xx-uDrum);sh=max(sh,.85*max(smoothstep(1.5,0.,dr.x),smoothstep(1.5,0.,dr.y)));
+    if(uQuiet>0.){float f=(pa-pb)*.5,c=abs(cos(f))/max(fwidth(f),1e-4);ink=mix(ink,vec2(0),1.-smoothstep(4.,5.,c));ink=max(ink,vec2(1.-smoothstep(1.6,2.4,c)));}
+    if(uShape==1){vec2 e=uBox.zw*.5-abs(q-uBox.xy);float m=min(e.x,e.y)/max(fwidth(q.x)+fwidth(q.y),1e-4);ink=max(ink,vec2(1.-smoothstep(1.2,2.,m)));}
+  }else if(uKind==1){ /* a drum carries the image it prints */
+    N=normalize(cross(dFdx(vP),dFdy(vP)));bool cap=min(vUv.y,1.-vUv.y)<.06;
+    if(cap){float r=min(vUv.y,1.-vUv.y)/.06;ink=vec2(1.)*(1.-step(.34,r)*step(r,.46));}
+    else{vec2 q=vec2(uDrum.x+uR*atan(vP.x-uDrum.x,uR-vP.y),vP.z);float da=length(q-uA),db=length(q-uB);ink=vec2(ring(TAU*da-uT,duty(da))*uInk.x,ring(TAU*db-uT-uPhi,duty(db))*uInk.y);
+      float l=dot(N,L);sh=smoothstep(.62,-.5,l)*.85;}
+  }else if(uKind==2){ink=uInk.xy;float l=dot(N,L);if(uShape==3&&dot(N,uEye-vP)<0.)l=dot(-N,L);sh=smoothstep(.75,-.35,l)*uInk.z;li=smoothstep(.7,1.,l)*uInk.w;}
+  else if(uKind==3){ /* thin film: bands drift with thickness */
+    vec3 V=normalize(uEye-vP);float f=dot(N,V),w=n(N.xy*2.2+vec2(uT*.13,uSeed))+.5*n(N.yz*4.6-uT*.11+uSeed);
+    float ph=TAU*(N.y*2.1+w*1.15+(1.-f)*1.7-uT*.05);ink=vec2(ring(ph,.46),ring(ph+2.4,.46));
+    float s=max(dot(reflect(-L,N),V),0.);wh=smoothstep(.93,.95,s);wh=max(wh,smoothstep(.985,.99,max(dot(reflect(-normalize(vec3(.5,-.6,.6)),N),V),0.)));
+    float rim=smoothstep(.24,.16,f);ink=max(ink,vec2(rim));sh=smoothstep(.1,-.9,dot(N,L))*.5;}
+  else{vec2 q=vP.xz;float r=length(q),t=atan(q.y,q.x),ph=2.*t+TAU*r*uSp-uT,k=smoothstep(.8,2.6,r);
+    /* atan jumps by 2 pi, so 2*t jumps by 4 pi and the rings stay seamless */
+    float f=TAU*uSp*fwidth(r)+2.*fwidth(r)/max(r,.4);float w=.5+.5*cos(ph),d=mix(.5,.34,smoothstep(0.,uFar,r)),tt=.5+.5*cos(3.14159*d),a=f*.5;
+    ink=vec2(smoothstep(tt-a,tt+a,w),smoothstep(tt-a,tt+a,1.-w))*k;
+    vec2 er=q/max(r,.01),et=vec2(-er.y,er.x);vec2 g=-uAmp*k*env(r*2.)*sin(ph)*(er*TAU*uSp+et*2./max(r,.4));N=normalize(vec3(-g.x,1,-g.y));
+    float l=dot(N,L);sh=clamp((L.y-l)*1.7,0.,1.)*.62;li=clamp((l-L.y)*2.2,0.,1.)*.3;fog=smoothstep(uFog*.45,uFog,dist);}
+  float g1=.86+.14*n(px*1.1+1.7),g2=.86+.14*n(px*1.1+9.2),sp=step(.016,h(floor(px*.9)));
+  float a=1.-(1.-ink.x)*(1.-dots(px,.26,li)),b=1.-(1.-ink.y)*(1.-dots(px,1.31,sh));
+  a*=g1*sp*(1.-fog)*(1.-wh);b*=g2*sp*(1.-fog)*(1.-wh);
+  o=vec4(mix(PAPER*(.988+.012*n(px*.5)),vec3(1),uMulti)*mix(vec3(1),PINK,a)*mix(vec3(1),BLUE,b),1);}`;
+const G=(()=>{
+  const cv=document.createElement('canvas');let gl=null;
+  try{gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})}catch{}
+  if(!gl)return null;
+  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VERT));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FRAG));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(pr));return null}
+  gl.useProgram(pr);const loc={},u=k=>loc[k]??=gl.getUniformLocation(pr,k);
+  const grid=(nx,ny)=>{const v=new Float32Array((nx+1)*(ny+1)*2),ix=new Uint32Array(nx*ny*6);let i=0;for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){v[i++]=x/nx;v[i++]=y/ny}i=0;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const a=y*(nx+1)+x,b=a+nx+1;ix[i++]=a;ix[i++]=b;ix[i++]=a+1;ix[i++]=a+1;ix[i++]=b;ix[i++]=b+1}
+    const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);return{va,n:ix.length}};
+  const small=innerWidth<760,geo={sea:grid(small?150:300,small?190:190),sheet:grid(small?220:330,small?160:230),strip:grid(small?220:360,3),round:grid(96,50)};
+  gl.enable(gl.DEPTH_TEST);gl.clearColor(.992,.992,.984,1);
+  const I=place3(0,0,0),ZERO={shape:0,kind:0,geo:'sea',a:[0,0],b:[0,0],t:0,phi:0,amp:0,box:[0,0,1,1],w:[0,0,0,0],lift:0,r:1,damp:99,sp:0,mask:[1e4,-1e4],drum:[1e4,1e4],ink:[0,0,0,0],far:22,fog:60,m:I,quiet:0,multi:0,seed:0};
+  return{cv,
+    begin(w,h,S,cam,bg){const W=Math.round(w*S),H=Math.round(h*S);if(cv.width<W||cv.height<H){cv.width=Math.max(cv.width,W);cv.height=Math.max(cv.height,H)}
+      gl.depthMask(true);gl.viewport(0,0,W,H);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H);if(bg)gl.clearColor(...bg,1);else gl.clearColor(.992,.992,.984,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      this.vp=mul(persp(cam.f||.66,w/h,.1,400),look(cam.e,cam.c));gl.uniformMatrix4fv(u('uVP'),false,this.vp);gl.uniformMatrix4fv(u('uInv'),false,inv(this.vp));gl.uniform3f(u('uEye'),...cam.e);gl.uniform1f(u('uS'),S)},
+    draw(q){q={...ZERO,...q};const g=geo[q.geo];gl.bindVertexArray(g.va);
+      if(q.multi){gl.enable(gl.BLEND);gl.blendFunc(gl.DST_COLOR,gl.ZERO);gl.depthMask(false)}else{gl.disable(gl.BLEND);gl.depthMask(true)}
+      gl.uniform1i(u('uShape'),q.shape);gl.uniform1i(u('uKind'),q.kind);gl.uniform2f(u('uA'),...q.a);gl.uniform2f(u('uB'),...q.b);gl.uniform2f(u('uMask'),...q.mask);gl.uniform2f(u('uDrum'),...q.drum);
+      gl.uniform4f(u('uBox'),...q.box);gl.uniform4f(u('uW'),...q.w);gl.uniform4f(u('uInk'),...q.ink);gl.uniformMatrix4fv(u('uM'),false,q.m);
+      for(const[k,v]of[['uT',q.t],['uPhi',q.phi],['uAmp',q.amp],['uLift',q.lift],['uR',q.r],['uDamp',q.damp],['uSp',q.sp],['uFar',q.far],['uFog',q.fog],['uQuiet',q.quiet],['uMulti',q.multi],['uSeed',q.seed]])gl.uniform1f(u(k),v);
+      gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_INT,0)}};
+})();
+/* One hidden GL canvas renders every scene; each visible canvas gets a copy. */
+function stage(cv){const x=cv.getContext('2d');let w=1,h=1,S=1;return{
+  get w(){return w},get h(){return h},
+  size(a,b){w=Math.max(1,a);h=Math.max(1,b);S=Math.min(devicePixelRatio||1,w*h>9e5?1.5:2)*Q;if(!VV.includes(this))VV.push(this);cv.width=Math.round(w*S);cv.height=Math.round(h*S)},
+  paint(cam,items,flat,bg){
+    if(G){G.begin(w,h,S,cam,bg);items.forEach(q=>G.draw(q));x.drawImage(G.cv,0,G.cv.height-cv.height,cv.width,cv.height,0,0,cv.width,cv.height);return G.vp}
+    /* no WebGL: print the rings flat */
+    const q=flat||{a:[-3,0],b:[3,0],t:0,phi:0},k=w/22*S;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.fillStyle='#fdfdfb';x.fillRect(0,0,cv.width,cv.height);x.setTransform(k,0,0,k,cv.width/2,cv.height/2);x.globalCompositeOperation='multiply';
+    for(const[c,col,ph]of[[q.a,'#ff48b0',q.t],[q.b,'#0078bf',q.t+(q.phi||0)]]){x.strokeStyle=col;x.lineWidth=.42;for(let r=((ph/TAU)%1+1)%1;r<26;r++){x.beginPath();x.arc(c[0],c[1],r,0,TAU);x.stroke()}}return null}}}
+const toScreen=(vp,p,s)=>{if(!vp)return[s.w/2+p[0]*s.w/22,s.h/2+p[2]*s.w/22];const c=xf(vp,p);return[(c[0]+1)*s.w/2,(1-c[1])*s.h/2]};
+const toPlane=(vp,x,y,s)=>{if(!vp)return[(x-s.w/2)*22/s.w,(y-s.h/2)*22/s.w];const m=inv(vp),n=[x/s.w*2-1,1-y/s.h*2],a=xf(m,[...n,-1]),b=xf(m,[...n,1]),r=unit(sub(b,a));if(r[1]>-.02)return null;const t=-a[1]/r[1];return[a[0]+r[0]*t,a[2]+r[2]*t]};
+const height=(p,q)=>{const e=d=>1/Math.sqrt(1+d*.16),a=Math.hypot(p[0]-q.a[0],p[1]-q.a[1]),b=Math.hypot(p[0]-q.b[0],p[1]-q.b[1]);return q.amp*.5*(e(a)*Math.cos(TAU*a-q.t)+e(b)*Math.cos(TAU*b-q.t-(q.phi||0)))};
+const regmark=c=>`<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="25" fill="#fdfdfb"/><circle cx="36" cy="36" r="18" fill="none" stroke="${c}" stroke-width="5"/><path d="M36 6v60M6 36h60" stroke="#002284" stroke-width="3"/><circle cx="36" cy="36" r="6" fill="#002284"/></svg>`;
+for(const[i,c]of[['#ma','#ff48b0'],['#mb','#0078bf'],['#pa','#ff48b0'],['#pb','#0078bf']])$(i).innerHTML=regmark(c);
+$('#ma').insertAdjacentHTML('beforeend','<span class="hint">拖動波源</span>');
+
+/* Only what is on screen is animated. */
+/* if frames come slowly, draw fewer pixels */
+let Q=1,slow=0,was=false;const VV=[];
+const loops=[];let raf=0,last=0;
+function onscreen(el,draw){const it={on:false,draw,dirty:true,poke(){it.dirty=true;wake()}};new IntersectionObserver(([e])=>{it.on=e.isIntersecting;it.poke()},{rootMargin:'60px'}).observe(el);loops.push(it);return it}
+function wake(){if(!raf)raf=requestAnimationFrame(tick)}
+function tick(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;let again=false;if(was&&dt>.031){if(++slow>30&&Q>.5){Q*=.8;slow=0;for(const v of VV)v.size(v.w,v.h)}}else slow=Math.max(0,slow-1.5);
+  for(const l of loops)if(l.on){const d=l.dirty;l.dirty=false;if(l.draw(dt,d))again=true}
+  was=again;if(again)wake()}
+/* the pointer tilts every scene a little */
+const ptr={x:0,y:0,tx:0,ty:0};
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{ptr.tx=e.clientX/innerWidth*2-1;ptr.ty=e.clientY/innerHeight*2-1;wake()},{passive:true});
+loops.push({on:true,dirty:false,draw(dt){const k=1-Math.exp(-dt*5);ptr.x+=(ptr.tx-ptr.x)*k;ptr.y+=(ptr.ty-ptr.y)*k;return Math.abs(ptr.tx-ptr.x)+Math.abs(ptr.ty-ptr.y)>.003}});
+
+/* ---- first sheet: a paper sea ---- */
+{
+  const box=$('.sheet'),S=stage($('#hero')),h1=$('h1'),A=[-3.9,-6.2],B=[3.6,-4.4],goal=[3.6,-4.4];let t=0,vp=null,drag=null,loop;
+  const scene=()=>({shape:0,kind:0,geo:'sea',a:A,b:B,t,amp:.62,far:26,fog:62});
+  const cam=()=>{const s=clamp(scrollY/innerHeight),n=S.w<700?1.35:1,p=ease(s);return{f:.66,e:[ptr.x*2.6*(1-p),mix(7.4,26,p)*n-ptr.y*1.1*(1-p),mix(14.2,5,p)*n],c:[ptr.x*.5,0,mix(-1.7,-.4,p)]}};
+  const mark=(el,p)=>{const q=toScreen(vp,[p[0],height(p,scene()),p[1]],S);el.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`};
+  loop=onscreen(box,(dt,dirty)=>{
+    const run=!still.matches;if(run)t+=dt*2.3;const k=1-Math.exp(-dt*3),mx=goal[0]-B[0],my=goal[1]-B[1],mv=Math.abs(mx)+Math.abs(my)>.004;
+    if(mv&&drag!==B){B[0]+=mx*k;B[1]+=my*k}
+    if(run||mv||dirty||drag||ptr.tx!==ptr.x){vp=S.paint(cam(),[scene()],scene());mark($('#ma'),A);mark($('#mb'),B);h1.style.setProperty('--mx',ptr.x.toFixed(3));h1.style.setProperty('--my',ptr.y.toFixed(3))}
+    return run||mv||!!drag});
+  if(innerWidth<700){A[0]=-2.1;A[1]=-5.4;B[0]=goal[0]=1.9;B[1]=goal[1]=-3.9}
+  const lim=p=>[clamp(p[0],-11,11),clamp(p[1],-13,6)];
+  const at=e=>{const r=box.getBoundingClientRect();return toPlane(vp,e.clientX-r.left,e.clientY-r.top,S)};
+  const grab=(id,o,follow)=>{const el=$(id),set=p=>{[o[0],o[1]]=lim(p);if(follow){goal[0]=o[0];goal[1]=o[1]}loop.poke()};
+    el.onpointerdown=e=>{drag=o;el.setPointerCapture(e.pointerId);e.preventDefault();el.focus({preventScroll:true})};
+    el.onpointermove=e=>{if(drag===o){const p=at(e);p&&set(p)}};
+    el.onpointerup=el.onpointercancel=()=>{drag=null;loop.poke()};
+    el.onkeydown=e=>{const d={ArrowLeft:[-.35,0],ArrowRight:[.35,0],ArrowUp:[0,-.35],ArrowDown:[0,.35]}[e.key];if(d){e.preventDefault();set([o[0]+d[0],o[1]+d[1]])}}};
+  grab('#ma',A);grab('#mb',B,true);
+  /* With a mouse, the blue source drifts after the pointer. */
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches)box.addEventListener('pointermove',e=>{if(drag||e.target.closest('#ma,.bar'))return;const p=at(e);if(p){[goal[0],goal[1]]=lim(p);wake()}});
+  addEventListener('scroll',()=>loop.on&&loop.poke(),{passive:true});
+  new ResizeObserver(()=>{S.size(box.clientWidth,box.clientHeight);loop.poke()}).observe(box);
+}
+
+/* ---- printing run: two drums, then the paper rises ---- */
+{
+  const sec=$('.press'),box=sec.querySelector('.stick'),S=stage($('#run')),caps=[...sec.querySelectorAll('.cap')],A=[-1.3,0],B=[1.3,0],W=28,D=17,R=2.15;let t=.6,loop;
+  const prog=()=>clamp(-sec.getBoundingClientRect().top/(sec.offsetHeight-innerHeight));
+  const KEY=[[0,[-9,10.5,19],[-3,0,0]],[.24,[2,12,19],[1,0,0]],[.5,[-3,13.5,18],[-1,0,0]],[.68,[-8,6.2,17],[0,-.6,0]],[.82,[-1.5,6.6,16.5],[0,-.6,0]],[1,[1.2,8.6,15],[0,-.4,0]]];
+  const path=p=>{let i=0;while(i<KEY.length-2&&p>KEY[i+1][0])i++;const[a,b]=[KEY[i],KEY[i+1]],k=ease((p-a[0])/(b[0]-a[0]));return[1,2].map(j=>a[j].map((v,m)=>mix(v,b[j][m],k)))};
+  loop=onscreen(box,(dt,dirty)=>{
+    const p=prog(),rise=ease((p-.56)/.12),push=ease((p-.8)/.12),live=!still.matches&&rise>.01;if(live)t+=dt*2.2*rise;
+    const Xp=mix(-W/2-R*2.2,W/2+R*2.2,ease((p-.02)/.22)),Xb=mix(W/2+R*2.2,-W/2-R*2.2,ease((p-.29)/.22)),[e,c]=path(p),n=S.w<700?1.75:1,up=S.w<700?-3.4:-1.1;
+    const cam={f:.62,e:[e[0]*n+ptr.x*1.2,e[1]*n-ptr.y*.7,e[2]*n],c:[c[0],c[1]+up,c[2]]};
+    const base={a:A,b:B,t,phi:push*Math.PI,far:22,fog:400},items=[{...base,shape:1,kind:0,geo:'sheet',box:[0,0,W,D],amp:.95*rise,mask:[Xp,Xb],drum:[Xp,Xb]}];
+    if(p<.27)items.push({...base,shape:2,kind:1,geo:'round',box:[0,0,D+2.4,0],r:R,drum:[Xp,0],ink:[1,0,0,0],m:place3(Xp,R,0)});
+    if(p>.27&&p<.54)items.push({...base,shape:2,kind:1,geo:'round',box:[0,0,D+2.4,0],r:R,drum:[Xb,0],ink:[0,1,0,0],m:place3(Xb,R,0)});
+    if(live||dirty||ptr.tx!==ptr.x)S.paint(cam,items,{a:A,b:B,t,phi:base.phi});
+    const s=p<.27?0:p<.55?1:p<.79?2:3;caps.forEach((el,i)=>el.classList.toggle('on',i===s));
+    return live});
+  addEventListener('scroll',()=>loop.on&&loop.poke(),{passive:true});
+  new ResizeObserver(()=>{S.size(box.clientWidth,box.clientHeight);loop.poke()}).observe(box);
+}
+
+/* ---- two ribbons add up ---- */
+for(const[id,phi]of[['#sumA',0],['#sumB',Math.PI]]){
+  const cv=$(id),box=cv.parentNode,S=stage(cv);let t=0,c=0,loop;
+  loop=onscreen(box,(dt,dirty)=>{
+    const run=!still.matches;if(run){t+=dt*2.4;c+=dt}else c=3;
+    const q=c%7,s=1-(ease((q-1.3)/1.1)-ease((q-5.6)/1.1)),a=.5; /* s: 1 apart, 0 merged */
+    const cam={f:.6,e:[-3.2+ptr.x*2.4,1.7-ptr.y*1.2,8.6],c:[0,-1.05,0]},base={shape:3,kind:2,geo:'strip',box:[1.75,0,22,1.5],t,multi:1};
+    if(run||dirty)S.paint(cam,[{...base,lift:1.45*s+.25,w:[a,0,0,0],phi:0,ink:[1,0,.5,0],...(s<1?{w:[a,a*(1-s),0,0],phi}:{})},{...base,lift:-1.45*s+.25,w:[a*(1-s),a,0,0],phi,ink:[0,1,.5,0]}]);
+    return run});
+  new ResizeObserver(()=>{S.size(box.clientWidth,box.clientHeight);loop.poke()}).observe(box);
+}
+
+/* ---- proof press ---- */
+{
+  const box=$('#plate'),S=stage($('#proof')),st={d:236,l:38,phi:0,top:false,quiet:false,hold:false};let t=0,vp=null,loop,yaw=-.35,pitch=.62,ty=-.35,tp=.62,vy=0,turn=null;
+  /* sliders use the old 800-unit sheet; the scene is measured in wavelengths */
+  const lines=s=>{const r=[];for(let n=-60;n<60;n++){const v=(n+.5-s.phi/TAU)*s.l;if(Math.abs(v)<=s.d+1e-6)r.push(v)}return r};
+  const K=s=>800/s.l,scene=(s,tt)=>{const k=K(s);return{shape:1,kind:0,geo:'sheet',box:[0,0,k,k*.75],a:[-s.d/s.l/2,0],b:[s.d/s.l/2,0],t:tt,phi:s.phi,amp:.95*clamp(k/21,.5,1.25),far:k*.95,fog:1e3,quiet:s.quiet?1:0}};
+  const cam=(s,y,p)=>{const k=K(s)*(S.w<560?1.06:1),R=k*1.46,g=k*.07*Math.cos(p);return{f:.62,e:[Math.sin(y)*Math.cos(p)*R,Math.sin(p)*R,Math.cos(y)*Math.cos(p)*R],c:[Math.sin(y)*g,-k*.02,Math.cos(y)*g]}};
+  function show(){
+    $('#distO').textContent=(st.d/st.l).toFixed(1)+' 個波長';$('#lamO').textContent=st.l+' 格';
+    const f=st.phi/Math.PI;$('#phiO').textContent=f===0?'0':Math.abs(f-1)<.004?'π':f.toFixed(2)+'π';
+    const n=lines(st).length,mid=Math.cos(st.phi/2)**2;
+    $('#fact').innerHTML=`現在有 <b>${n}</b> 條安靜的線。中央${mid>.92?'起伏最大':mid<.08?'完全靜止':'的能量剩 '+Math.round(mid*100)+'%'}。`;
+    $('#dist').value=st.d;$('#lam').value=st.l;$('#phi').value=Math.round(f*100);
+    for(const[i,v]of[['#modeL',!st.top],['#modeD',st.top],['#quietB',st.quiet],['#runB',st.hold]])$(i).setAttribute('aria-pressed',v);
+    loop&&loop.poke()}
+  loop=onscreen(box,(dt,dirty)=>{const run=!still.matches&&!st.hold;if(run)t+=dt*2.2;
+    if(!turn){ty+=vy*dt;vy*=Math.exp(-dt*2.6);if(run&&!st.top)ty+=dt*.05}
+    const k=1-Math.exp(-dt*8),P=st.top?1.56:tp,Y=st.top?0:ty,mv=Math.abs(Y-yaw)+Math.abs(P-pitch)>.002;yaw+=(Y-yaw)*k;pitch+=(P-pitch)*k;if(still.matches){yaw=Y;pitch=P}
+    if(run||dirty||mv){const q=scene(st,t);vp=S.paint(cam(st,yaw,pitch),[q],q);for(const[id,p]of[['#pa',q.a],['#pb',q.b]]){const c=toScreen(vp,[p[0],height(p,q),p[1]],S);$(id).style.transform=`translate(${c[0].toFixed(1)}px,${c[1].toFixed(1)}px)`}}
+    return run||mv||Math.abs(vy)>.01});
+  $('#dist').oninput=e=>{st.d=+e.target.value;show()};
+  $('#lam').oninput=e=>{st.l=+e.target.value;show()};
+  $('#phi').oninput=e=>{st.phi=+e.target.value/100*Math.PI;show()};
+  $('#modeL').onclick=()=>{st.top=false;show()};$('#modeD').onclick=()=>{st.top=true;ty=0;show()};
+  $('#quietB').onclick=()=>{st.quiet=!st.quiet;show()};$('#runB').onclick=()=>{st.hold=!st.hold;show()};
+  const cv=$('#proof');
+  cv.onpointerdown=e=>{turn={x:e.clientX,y:e.clientY,t:e.timeStamp};st.top&&(st.top=false,ty=0,tp=1.2,show());cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(!turn)return;const dx=e.clientX-turn.x,dy=e.clientY-turn.y,d=Math.max(8,e.timeStamp-turn.t)/1000;ty-=dx*.007;tp=clamp(tp+dy*.005,.16,1.5);vy=-dx*.007/d*.5;turn={x:e.clientX,y:e.clientY,t:e.timeStamp};loop.poke()};
+  cv.onpointerup=cv.onpointercancel=()=>{turn=null;wake()};
+  for(const[id,sg]of[['#pa',-1],['#pb',1]]){const el=$(id);let on=false;
+    el.onpointerdown=e=>{on=true;el.setPointerCapture(e.pointerId);e.preventDefault()};
+    el.onpointermove=e=>{if(!on)return;const r=box.getBoundingClientRect(),p=toPlane(vp,e.clientX-r.left,e.clientY-r.top,S);if(p){st.d=Math.round(clamp(2*sg*p[0]*st.l,40,560));show()}};
+    el.onpointerup=el.onpointercancel=()=>{on=false};
+    el.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();st.d=clamp(st.d+d*sg*8,40,560);show()}}}
+  new ResizeObserver(()=>{S.size(box.clientWidth,box.clientHeight);loop.poke()}).observe(box);
+
+  /* wall of proofs */
+  const wall=$('#proofs');
+  const label=s=>{const f=s.phi/Math.PI;return`距離 ${(s.d/s.l).toFixed(1)}λ，相位差 ${f===0?'0':Math.abs(f-1)<.004?'π':f.toFixed(2)+'π'}`};
+  function pin(s,front){
+    const b=document.createElement('button');b.type='button';const c=document.createElement('canvas'),M=stage(c);M.size(300,225);const q=scene({...s,quiet:false},s.t);M.paint(cam(s,s.y,s.p),[q],q);
+    const l=document.createElement('span');l.textContent=label(s);b.append(c,l);b.setAttribute('aria-label','載入樣張：'+label(s));
+    b.onclick=()=>{Object.assign(st,{d:s.d,l:s.l,phi:s.phi,hold:false,top:s.p>1.4});ty=s.y;tp=Math.min(s.p,1.4);show();box.scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'})};
+    b.onpointermove=e=>{if(e.pointerType!=='mouse'||still.matches)return;const r=b.getBoundingClientRect();b.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*34+'deg');b.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*26+'deg')};
+    b.onpointerleave=()=>{b.style.removeProperty('--rx');b.style.removeProperty('--ry')};
+    front?wall.prepend(b):wall.append(b);if(wall.children.length>14)wall.lastChild.remove()}
+  [{d:236,l:38,phi:0,y:-.5,p:.55},{d:236,l:38,phi:Math.PI,y:.4,p:.62},{d:120,l:60,phi:0,y:-.2,p:.4},{d:400,l:26,phi:Math.PI/2,y:0,p:1.56},{d:70,l:22,phi:0,y:.7,p:.7},{d:500,l:80,phi:0,y:-.8,p:.5}].forEach(s=>pin({t:.6,...s}));
+  let tm;$('#go').onclick=()=>{pin({d:st.d,l:st.l,phi:st.phi,t,y:yaw,p:pitch},true);wall.scrollTo({left:0,behavior:'smooth'});const x=$('#toast');x.textContent='已釘到樣張牆';x.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>x.classList.remove('on'),1800)};
+  show();
+}
+
+/* ---- three everyday scenes ---- */
+const scene3=(id,make)=>{const cv=$(id),S=stage(cv);let t=0,loop;loop=onscreen(cv,(dt,dirty)=>{const run=!still.matches;if(run)t+=dt;if(run||dirty)make(S,t);return run});new ResizeObserver(()=>{const r=cv.getBoundingClientRect();S.size(r.width,r.height);loop.poke()}).observe(cv);return loop};
+{ /* noise goes in, silence comes out */
+  scene3('#useA',(S,t)=>{const y=-.5+Math.sin(t*.35)*.28+ptr.x*.35,c=Math.cos(y),s=Math.sin(y);
+    const cam={f:.6,e:[ptr.x*1.2,1.4-ptr.y*.8,11.8],c:[.1,.1,0]},H=(x,yy,z)=>[.3+x*c+z*s,yy,-x*s+z*c];
+    const cup=sg=>{const p=H(sg*2.25,-1.05,0);return{shape:2,kind:2,geo:'round',box:[0,0,1.05,0],r:1.16,ink:[0,1,.85,0],m:place3(p[0],p[1],p[2],y+Math.PI/2)}},pad=sg=>{const p=H(sg*1.6,-1.05,0);return{shape:2,kind:2,geo:'round',box:[0,0,.5,0],r:.98,ink:[1,1,.5,0],m:place3(p[0],p[1],p[2],y+Math.PI/2)}},b=H(0,-1.05,0);
+    S.paint(cam,[{shape:3,kind:2,geo:'strip',box:[2.3,0,20,1.15],t:t*4,lift:-1.05,w:[.78,0,0,0],damp:-1.7,ink:[0,0,.6,0]},cup(-1),cup(1),pad(-1),pad(1),{shape:5,kind:2,geo:'round',box:[0,0,0,.2],r:2.3,ink:[0,1,.8,0],m:place3(b[0],b[1],b[2],y)}],null,[1,.282,.69])})}
+{ /* soap bubbles */
+  const bs=[[-1.1,-.2,0,2.05,1],[2.35,1.45,-.8,1.05,5],[2.2,-1.55,.4,.82,9],[-3.4,2.1,-1.6,.7,14],[.9,2.5,-2.2,.55,21],[-3.3,-2.2,.6,.5,30]];
+  scene3('#useB',(S,t)=>{const cam={f:.6,e:[ptr.x*1.6,-ptr.y,11],c:[0,0,0]};
+    S.paint(cam,bs.map(([x,y,z,r,s])=>({shape:4,kind:3,geo:'round',r,t:t*2+s,seed:s,m:place3(x+Math.sin(t*.5+s)*.22,y+Math.sin(t*.7+s*2)*.26,z,t*.15+s,Math.sin(t*.8+s)*.05)})),null,[0,.471,.749])})}
+{ /* two black holes spiral in; the waves tighten and then stop */
+  let ph=0,prev=0;const T=13;
+  scene3('#useC',(S,t)=>{const dt=Math.min(.05,Math.max(0,t-prev));prev=t;const c=t%T,left=Math.max(.02,T-2.6-c),om=still.matches?1.1:Math.min(9,1.55*Math.pow(left/6,-3/8)),gone=ease((c-(T-2.6))/1.1);ph+=dt*om;
+    const a=1.35*Math.pow(om/1.1,-2/3),amp=(.42+.1*Math.min(4,om))*(1-gone)*(c<.8?ease(c/.8):1),y=.5+ptr.x*.5,cam={f:.6,e:[Math.sin(y)*12.5,7.4-ptr.y*2,Math.cos(y)*12.5],c:[0,-.4,0]},m=1-gone*.0;
+    const it=[{shape:1,kind:4,geo:'sheet',box:[0,0,34,34],a:[0,0],b:[0,0],t:ph*2,amp,sp:.34+.05*Math.min(4,om),far:17,fog:26,lift:-.5}];
+    if(gone<.02)it.push({shape:4,kind:2,geo:'round',r:.62,ink:[1,1,0,0],m:place3(Math.cos(ph)*a*.45,.35,Math.sin(ph)*a*.45)},{shape:4,kind:2,geo:'round',r:.46,ink:[1,1,0,0],m:place3(-Math.cos(ph)*a*.62,.35,-Math.sin(ph)*a*.62)});else it.push({shape:4,kind:2,geo:'round',r:.8*m,ink:[1,1,0,0],m:place3(0,.35,0)});
+    S.paint(cam,it)})}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>傅立葉茶行</title>
+<meta name="claude:search" content="A playful Traditional Chinese hand-shaken drink shop where every drink is a waveform mixed from sine waves. A 3D cup with layered liquid, pearls, ice and a swirling milk ring; sweetness is the number of harmonics, ice scrambles their phase, and holding the straw plays the sound. Includes a turning 3D recipe view and a bring-your-own-cup drawing pad.">
+<meta name="description" content="什麼波都調得出來。這家手搖店只有一種原料：正弦波。甜度是加幾份，冰塊是打亂順序，喝一口會有聲音。">
+<meta name="theme-color" content="#ffc629">
+<meta property="og:type" content="website">
+<meta property="og:title" content="傅立葉茶行 — 什麼波都調得出來">
+<meta property="og:description" content="這家手搖店只有一種原料：正弦波。甜度是加幾份，喝一口會有聲音。">
+<meta property="og:image" content="https://xieyaozhong.github.io/DESI/worlds/fourier-tea/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ffc629'/%3E%3Cpath d='M9 10h14l-2 17H11z' fill='%23fff6e3' stroke='%234a1e0e' stroke-width='2'/%3E%3Cpath d='M10 18c2-4 4-4 6 0s4 4 6 0l-1 8H11z' fill='%23b5713f'/%3E%3Cpath d='M17 12l3-9' stroke='%23e4412b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/round-900.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Hand-shaken tea shop: loud flat colour, one fat rounded typeface, everything glossy and wet. */
+@font-face{font-family:Round;src:url(fonts/round-900.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:Huninn;src:url(fonts/huninn.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--br:#4a1e0e;--mango:#ffc629;--milk:#fff6e3;--red:#e4412b;--mint:#00a676;--gut:clamp(18px,4.6vw,78px)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:var(--mango)}
+body{margin:0;color:var(--br);font:19px/1.8 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,b,.f9{font-family:Round,Huninn,sans-serif;font-weight:900}
+h1,h2,h3{margin:0;line-height:1.08;word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:clamp(60px,12.4vw,216px)}h2{font-size:clamp(40px,6.4vw,104px)}h3{font-size:clamp(22px,2vw,30px);line-height:1.35}
+p{margin:0}a{color:inherit;text-underline-offset:.3em;text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+canvas{display:block}
+:focus-visible{outline:4px solid var(--br);outline-offset:3px;border-radius:10px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:20;background:#fff;padding:6px 14px}
+.bar{position:absolute;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:clamp(14px,2vw,26px) var(--gut)}
+.bar a{text-decoration:none}.bar .brand{font-size:26px;line-height:1}.bar nav{display:flex;gap:clamp(14px,2.2vw,34px)}.bar nav a:hover{text-decoration:underline}
+section{position:relative}
+.gl{position:absolute;inset:0;width:100%;height:100%}
+#hero{height:100svh;min-height:560px;overflow:hidden;background:var(--mango)}
+#hero h1{position:absolute;left:var(--gut);top:max(92px,14vh);z-index:0}
+#hero .gl{z-index:1;pointer-events:none}
+#hero .t{position:absolute;z-index:2;left:var(--gut);bottom:clamp(24px,6vh,64px);width:min(25em,40vw)}
+.go{display:inline-block;margin-top:16px;background:var(--br);color:var(--milk);border:0;border-radius:99px;padding:9px 30px;font:900 22px/1.6 Round,sans-serif;text-decoration:none;cursor:pointer}
+.go:hover{background:var(--red)}
+#order{--bg:#ffc629;background:var(--bg);transition:background .5s;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,560px);gap:0 clamp(10px,3vw,60px);padding:clamp(60px,9vh,110px) var(--gut);min-height:100svh;align-items:center}
+.cup{position:relative;height:min(88svh,980px);touch-action:pan-y;cursor:grab}
+.cup .gl{left:calc(var(--gut)*-1);width:calc(100% + var(--gut) + 3vw);top:calc(clamp(60px,9vh,110px)*-1);height:calc(100% + clamp(60px,9vh,110px))}
+#order.dark{color:#fff8ea}
+#order h2{margin-bottom:.32em}
+fieldset{border:0;padding:0;margin:0 0 16px;min-inline-size:0}
+legend{padding:0;font:900 21px/1.7 Round,sans-serif}
+.opt{display:flex;flex-wrap:wrap;gap:8px}
+.opt button{border:0;border-radius:99px;min-height:48px;padding:4px 19px;background:#fff9;color:var(--br);cursor:pointer;line-height:1.3}
+.opt button small{font-size:.8em;opacity:.8;margin-left:.35em}
+.opt button:hover{background:#fff}.opt [aria-pressed=true]{background:var(--br);color:#fff}
+#order.dark .opt button{background:#ffffff30;color:#fff}#order.dark .opt button:hover{background:#ffffff55}#order.dark .opt [aria-pressed=true]{background:#fff;color:var(--br)}
+#own{display:none;margin:-4px 0 14px}#own.on{display:block}
+#pad{width:100%;height:150px;border-radius:20px;background:#fff;touch-action:none;cursor:crosshair}
+.do{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#sip{background:var(--red);color:#fff;border:0;border-radius:99px;min-height:68px;padding:6px 40px;font:900 26px/1.2 Round,sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+#order.red #sip{background:var(--mango);color:var(--br)}
+#sip:active{scale:.96}#shake{background:none;border:3px solid currentColor;border-radius:99px;min-height:60px;padding:4px 28px;cursor:pointer;font:900 21px/1.2 Round,sans-serif}#shake:hover{background:#ffffff40}
+#side{height:300vh;background:var(--br);color:var(--milk)}
+#side .stick{position:sticky;top:0;height:100svh;overflow:hidden}
+#side .gl{touch-action:pan-y;cursor:grab}
+#side h2{position:absolute;z-index:2;left:var(--gut);top:clamp(70px,12vh,130px);pointer-events:none;transition:opacity .3s}
+#side .b{opacity:0}
+#side p{position:absolute;z-index:2;left:var(--gut);bottom:clamp(24px,7vh,70px);width:min(26em,calc(100% - var(--gut)*2));pointer-events:none}
+#fact{background:var(--mint);color:#fff;display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:clamp(30px,7vw,120px);padding:clamp(70px,11vw,170px) var(--gut);align-items:start}
+.nut{background:#fff;color:#111;padding:16px 18px 18px;border:3px solid #111;font-size:18px;line-height:1.5;rotate:-2.5deg;box-shadow:0 26px 50px -18px #003d2b99;color-scheme:light}
+.nut h3{text-align:center;font-size:32px;border-bottom:9px solid #111;padding-bottom:6px}
+.nut table{width:100%;border-collapse:collapse}.nut th,.nut td{text-align:left;font-weight:400;border-bottom:1px solid #111;padding:4px 0}.nut td{text-align:right;font-variant-numeric:tabular-nums}.nut td:nth-child(2){width:44%;padding-left:12px}
+.nut i{display:block;height:15px;background:#111;border-radius:0 9px 9px 0;transition:width .4s}
+.nut p{margin-top:10px;font-size:16px}
+.qa{display:grid;gap:34px}.qa h2{margin-bottom:0}.qa p{max-width:32em;margin-top:.3em}
+footer{background:var(--mango);padding:clamp(50px,8vw,110px) var(--gut) clamp(30px,4vw,50px)}
+footer .f9{font-size:clamp(34px,8.2vw,140px);line-height:1.1;white-space:nowrap}
+footer div{display:flex;flex-wrap:wrap;gap:6px 50px;margin-top:26px}
+@media (max-width:860px){
+  body{font-size:17px}
+  h1{font-size:19.4vw}
+  .bar nav{gap:14px;font-size:16px}.bar .brand{font-size:21px}
+  #hero h1{top:78px}#hero .t{width:auto;right:var(--gut);bottom:3.4vh}
+  #order{grid-template-columns:minmax(0,1fr);padding-top:40px}
+  .cup{height:60svh}.cup .gl{width:calc(100% + var(--gut)*2);top:-40px;height:calc(100% + 40px)}
+  #fact{grid-template-columns:minmax(0,1fr)}.nut{max-width:420px}
+  .opt button{padding:4px 15px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#order">跳到點餐</a>
+<header class="bar"><a class="brand f9" href="#hero">傅立葉茶行</a><nav aria-label="主要段落"><a href="#order">點餐</a><a href="#side">配方</a><a href="#fact">標示</a></nav></header>
+<main>
+<section id="hero"><h1>什麼波都<br>調得出來</h1><canvas class="gl" id="c0" aria-hidden="true"></canvas>
+  <div class="t"><p>這家手搖店只有一種原料：正弦波。一份一份加進去，就會變成方的、尖的，或你自己畫的那一種。</p><a class="go" href="#order">點一杯</a></div></section>
+<section id="order">
+  <div class="cup" id="v1"><canvas class="gl" id="c1" role="img" aria-label="一杯可以搖、可以喝的立體手搖飲，杯裡的分層就是波形"></canvas></div>
+  <div><h2 id="name" aria-live="polite"></h2>
+    <fieldset><legend>口味</legend><div class="opt" id="drink"></div></fieldset>
+    <div id="own"><canvas id="pad" role="img" aria-label="在這裡畫一個波"></canvas><p>直接在白板上畫一個波。預設是台北的天際線。</p></div>
+    <fieldset><legend>甜度（加幾份正弦波）</legend><div class="opt" id="sugar"></div></fieldset>
+    <fieldset><legend>冰塊（把每一份的起點撞亂）</legend><div class="opt" id="ice"></div></fieldset>
+    <div class="do"><button type="button" id="sip">按住喝</button><button type="button" id="shake">搖一搖</button></div>
+  </div>
+</section>
+<section id="side"><div class="stick"><canvas class="gl" id="c2" role="img" aria-label="把一個波拆成好幾條正弦波的立體圖，轉到側面會看見每一份的量"></canvas><h2 class="a">從正面看，<br>是一個波</h2><h2 class="b" aria-hidden="true">從側面看，<br>是一張配方</h2><p id="sideT"></p></div></section>
+<section id="fact"><div class="nut"><h3>營養標示</h3><table><tbody id="nut"></tbody></table><p id="nutP"></p></div>
+  <div class="qa"><h2>常見問題</h2>
+    <div><h3>全糖方波的角，為什麼會凸出來？</h3><p>那叫吉布斯現象。加再多份，轉角還是會多衝出一截，大約是落差的百分之九，只是愈來愈窄。不是師傅失手。</p></div>
+    <div><h3>加了冰，為什麼聽起來一樣？</h3><p>冰塊只把每一份的起點錯開，形狀亂了，每一份的量沒有變。耳朵主要聽量，不太管起點。</p></div>
+    <div><h3>配方是哪裡來的？</h3><p>一八〇七年，傅立葉在研究熱怎麼在物體裡傳開，發現各種形狀都能用正弦波加出來。當時的評審不太放心，十五年後才印成書。</p></div>
+    <div><h3>平常喝得到嗎？</h3><p>手機裡的照片和音樂也是這樣壓小的：拆成一份一份，只留下夠甜的那幾份。</p></div></div></section>
+</main>
+<footer><p class="f9">每 2π 一輪</p><div><p>營業時間：全年無休</p><p>內容取自 <a href="https://xieyaozhong.github.io/DESI/#crystal-passage">DESI 水光數域，拆解一段波</a></p></div></footer>
+
+<script src="three-r170.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+const still=matchMedia('(prefers-reduced-motion:reduce)'),T=THREE,NH=60;
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+/* ---- the menu: amplitude and phase of every sine ---- */
+const odd=n=>n%2===1,DR=[
+  {n:'方波奶茶',bg:'#ffc629',c:['#2e0f05','#7a3d1b','#b87443','#dca877','#fbe6c8'],a:n=>odd(n)?1/n:0,p:()=>0,straw:'#e4412b'},
+  {n:'鋸齒檸檬紅',bg:'#e4412b',cls:'dark red',c:['#5a1203','#a93208','#e06414','#f99a2b','#ffd66b'],a:n=>1/n,p:n=>odd(n)?0:Math.PI,straw:'#ffc629'},
+  {n:'三角烏龍',bg:'#00a676',cls:'dark',c:['#4a3a05','#8a7010','#bfa32a','#dccb62','#f4edb4'],a:n=>odd(n)?1/n/n:0,p:n=>n%4===1?0:Math.PI,straw:'#fff6e3'},
+  {n:'脈衝莓果',bg:'#ff9db0',c:['#5f0a24','#b01540','#e23a63','#ff7f98','#ffd3da'],a:()=>1,p:()=>Math.PI/2,straw:'#00a676'},
+  {n:'正弦白水',bg:'#9ddcf7',c:['#4fb4e6','#7cc9ef','#a3dbf6','#c6eafb','#e8f8ff'],a:n=>n===1?1:0,p:()=>0,straw:'#e4412b'},
+  {n:'自帶杯',bg:'#d3c8ff',c:['#1d3f8f','#2f6fd0','#4fb0d8','#ffc629','#ff7d5c'],own:true,straw:'#4a1e0e'}];
+const SU=[['無糖',1],['微糖',2],['半糖',4],['少糖',8],['全糖',30]],IC=[['去冰',0],['微冰',.34],['少冰',.67],['正常冰',1]],CN={1:'一',2:'兩',4:'四',8:'八',30:'三十'};
+const st={d:0,s:3,i:0},jit=Array.from({length:NH+1},(_,n)=>n<2?0:(rnd()*2-1)*Math.PI);
+/* bring your own cup: 128 samples, starting with a skyline */
+const own=new Float32Array(128);for(let i=0;i<128;i++){const x=i/128;let v=-.55+.12*Math.sin(i*1.7)*(i%9<5);if(x>.10&&x<.2)v=-.15;if(x>.24&&x<.31)v=.02;if(x>.62&&x<.7)v=-.05;if(x>.78&&x<.9)v=-.28;const d=Math.abs(x-.46);if(d<.075)v=.25;if(d<.055)v=.42;if(d<.045)v=.58;if(d<.03)v=.78;if(d<.008)v=1.15;own[i]=v}
+let ownC=[];const dft=()=>{const m=own.reduce((a,b)=>a+b)/128;ownC=[[0,0]];for(let n=1;n<=NH;n++){let a=0,b=0;for(let i=0;i<128;i++){const t=n*i/128*TAU;a+=(own[i]-m)*Math.cos(t);b+=(own[i]-m)*Math.sin(t)}a/=64;b/=64;ownC.push([Math.hypot(a,b),Math.atan2(a,b)])}};dft();
+let terms=[],norm=1,like=1;
+function mixUp(){const D=DR[st.d],N=SU[st.s][1],k=IC[st.i][1],all=[];for(let n=1;n<=NH;n++){const a=D.own?ownC[n][0]:D.a(n),p=D.own?ownC[n][1]:D.p(n);if(a>1e-4)all.push([n,a,p])}
+  terms=all.slice(0,N).map(([n,a,p])=>[n,a,p+jit[n]*k]);let m=0;const plain=all.slice(0,N);for(let i=0;i<256;i++)m=Math.max(m,Math.abs(sum(plain,i/256*TAU)));norm=1/(m||1);const e=all.reduce((s,t)=>s+t[1]**2,0);like=plain.reduce((s,t)=>s+t[1]**2,0)/e}
+function sum(t,x,k=t.length){let v=0;for(let i=0;i<k;i++)v+=t[i][1]*Math.sin(t[i][0]*x+t[i][2]);return v}
+const steps=n=>n<=5?Array.from({length:n},(_,i)=>i+1):n<=8?[1,2,4,6,n]:[1,2,4,10,n];
+mixUp();
+
+/* ---- one renderer, many cups ---- */
+let R=null;try{R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})}catch{}
+/* if frames come slowly, draw fewer pixels */
+let Q=1,slow=0,was=false;const VV=[];
+const loops=[];let raf=0,last=0;
+function onscreen(el,draw){const it={on:false,draw,dirty:true,poke(){it.dirty=true;wake()}};new IntersectionObserver(([e])=>{it.on=e.isIntersecting;it.poke()},{rootMargin:'60px'}).observe(el);loops.push(it);return it}
+function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(tick)}
+function tick(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;let again=false;if(was&&dt>.031){if(++slow>30&&Q>.5){Q*=.8;slow=0;for(const v of VV)v.size(v.w,v.h)}}else slow=Math.max(0,slow-1.5);for(const l of loops)if(l.on){const d=l.dirty;l.dirty=false;if(l.draw(dt,d,now/1000))again=true}was=again;if(again)wake()}
+document.addEventListener('visibilitychange',wake);
+const ptr={x:0,y:0,tx:0,ty:0};addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){ptr.tx=e.clientX/innerWidth*2-1;ptr.ty=e.clientY/innerHeight*2-1}},{passive:true});
+const spin=(el,o)=>{let d=null;el.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);el.style.cursor='grabbing'});el.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d[0],dy=e.clientY-d[1];o.y+=dx*.009;o.v=dx*.009;o.push?.(dx,dy);d=[e.clientX,e.clientY];wake()});for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>{d=null;el.style.cursor=''});o.held=()=>!!d;return o};
+let changed=()=>{};
+if(R){
+R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.VSMShadowMap;R.setClearColor(0,0);R.setPixelRatio(1);R.setScissorTest(true);
+let RW=0,RH=0;
+const view=(cv,cap=2)=>{const x=cv.getContext('2d');let w=1,h=1;return{x,get w(){return w},get h(){return h},cv,size(){w=Math.max(1,cv.clientWidth);h=Math.max(1,cv.clientHeight);const S=Math.min(devicePixelRatio||1,w*h>7e5?1.5:cap)*Q;if(!VV.includes(this))VV.push(this);cv.width=Math.round(w*S);cv.height=Math.round(h*S)},
+  show(sc,cam){const W=cv.width,H=cv.height;if(W>RW||H>RH){RW=Math.max(RW,W);RH=Math.max(RH,H);R.setSize(RW,RH,false)}R.setViewport(0,0,W,H);R.setScissor(0,0,W,H);R.render(sc,cam);x.clearRect(0,0,W,H);x.drawImage(R.domElement,0,RH-H,W,H,0,0,W,H)}}};
+const studio=(()=>{const s=new T.Scene(),box=(w,h,x,y,z,c)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(...c),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};s.background=new T.Color(.72,.70,.66);box(5,14,-10,3,5,[7,7,7]);box(3,13,11,2,4,[5,5,5]);box(14,5,0,13,0,[4,4,4]);box(20,8,0,-10,2,[.7,.55,.4]);const p=new T.PMREMGenerator(R),t=p.fromScene(s,.015).texture;p.dispose();return t})();
+const setup=sc=>{sc.environment=studio;const k=new T.DirectionalLight(0xffffff,2.1);k.position.set(-3.5,7,5);k.castShadow=true;k.shadow.mapSize.set(1024,1024);Object.assign(k.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:20});k.shadow.radius=16;k.shadow.blurSamples=20;k.shadow.bias=-.0008;k.shadow.normalBias=.03;sc.add(k,k.target);const f=new T.Mesh(new T.PlaneGeometry(40,40),new T.ShadowMaterial({opacity:.26,color:0x2a0e04}));f.rotation.x=-Math.PI/2;f.position.y=-1.48;f.receiveShadow=true;sc.add(f);return{k,f}};
+
+/* smoothstep with its edges reversed is undefined in GLSL, so spell it out */
+const SS='float ss_(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}vec2 ss_(vec2 a,vec2 b,vec2 x){vec2 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}\n#define smoothstep ss_\n';
+/* ---- a cup of layered wave ---- */
+const Y0=-1.34,H=2.72,rad=y=>mix(.74,1.0,(y-Y0)/H),NA=192;
+function makeCup(o={}){const g=new T.Group(),D={level:1,amp:1};
+  const plastic=new T.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.04,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.5,side:T.DoubleSide,depthWrite:false}),wall=new T.Mesh(new T.LatheGeometry([[0,Y0-.06],[.70,Y0-.06],[.765,Y0-.02],[.785,Y0+.08],[1.03,Y0+H],[1.085,Y0+H+.03],[1.09,Y0+H+.09],[1.035,Y0+H+.10]].map(a=>new T.Vector2(...a)),96),plastic);wall.renderOrder=5;g.add(wall);
+  const lipm=new T.Mesh(new T.TorusGeometry(1.066,.03,14,96),new T.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.62,roughness:.08,clearcoat:1}));lipm.rotation.x=Math.PI/2;lipm.position.y=Y0+H+.075;g.add(lipm);
+  /* liquid */
+  const liq=new T.Group();g.add(liq);const VR=10,sp=new Float32Array((NA+1)*(VR+1)*3),sg=new T.BufferGeometry(),si=[];sg.setAttribute('position',new T.BufferAttribute(sp,3));sg.setAttribute('normal',new T.BufferAttribute(new Float32Array(sp.length),3));for(let i=0;i<NA;i++)for(let j=0;j<VR;j++){const a=i*(VR+1)+j,b=a+VR+1;si.push(a,a+1,b,b,a+1,b+1)}sg.setIndex(si);
+  const RR=14,tp=new Float32Array((NA+1)*(RR+1)*3),tg=new T.BufferGeometry(),ti=[];tg.setAttribute('position',new T.BufferAttribute(tp,3));tg.setAttribute('normal',new T.BufferAttribute(new Float32Array(tp.length),3));for(let i=0;i<NA;i++)for(let j=0;j<RR;j++){const a=i*(RR+1)+j,b=a+RR+1;ti.push(a,b,a+1,a+1,b,b+1)}tg.setIndex(ti);sg.boundingSphere=tg.boundingSphere=new T.Sphere(new T.Vector3(),3);
+  const hd=new Float32Array(512*5*4),ht=new T.DataTexture(hd,512,5,T.RGBAFormat,T.FloatType);ht.magFilter=ht.minFilter=T.NearestFilter;ht.wrapS=T.RepeatWrapping;const cols=Array.from({length:5},()=>new T.Color()),U={uH:{value:ht},uC:{value:cols},uN:{value:5}};
+  const lm=new T.MeshPhysicalMaterial({roughness:.18,clearcoat:.9,clearcoatRoughness:.08,envMapIntensity:.62});lm.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+SS+'varying vec3 vO;uniform sampler2D uH;uniform vec3 uC[5];uniform int uN;').replace('#include <color_fragment>','{float a=fract(atan(vO.z,vO.x)/6.2831853+1.)*512.,w=fwidth(vO.y)*1.2+.004;int i0=int(a);float f=fract(a);vec3 c=uC[uN-1];float ln=0.;for(int j=uN-2;j>=0;j--){float h=mix(texelFetch(uH,ivec2(i0&511,j),0).r,texelFetch(uH,ivec2((i0+1)&511,j),0).r,f);c=mix(c,uC[j],smoothstep(h+w,h-w,vO.y));ln=max(ln,smoothstep(w+.018,.006,abs(vO.y-h)));}diffuseColor.rgb=mix(c,vec3(1.,.97,.9),ln*.42);}')};
+  const top=new T.MeshPhysicalMaterial({roughness:.14,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.7,side:T.DoubleSide}),sm=new T.Mesh(sg,lm),tm=new T.Mesh(tg,top);sm.castShadow=tm.receiveShadow=true;liq.add(sm,tm);
+  /* pearls and ice */
+  const NP=o.pearls??38,PR=.112,pe=new T.InstancedMesh(new T.SphereGeometry(PR,24,16),new T.MeshPhysicalMaterial({color:0x1c0a05,roughness:.2,clearcoat:1,clearcoatRoughness:.1,envMapIntensity:.8}),NP);pe.frustumCulled=false;g.add(pe);const P=Array.from({length:NP},()=>({p:[(rnd()-.5)*1.1,Y0+.15+rnd()*1.2,(rnd()-.5)*1.1],v:[0,0,0]})),m4=new T.Matrix4();
+  const iceM=new T.MeshPhysicalMaterial({color:0xf2fbff,transparent:true,opacity:.62,roughness:.09,clearcoat:1,envMapIntensity:1.5}),ice=Array.from({length:5},(_,i)=>{const m=new T.Mesh(new T.RoundedBoxGeometry(.46,.42,.44,4,.09),iceM);m.castShadow=true;m.userData={a:i*2.4+.4,r:.22+.32*(i%3)/2,s:rnd()*9};g.add(m);return m});
+  const straw=new T.Mesh(new T.CylinderGeometry(.088,.088,3.7,28,1,true),new T.MeshPhysicalMaterial({color:0xe4412b,roughness:.22,clearcoat:1,side:T.DoubleSide}));straw.position.set(.30,.72,-.14);straw.rotation.set(.12,0,-.20);straw.castShadow=true;g.add(straw);
+  const A=.155;D.shake=0;D.step=dt=>{ /* pearls: little spheres in a cone */
+    const n=Math.max(1,Math.ceil(dt/.012)),h=dt/n;for(let q=0;q<n;q++){for(const b of P){b.v[1]-=5.2*h;for(let i=0;i<3;i++){b.v[i]*=1-1.6*h;if(D.shake>.02)b.v[i]+=(Math.random()-.5)*D.shake*(i===1?46:34)*h*3;b.p[i]+=b.v[i]*h}const y=b.p[1],mr=rad(y)-PR*.78-.012,l=Math.hypot(b.p[0],b.p[2]);if(l>mr){const nx=b.p[0]/l,nz=b.p[2]/l,vn=b.v[0]*nx+b.v[2]*nz;b.p[0]=nx*mr;b.p[2]=nz*mr;if(vn>0){b.v[0]-=1.35*vn*nx;b.v[2]-=1.35*vn*nz}}const lo=Y0+PR,hi=Math.max(lo+.1,D.topY-PR*.6);if(y<lo){b.p[1]=lo;b.v[1]*=-.25}if(y>hi){b.p[1]=hi;b.v[1]*=-.2}}
+      for(let i=0;i<NP;i++)for(let j=i+1;j<NP;j++){const a=P[i].p,b=P[j].p,dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],d2=dx*dx+dy*dy+dz*dz;if(d2<4*PR*PR&&d2>1e-9){const d=Math.sqrt(d2),k=(2*PR-d)/d*.5;a[0]-=dx*k;a[1]-=dy*k;a[2]-=dz*k;b[0]+=dx*k;b[1]+=dy*k;b[2]+=dz*k}}}};
+  D.put=()=>{for(let i=0;i<NP;i++){m4.makeTranslation(...P[i].p);pe.setMatrixAt(i,m4)}pe.instanceMatrix.needsUpdate=true};
+  D.topY=1;D.f=()=>0;
+  D.pour=(tm_,nrm,cl,iceN)=>{ /* tm_: terms already scaled by the animation */
+    const lv=Y0+.12+(H-.62)*D.level,k=steps(tm_.length),L=k.length,am=A*D.amp*clamp(D.level*3);D.topY=lv;const F=(x,j)=>sum(tm_,x,k[j])*nrm*am;U.uN.value=L;for(let j=0;j<L;j++)cols[j].set(cl[Math.round(j*(4)/Math.max(1,L-1))]||cl[4]);if(L===1)cols[0].set(cl[3]);top.color.set(cl[4]).lerp(new T.Color(1,1,1),.12);
+    for(let j=0;j<L-1;j++){const b=Y0+(lv-Y0)*(j+1)/L;for(let i=0;i<512;i++)hd[(j*512+i)*4]=b+F(i/512*TAU,j)}ht.needsUpdate=true;
+    const ys=[];for(let i=0;i<=NA;i++){const x=i/NA*TAU,y=lv+F(x,L-1),c=Math.cos(x),s=Math.sin(x);ys.push(y);for(let j=0;j<=VR;j++){const yy=mix(Y0,y,j/VR),r=rad(yy)-.012,o=(i*(VR+1)+j)*3;sp[o]=c*r;sp[o+1]=yy;sp[o+2]=s*r}for(let j=0;j<=RR;j++){const u=j/RR,yy=lv+(y-lv)*u*u,r=(rad(yy)-.012)*u,o=(i*(RR+1)+j)*3;tp[o]=c*r;tp[o+1]=yy;tp[o+2]=s*r}}
+    for(const G of[sg,tg]){G.attributes.position.needsUpdate=true;G.computeVertexNormals()}const seam=(G,V)=>{const a=G.attributes.normal.array;for(let j=0;j<=V;j++){const p=j*3,q=(NA*(V+1)+j)*3;for(let i=0;i<3;i++){const m=(a[p+i]+a[q+i])/2;a[p+i]=a[q+i]=m}}};seam(sg,VR);seam(tg,RR);D.f=x=>F(x,L-1);D.lv=lv;ice.forEach((m,i)=>m.visible=i<iceN&&D.level>.12)};
+  D.float=t=>{for(const m of ice){const u=m.userData,a=u.a+t*.12,x=Math.cos(a)*u.r,z=Math.sin(a)*u.r;m.position.set(x,D.lv+.02+Math.sin(t*1.5+u.s)*.025+D.f(((a-liq.rotation.y*-1)%TAU+TAU)%TAU)*u.r,z);m.rotation.set(Math.sin(t*.7+u.s)*.25+.2,u.s+t*.1,Math.cos(t*.6+u.s)*.22)}};
+  D.g=g;D.liq=liq;D.straw=straw;return D}
+
+/* ---- opening: a ring of milk that adds one more sine at a time ---- */
+{const V=view($('#c0'),1.6),sc=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.1,40),L=setup(sc),C=makeCup();sc.add(C.g);const D=DR[0],sq=[];for(let n=1;sq.length<14;n+=2)sq.push([n,1/n,0]);C.pour(sq.slice(0,6),1.08,D.c,3);C.straw.material.color.set(D.straw);for(let i=0;i<150;i++)C.step(.02);C.put();
+  const NS=260,NT=16,rp=new Float32Array((NS+1)*(NT+1)*3),rg=new T.BufferGeometry(),ri=[];rg.setAttribute('position',new T.BufferAttribute(rp,3));const rn=new Float32Array(rp.length);rg.setAttribute('normal',new T.BufferAttribute(rn,3));for(let i=0;i<NS;i++)for(let j=0;j<NT;j++){const a=i*(NT+1)+j,b=a+NT+1;ri.push(a,a+1,b,b,a+1,b+1)}rg.setIndex(ri);rg.boundingSphere=new T.Sphere(new T.Vector3(),5);
+  const milk=new T.MeshPhysicalMaterial({color:0xfffaf0,roughness:.16,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.62}),ring=new T.Mesh(rg,milk);ring.castShadow=ring.receiveShadow=true;const rG=new T.Group();rG.add(ring);sc.add(rG);
+  const ND=34,drop=new T.InstancedMesh(new T.SphereGeometry(1,20,14),milk,ND);drop.castShadow=true;drop.frustumCulled=false;rG.add(drop);const dr=Array.from({length:ND},()=>({a:rnd()*TAU,r:rnd(),h:rnd(),s:.025+rnd()*rnd()*.10,v:.3+rnd()*.6})),m=new T.Matrix4(),e=new T.Vector3(),n1=new T.Vector3(),b1=new T.Vector3(),tg=new T.Vector3();
+  let ph=0,num=3.5;const amp=x=>{let v=0;for(let i=0;i<sq.length;i++){const w=clamp(num-i);if(w<=0)break;v+=w*sq[i][1]*Math.sin(sq[i][0]*x)}return v};
+  const it=onscreen(V.cv,(dt,_,now)=>{const run=!still.matches,k=1-Math.exp(-dt*4);ptr.x+=(ptr.tx-ptr.x)*k;ptr.y+=(ptr.ty-ptr.y)*k;if(run){ph+=dt*.55;num=1+6.5*(.5-.5*Math.cos(now*.28))}
+    const RD=1.72,f=x=>amp(x-ph*1.6)*.56;const at=x=>[RD*Math.cos(x)*(1+.03*Math.sin(3*x+ph)),f(x),RD*Math.sin(x)*(1+.03*Math.sin(3*x+ph))];for(let i=0;i<=NS;i++){const x=i/NS*TAU,p=at(x),q=at(x+.006);tg.set(q[0]-p[0],q[1]-p[1],q[2]-p[2]).normalize();n1.set(Math.cos(x),0,Math.sin(x));n1.addScaledVector(tg,-n1.dot(tg)).normalize();b1.crossVectors(tg,n1);const w=.125+.035*Math.sin(2*x-ph*2)+.02*Math.sin(5*x+ph);for(let j=0;j<=NT;j++){const a=j/NT*TAU,c=Math.cos(a),s=Math.sin(a),o=(i*(NT+1)+j)*3;for(let z=0;z<3;z++){const v=(z?z===1?n1.y:n1.z:n1.x)*c+(z?z===1?b1.y:b1.z:b1.x)*s;rn[o+z]=v;rp[o+z]=p[z]+v*w*(z===1?1.15:1)}}}rg.attributes.position.needsUpdate=rg.attributes.normal.needsUpdate=true;
+    dr.forEach((d,i)=>{const t=(ph*d.v+d.h)%1,a=d.a+ph*.9,y=f(a)+Math.sin(t*Math.PI)*(.25+d.r*.6);const rr=RD+(d.r-.4)*.55*Math.sin(t*Math.PI);m.makeScale(...[0,0,0].map(()=>d.s*Math.sin(Math.min(1,t*1.15)*Math.PI)**.6+1e-4));m.setPosition(Math.cos(a)*rr,y,Math.sin(a)*rr);drop.setMatrixAt(i,m)});drop.instanceMatrix.needsUpdate=true;
+    const nar=V.w<860,as=V.w/V.h;C.liq.rotation.y=-ph*.5;C.float(ph*1.2);const bob=run?Math.sin(now*.9)*.05:0;C.g.position.y=bob;C.g.rotation.set(.06+ptr.y*.06,ptr.x*.35+ph*.12,-.13+ptr.x*.05);rG.rotation.set(.24+ptr.y*.1,0,.20);rG.position.y=.10+bob*.6;cam.aspect=as;const wd=clamp((as-.5)/.4),z=nar?15.5+wd*1.5:8.9;cam.position.set(0,1.75,z);cam.lookAt(0,-.02,0);cam.updateProjectionMatrix();if(nar)cam.setViewOffset(V.cv.width,V.cv.height,0,V.cv.height*(-.05-wd*.10),V.cv.width,V.cv.height);else cam.setViewOffset(V.cv.width,V.cv.height,-V.cv.width*.23,-V.cv.height*.03,V.cv.width,V.cv.height);V.show(sc,cam);return run});
+  new ResizeObserver(()=>{V.size();it.poke()}).observe(V.cv)}
+
+/* ---- the order ---- */
+{const V=view($('#c1')),sc=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.1,40);{const L=setup(sc);L.k.position.x=3.2;L.f.material.opacity=.3}const C=makeCup({pearls:44});sc.add(C.g);
+  const lab=document.createElement('canvas');lab.width=640;lab.height=420;const lt=new T.CanvasTexture(lab);lt.colorSpace=T.SRGBColorSpace;lt.anisotropy=8;const sg=new T.CylinderGeometry(rad(.42)+.052,rad(-.28)+.052,.72,40,1,true,-.56,1.12),stk=new T.Mesh(sg,new T.MeshStandardMaterial({map:lt,roughness:.6,envMapIntensity:.5}));stk.position.y=.02;stk.renderOrder=6;C.g.add(stk);
+  const o=spin($('#v1'),{y:0,v:0,push(dx){sl.v+=dx*.02;C.shake=Math.min(1,C.shake+Math.abs(dx)*.012)}}),sl={x:0,v:0};let cur=[],curN=1,ph=0,level=1,sip=false,refill=false,key='';
+  const label=()=>{const x=lab.getContext('2d'),D=DR[st.d];x.fillStyle='#fff';x.fillRect(0,0,640,420);x.fillStyle='#111';x.font='900 30px Round';x.fillText('傅立葉茶行',26,48);x.font='900 78px Round';x.fillText(D.n,24,138);x.font='38px Huninn';x.fillText(`${SU[st.s][0]}　${IC[st.i][0]}`,26,196);x.fillRect(26,218,588,4);x.font='34px Huninn';const fr=(n,a)=>D.own||!Number.isInteger(1/a+1e-9)&&Math.abs(1/a-Math.round(1/a))>1e-6?a.toFixed(2):a===1?'':`1/${Math.round(1/a)} `;const t=terms.slice(0,4).map(([n,a,p],i)=>{const neg=!D.own&&Math.abs(Math.abs(D.p(n))-Math.PI)<.01,co=st.d===3?'cos':'sin';return`${i?neg?' − ':' + ':neg?'−':''}${fr(n,a)}${co} ${n===1?'':n}x`});let l='';let y=268;for(const q of t){if(x.measureText(l+q).width>580){x.fillText(l,26,y);y+=46;l=''}l+=q}x.fillText(l+(terms.length>4?' + …':''),26,y);x.font='28px Huninn';x.fillText(`共 ${terms.length} 份`,26,396);lt.needsUpdate=true};
+  const it=onscreen(V.cv,(dt,force,now)=>{const run=!still.matches,k=run?1-Math.exp(-dt*7):1;if(run)ph+=dt;
+    /* every sine glides to its new amount */
+    const n=Math.max(cur.length,terms.length);let mv=false;const nx=[];for(let i=0;i<n;i++){const a=cur[i],b=terms[i],t=b||[a[0],0,a[2]],q=a&&a[0]===t[0]?a:[t[0],0,t[2]];let dp=((t[2]-q[2]+Math.PI)%TAU+TAU)%TAU-Math.PI;const r=[t[0],q[1]+(t[1]-q[1])*k,q[2]+dp*k];if(Math.abs(t[1]-q[1])>.002||Math.abs(dp)>.004)mv=true;if(b||r[1]>.003)nx.push(r)}cur=nx;curN+=(norm-curN)*k;
+    if(sip&&level>0){level=Math.max(0,level-dt*.17);if(level<=0){stopS();refill=true}}else if(refill&&!sip){level=Math.min(1,level+dt*.7);if(level>=1)refill=false}C.level=level;C.shake=Math.max(0,C.shake-dt*.9);C.amp=1+C.shake*1.1;
+    const w=mv||sip||refill||C.shake>0||force;if(w)C.pour(cur,curN,DR[st.d].c,[0,2,3,5][st.i]);if(run){C.step(dt);}else if(!key){for(let i=0;i<150;i++)C.step(.02);key=1}C.put();C.float(ph);
+    sl.v+=(-sl.x*60-sl.v*4.2)*dt;sl.x+=sl.v*dt;if(!o.held()){o.v*=Math.exp(-dt*2.5);o.y+=o.v*dt*8;o.y+=(0-Math.sin(o.y))*dt*.0}
+    const sh=C.shake>.01&&run?C.shake:0;C.liq.rotation.y=-ph*.35;C.g.rotation.set(.05+Math.sin(now*37)*.05*sh,o.y+Math.sin(ph*.4)*.10,clamp(-sl.x*.35,-.4,.4)-.05+Math.sin(now*31)*.09*sh);C.g.position.set(clamp(sl.x*.4,-.5,.5),Math.sin(now*43)*.10*sh,0);
+    const as=V.w/V.h;cam.aspect=as;cam.position.set(0,1.85,Math.max(8.1,6.3/as));cam.lookAt(0,.5,0);cam.updateProjectionMatrix();V.show(sc,cam);return run||mv||refill});
+  /* sound: the very same recipe, played */
+  let ac=null,osc=null,gn=null;const startS=()=>{try{ac=ac||new AudioContext();ac.resume();const re=new Float32Array(NH+1),im=new Float32Array(NH+1);for(const[n,a,p]of terms){re[n]=a*Math.sin(p);im[n]=a*Math.cos(p)}osc=ac.createOscillator();osc.setPeriodicWave(ac.createPeriodicWave(re,im));osc.frequency.value=196;gn=ac.createGain();gn.gain.setValueAtTime(0,ac.currentTime);gn.gain.linearRampToValueAtTime(.16,ac.currentTime+.05);osc.connect(gn).connect(ac.destination);osc.start()}catch{}},stopS=()=>{if(!osc)return;const g=gn,q=osc;osc=null;g.gain.setTargetAtTime(0,ac.currentTime,.03);q.stop(ac.currentTime+.25)};
+  const sb=$('#sip'),dn=()=>{if(sip)return;sip=true;refill=false;startS();it.poke()},up=()=>{if(!sip)return;sip=false;stopS();refill=true;it.poke()};sb.onpointerdown=e=>{sb.setPointerCapture(e.pointerId);dn()};sb.onpointerup=sb.onpointercancel=up;sb.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();dn()}};sb.onkeyup=e=>{if(e.key===' '||e.key==='Enter')up()};sb.onblur=up;sb.oncontextmenu=e=>e.preventDefault();
+  $('#shake').onclick=()=>{C.shake=1;sl.v+=3;it.poke()};
+  C.label=label;changed=()=>{label();C.straw.material.color.set(DR[st.d].straw);if(osc){stopS();startS()}it.poke();side()};document.fonts?.ready.then(()=>{label();it.poke()});cur=terms.slice();curN=norm;new ResizeObserver(()=>{V.size();it.poke()}).observe(V.cv)}
+
+/* ---- front view: a wave; side view: the recipe ---- */
+var side=()=>{};
+{const V=view($('#c2'),1.6),sc=new T.Scene(),cam=new T.PerspectiveCamera(15,1,.1,120);setup(sc).f.visible=false;const grp=new T.Group();sc.add(grp);const pal=['#ff8fa3','#ffc629','#00c48c','#ff6a3d','#8fd3ff','#ffd9a0','#d59bff','#f4f0e6'];const W=6.4;let tubes=[],sumT=null;
+  const tube=(f,r,c,z,seg=220)=>{const p=[];for(let i=0;i<=seg;i++){const u=i/seg;p.push(new T.Vector3((u-.5)*W,f(u*TAU*1.5),z))}const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),seg,r,14),new T.MeshPhysicalMaterial({color:c,roughness:.2,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.7}));m.castShadow=m.receiveShadow=true;const cap=new T.SphereGeometry(r,16,12);for(const e of[p[0],p[seg]]){const s=new T.Mesh(cap,m.material);s.position.copy(e);m.add(s)}return m};
+  side=()=>{for(const m of tubes){grp.remove(m);m.traverse(x=>x.geometry?.dispose());m.material.dispose()}tubes=[];const n=Math.min(8,terms.length),z=i=>-.75-i*.82,A=1.25;const add=m=>{grp.add(m);tubes.push(m)};add(tube(x=>sum(terms,x)*norm*A,.115,'#fff6e3',.55,terms.length>8?1100:760));
+    for(let i=0;i<n;i++){const[k,a,p]=terms[i],h=a*norm*A,r=Math.max(.035,.085-.004*i);add(tube(x=>h*Math.sin(k*x+p),r,pal[i%8],z(i),Math.min(700,120+k*44)));const b=new T.Mesh(new T.CapsuleGeometry(.15,Math.max(.01,h*2),8,20),new T.MeshPhysicalMaterial({color:pal[i%8],roughness:.2,clearcoat:1,envMapIntensity:.7}));b.position.set(W/2+.75,0,z(i));b.castShadow=true;add(b)}grp.position.z=(n*.82)/2-.4;
+    $('#sideT').textContent=`${DR[st.d].n}，${SU[st.s][0]}：${terms.length===1?'只有一份，本來就是正弦波。':`${terms.length} 份正弦波${terms.length>8?'，這裡畫出前八份':''}。每一根的高度，就是要加的量。`}`;it.poke()};
+  const o=spin(V.cv,{y:0,v:0});let sy=0;const it=onscreen(V.cv,(dt,_,now)=>{const run=!still.matches,sec=$('#side'),p=clamp((scrollY-sec.offsetTop)/(sec.offsetHeight-innerHeight)),t=ease((p-.18)/.6);sy+=run?(t-sy)*(1-Math.exp(-dt*7)):t-sy;$('#side .a').style.opacity=clamp(1-sy*2.4);$('#side .b').style.opacity=clamp(sy*2.4-1.4);if(!o.held())o.y*=Math.exp(-dt*1.2);
+    const nar=V.w<860,as=V.w/V.h,az=mix(-.10,1.50,sy)+(run?Math.sin(now*.4)*.03:0)+o.y,el=mix(.13,.05,sy),d=Math.max(nar?30:25,28.5/as);cam.aspect=as;cam.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);cam.lookAt(0,0,0);cam.updateProjectionMatrix();cam.setViewOffset(V.cv.width,V.cv.height,nar?0:-V.cv.width*.04,V.cv.height*(nar?-.02:-.085),V.cv.width,V.cv.height);V.show(sc,cam);return run||Math.abs(t-sy)>.001});
+  side();new ResizeObserver(()=>{V.size();it.poke()}).observe(V.cv);addEventListener('scroll',()=>it.on&&it.poke(),{passive:true})}
+}else for(const c of document.querySelectorAll('.cup'))c.insertAdjacentHTML('beforeend','<p>這個瀏覽器沒有開啟 WebGL，看不到杯子，但配方還是可以點。</p>');
+
+/* ---- buttons, label, drawing pad ---- */
+const row=(id,list,k,f)=>list.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=f(v);b.onclick=()=>{st[k]=i;update()};$(id).append(b)});
+row('#drink',DR,'d',v=>v.n);row('#sugar',SU,'s',v=>`${v[0]}<small>${CN[v[1]]}份</small>`);row('#ice',IC,'i',v=>v[0]);
+function update(){mixUp();const D=DR[st.d],o=$('#order');for(const[id,k]of[['#drink','d'],['#sugar','s'],['#ice','i']])[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===st[k]));o.style.setProperty('--bg',D.bg);o.className=D.cls||'';$('#name').textContent=D.n;$('#own').classList.toggle('on',!!D.own);
+  const mx=Math.max(...terms.map(t=>t[1]));$('#nut').innerHTML=terms.slice(0,8).map(([n,a])=>`<tr><th scope="row">轉 ${n} 圈的</th><td><i style="width:${(a/mx*100).toFixed(1)}%"></i></td><td>${(a/mx*100).toFixed(a/mx<.1?1:0)}%</td></tr>`).join('');$('#nutP').textContent=`品名：${D.n}（${SU[st.s][0]}、${IC[st.i][0]}）。本杯共 ${terms.length} 份${terms.length>8?'，僅列前八份':''}，和全部加滿的樣子有 ${like>.9995?'100':(like*100).toFixed(1)}% 像。`;if(D.own)paint();changed()}
+const pad=$('#pad'),px=pad.getContext('2d');let pd=null;function paint(){const w=pad.clientWidth,h=pad.clientHeight,s=Math.min(2,devicePixelRatio||1);if(!w)return;if(pad.width!==Math.round(w*s)){pad.width=Math.round(w*s);pad.height=Math.round(h*s)}px.setTransform(s,0,0,s,0,0);px.clearRect(0,0,w,h);const Y=v=>h*.5-v*h*.36;px.lineJoin=px.lineCap='round';px.lineWidth=9;px.strokeStyle='#ffd9d2';px.beginPath();for(let i=0;i<=128;i++)px[i?'lineTo':'moveTo'](i/128*w,Y(own[i%128]));px.stroke();const m=own.reduce((a,b)=>a+b)/128;px.lineWidth=4;px.strokeStyle='#e4412b';px.beginPath();const pl=[];for(let n=1;n<=NH;n++)if(ownC[n][0]>1e-4)pl.push([n,...ownC[n]]);for(let i=0;i<=300;i++)px[i?'lineTo':'moveTo'](i/300*w,Y(m+sum(pl.slice(0,SU[st.s][1]),i/300*TAU)));px.stroke()}
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pd=null;stroke(e)};pad.onpointermove=e=>{if(e.buttons||e.pointerType==='touch'&&pd)stroke(e)};pad.onpointerup=()=>{pd=null;update()};
+function stroke(e){const r=pad.getBoundingClientRect(),q=[clamp((e.clientX-r.left)/r.width,0,.999)*128|0,clamp((.5-(e.clientY-r.top)/r.height)/.36,-1.3,1.3)],a=pd||q,n=Math.max(1,Math.abs(q[0]-a[0]));for(let i=0;i<=n;i++)own[Math.round(mix(a[0],q[0],i/n))]=mix(a[1],q[1],i/n);pd=q;dft();mixUp();paint();changed()}
+new ResizeObserver(paint).observe(pad);update();
+}
+</script>
+</body>
+</html>
