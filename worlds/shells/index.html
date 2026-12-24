@@ -305,7 +305,10 @@ vec3 coil(vec2 q){float sp=iK.w*6.2831853,th=sp*(q.x*iG-1.),lw=log(iK.x),e=exp(l
   addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);document.addEventListener('visibilitychange',wake);
   if(still.matches)growT=1;size();
   /* shaders are built in the background; the shell starts growing once they are ready */
-  const go=()=>{live=true;wake()};R.compileAsync(scene,cam).then(go,go);
+  /* compileAsync leaves out the shadow pass, so its shaders are asked for by hand: one stand-in for each kind of shadow caster */
+  const casters=(scene,cam)=>{const P=new T.Scene(),seen=new Set(),vsm=R.shadowMap.type===T.VSMShadowMap;scene.traverse(o=>{if(o.isMesh&&o.castShadow)for(const m of[o.material].flat()){const side=m.shadowSide??(vsm?m.side:[T.BackSide,T.FrontSide,T.DoubleSide][m.side]),k=[side,!!o.isInstancedMesh,!!o.instanceColor].join();if(seen.has(k))continue;seen.add(k);const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side}),q=o.isInstancedMesh?new T.InstancedMesh(o.geometry,d,1):new T.Mesh(o.geometry,d);if(o.instanceColor)q.setColorAt(0,new T.Color());P.add(q)}});
+  const was=R.getRenderTarget(),t=new T.WebGLRenderTarget(1,1);const f=scene.fog;scene.fog=null;R.setRenderTarget(t);const p=R.compileAsync(P,cam,scene);R.setRenderTarget(was);scene.fog=f;return p};
+  const go=()=>{live=true;wake()};Promise.all([R.compileAsync(scene,cam),casters(scene,cam)]).then(go,go);
 }else document.body.insertAdjacentHTML('afterbegin','<p style="position:relative;z-index:9;padding:12px 20px;background:#fff">這個瀏覽器沒有開啟 WebGL，看不到立體貝殼，但文字仍可閱讀。</p>');
 }
 </script>

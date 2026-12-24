@@ -191,7 +191,10 @@ function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){ptr.tx=e.clientX/innerWidth*2-1;ptr.ty=e.clientY/innerHeight*2-1;wake()}},{passive:true});addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);document.addEventListener('visibilitychange',wake);
 const b0=build;build=()=>{b0();wake()};(document.fonts?document.fonts.load('12px Cubic','三十號'):Promise.resolve()).then(()=>{mkSigns();wake()},()=>{mkSigns();wake()});setRule(30);say();size();
 /* shaders are built in the background; the lights come on once they are ready */
-{const go=()=>{live=true;cv.classList.add('on');wake()};R.setRenderTarget(rt);const a=R.compileAsync(sc,cam);R.setRenderTarget(null);Promise.all([a,R.compileAsync(ps,pc)]).then(go,go)}
+/* compileAsync leaves out the shadow pass, so its shaders are asked for by hand: one stand-in for each kind of shadow caster */
+const casters=(scene,cam)=>{const P=new T.Scene(),seen=new Set(),vsm=R.shadowMap.type===T.VSMShadowMap;scene.traverse(o=>{if(o.isMesh&&o.castShadow)for(const m of[o.material].flat()){const side=m.shadowSide??(vsm?m.side:[T.BackSide,T.FrontSide,T.DoubleSide][m.side]),k=[side,!!o.isInstancedMesh,!!o.instanceColor].join();if(seen.has(k))continue;seen.add(k);const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side}),q=o.isInstancedMesh?new T.InstancedMesh(o.geometry,d,1):new T.Mesh(o.geometry,d);if(o.instanceColor)q.setColorAt(0,new T.Color());P.add(q)}});
+  const was=R.getRenderTarget(),t=new T.WebGLRenderTarget(1,1);const f=scene.fog;scene.fog=null;R.setRenderTarget(t);const p=R.compileAsync(P,cam,scene);R.setRenderTarget(was);scene.fog=f;return p};
+{const go=()=>{live=true;cv.classList.add('on');wake()};R.setRenderTarget(rt);const a=R.compileAsync(sc,cam);R.setRenderTarget(null);Promise.all([a,casters(sc,cam),R.compileAsync(ps,pc)]).then(go,go)}
 }else{setRule(30);cv.insertAdjacentHTML('afterend','<p style="position:relative;z-index:2;padding:12px 20px;background:#431433">這個瀏覽器沒有開啟 WebGL，看不到城市，但開關和名冊仍可閱讀。</p>')}
 }
 </script>
