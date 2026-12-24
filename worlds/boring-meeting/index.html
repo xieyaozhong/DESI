@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>無聊的會議</title>
+<meta name="claude:search" content="A red, white and black Swiss-poster scroll story in Traditional Chinese about the Ulam spiral. Numbers wind out from 1 in 3D, primes stand up as blocks, and the camera pulls back to 251,001 numbers until the diagonals appear. Compare primes with random numbers, start the spiral at 41 for Euler's forty primes, and fly to your own number. Rings run through the field when you click, and at the end every number gets up and leaves.">
+<meta name="description" content="一九六三年，有人在無聊的會議裡把數字寫成一圈一圈，質數自己排成了斜線。">
+<meta name="theme-color" content="#e4002b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="無聊的會議 — 質數自己排成了斜線">
+<meta property="og:description" content="一九六三年，有人在無聊的會議裡把數字寫成一圈一圈，質數自己排成了斜線。">
+<meta property="og:image" content="https://xieyaozhong.github.io/DESI/worlds/boring-meeting/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e4002b'/%3E%3Cpath fill='%23fff' d='M13 7h7v18h-6V13h-4V9z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/text-900.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* A Swiss poster: one red, one black, one white, flush left, nothing rounded, nothing shaded. */
+@font-face{font-family:Arch;src:url(fonts/archivo.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Hei;src:url(fonts/text-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Hei;src:url(fonts/text-900.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{color-scheme:light;--bg:#e4002b;--fg:#fff;--gut:clamp(18px,3.4vw,58px);--col:calc((100vw - var(--gut)*2)/12)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:500 19px/1.75 Hei,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+#gl{position:fixed;inset:0;width:100%;height:100lvh;z-index:1;pointer-events:none}
+h1,h2{font-weight:900;margin:0;line-height:1.02;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:min(calc((100vw - var(--gut)*2)/4.86),46vh);letter-spacing:-.02em;line-height:.94;margin-left:-.05em;white-space:nowrap}
+h2{font-size:clamp(40px,5vw,96px)}
+p{margin:0}a{color:inherit;text-underline-offset:.28em;text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit;border-radius:0}
+:focus-visible{outline:4px solid currentColor;outline-offset:4px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:20;background:#000;color:#fff;padding:6px 14px}
+.bar{position:absolute;z-index:4;inset:0 0 auto;display:grid;grid-template-columns:repeat(12,1fr);padding:clamp(14px,1.8vw,28px) var(--gut);line-height:1.3}
+.bar a{text-decoration:none;grid-column:span 6}.bar nav{grid-column:7/-1;display:flex;gap:clamp(14px,2.4vw,40px)}.bar nav a:hover{text-decoration:underline}
+section{position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-height:190vh}
+.st{grid-area:1/1;align-self:start;position:sticky;top:0;height:100svh;padding:clamp(70px,11vh,130px) var(--gut) clamp(22px,4.4vh,50px);display:flex;flex-direction:column;z-index:2}
+.bk{z-index:0;pointer-events:none;overflow:hidden}
+.big{font:800 34vw/.74 Arch,sans-serif;letter-spacing:-.065em;margin:auto 0 -.02em -.05em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t{width:min(27em,calc(var(--col)*5));background:var(--bg);padding:clamp(18px,2vw,34px) clamp(18px,2vw,34px) clamp(20px,2.2vw,36px) var(--gut);margin-left:calc(var(--gut)*-1)}.rt .t{margin:0 calc(var(--gut)*-1) 0 0;padding-left:clamp(18px,2vw,34px);padding-right:var(--gut)}
+.t p{margin-top:1.1em}.t p+p{margin-top:.6em}
+.rt{align-items:flex-end}.lo{justify-content:flex-end}
+#s2 .big{font-size:28.5vw}
+#s0{min-height:150vh}#s0 .st{justify-content:space-between}
+#s0 .t{width:min(25em,calc(var(--col)*4.6))}
+.pick{display:flex;margin-top:20px}.pick button{border:4px solid currentColor;background:none;min-height:56px;padding:4px 26px;font-weight:900;font-size:22px;cursor:pointer}.pick button+button{margin-left:-4px}
+.pick button:hover{text-decoration:underline;text-underline-offset:.3em}.pick [aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+label{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px}label b,.n{font:800 44px/1 Arch,sans-serif;letter-spacing:-.03em}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:46px;margin:0;background:linear-gradient(currentColor,currentColor) center/100% 4px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:46px;background:#e4002b;border:0}
+input[type=range]::-moz-range-thumb{width:20px;height:46px;background:#e4002b;border:0;border-radius:0}
+form{margin-top:20px;display:flex}form input{width:100%;border:4px solid currentColor;border-right:0;background:var(--bg);padding:2px 14px;font:800 40px/1.2 Arch,sans-serif;letter-spacing:-.03em;min-height:72px;outline-offset:-10px}form button{border:0;background:#e4002b;color:#fff;font-weight:900;font-size:22px;padding:0 26px;white-space:nowrap;cursor:pointer}form button:hover{background:#000}
+.say{min-height:5.4em;font-weight:900}
+#s8{min-height:230vh}
+#s8 .big{font:900 25vw/.8 Hei,sans-serif;letter-spacing:-.06em}
+@media (max-width:760px){
+  body{font-size:17px;line-height:1.7}
+  h1{font-size:31vw;line-height:.96;white-space:normal}h2{font-size:12.4vw}
+  .bar a{grid-column:span 5}.bar nav{grid-column:6/-1;gap:12px;justify-content:flex-end}
+  .t,#s0 .t{width:auto;margin:0 calc(var(--gut)*-1);padding:20px var(--gut) 22px}.rt .t{margin:0 calc(var(--gut)*-1);padding:20px var(--gut) 22px}.st{padding-top:66px}
+  .big{font-size:40vw}#s8 .big{font-size:47vw;margin:0 0 auto -.04em}
+  .rt{align-items:stretch}
+  .st:not(.bk):not(.top){justify-content:flex-end}#s0 .st{justify-content:space-between}
+  .say{min-height:4.6em}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#s7">跳到找號碼</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="bar"><a href="#s0">無聊的會議</a><nav aria-label="主要段落"><a href="#s4">蓋高</a><a href="#s6">四十一</a><a href="#s7">找號碼</a></nav></header>
+<main>
+<section id="s0"><div class="st"><h1>無聊的<wbr>會議</h1><div class="t"><p>一九六三年，數學家烏拉姆坐在一場很長、很無聊的報告裡。他拿起紙，從 1 開始，一圈一圈往外寫數字。</p></div></div></section>
+<section id="s1"><div class="st rt lo"><div class="t"><h2>然後，<wbr>圈出質數</h2><p>只能被 1 和自己整除的數，叫質數。這裡不用圈的，讓它們站起來。</p></div></div></section>
+<section id="s2"><div class="st bk"><p class="big" style="color:#e4002b" aria-hidden="true">10201</p></div><div class="st top"><div class="t"><h2>它們排成斜線</h2><p>多寫幾圈，奇怪的事就出現了。質數沒有到處亂撒，它們一排一排，站在同一個方向。</p></div></div></section>
+<section id="s3"><div class="st lo"><div class="t"><h2>二十五萬個，<wbr>還是斜的</h2><p>烏拉姆回去請同事用電腦畫了六萬五千個數，斜線都在。這裡一共 251,001 個，每個黑點都是質數。</p></div></div></section>
+<section id="s4"><div class="st top"><div class="t"><h2>把斜線蓋高</h2><p id="dens">一個質數在自己的斜線上，同伴愈多就愈高。</p></div></div></section>
+<section id="s5"><div class="st rt lo"><div class="t"><h2>會不會<wbr>只是看錯？</h2><p>挑一樣多的數字，隨便撒下去，用同樣的辦法蓋。你自己比比看。</p><div class="pick" role="group" aria-label="切換資料"><button type="button" id="pr" aria-pressed="false">質數</button><button type="button" id="rn" aria-pressed="true">亂數</button></div></div></div></section>
+<section id="s6"><div class="st bk"><p class="big" style="color:#2b2a2a" id="b41" aria-hidden="true">41</p></div><div class="st"><div class="t"><h2>從 41 開始寫</h2><p>有個從歐拉傳下來的式子，n² + n + 41，n 從 0 到 39 全部都是質數。改從 41 開始轉，這四十個數剛好站成一條對角線。</p><label for="from"><span>從幾開始</span><b id="fromO">41</b></label><input id="from" type="range" min="1" max="120" value="41"><p id="run" aria-live="polite"></p></div></div></section>
+<section id="s7"><div class="st lo"><div class="t"><h2>找你的號碼</h2><form id="f"><input id="q" inputmode="numeric" autocomplete="off" maxlength="6" value="2027" aria-label="輸入 1 到 251001 的數字"><button>飛過去</button></form><p class="say" id="ans" aria-live="polite"></p></div></div></section>
+<section id="s8"><div class="st bk"><p class="big" aria-hidden="true">散會</p></div><div class="st"><div class="t"><h2>為什麼<wbr>會這樣？</h2><p>知道一部分。每條斜線都是一個二次式，有些二次式天生就避開小的因數，質數自然多。</p><p>哈代和李特伍德在一九二三年寫下公式，猜每條線上會有多少質數，猜得很準。到現在還沒有人證明它。</p><p>內容取自 <a href="https://xieyaozhong.github.io/DESI/#crystal-passage">DESI 水光數域，質數的星圖</a></p></div></div></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t)},still=matchMedia('(prefers-reduced-motion:reduce)');
+/* ---- primes, and where each number sits on the spiral ---- */
+const SIDE=501,NMAX=SIDE*SIDE,HF=(SIDE-1)/2,sv=new Uint8Array(NMAX+400).fill(1);sv[0]=sv[1]=0;for(let i=2;i*i<sv.length;i++)if(sv[i])for(let j=i*i;j<sv.length;j+=i)sv[j]=0;
+const at=n=>{if(n<=1)return[0,0];const k=Math.ceil((Math.sqrt(n)-1)/2),m=(2*k+1)**2,t=2*k;if(n>=m-t)return[k-(m-n),-k];if(n>=m-2*t)return[-k,-k+(m-t-n)];if(n>=m-3*t)return[-k+(m-2*t-n),k];return[k,k-(m-3*t-n)]};
+/* companions on the busier of its two diagonals, 12 cells either way */
+const crowd=(g,S,x,y)=>{const h=(S-1)/2;let a=0,b=0,na=0,nb=0;for(let d=-12;d<=12;d++){const X=x+d+h,Y=y+d+h,Z=y-d+h;if(X>=0&&X<S&&Y>=0&&Y<S){na++;a+=g[Y*S+X]}if(X>=0&&X<S&&Z>=0&&Z<S){nb++;b+=g[Z*S+X]}}return Math.max(a,b)/25};
+const field=(S,has)=>{const g=new Uint8Array(S*S),h=(S-1)/2,L=[];for(let n=1;n<=S*S;n++){const[x,y]=at(n);if(has(n)){g[(y+h)*S+x+h]=1;L.push([x,y,n])}}let mx=0;const o=new Float32Array(L.length*4);L.forEach(([x,y,n],i)=>{const c=crowd(g,S,x,y);mx=Math.max(mx,c);o.set([x,y,n,c],i*4)});return{o,n:L.length,mx}};
+let sd=63;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const gl=$('#gl').getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});
+if(!gl)$('#gl').insertAdjacentHTML('afterend','<p style="position:relative;z-index:5;padding:60px 20px 0">這個瀏覽器沒有開啟 WebGL，看不到立體的數字，但文字仍可閱讀。</p>');
+else{
+const small=innerWidth<760,P=field(SIDE,n=>sv[n]),Q=field(SIDE,n=>n>2&&rnd()<.996/Math.log(n));
+const VS=`#version 300 es
+in vec3 a;in vec3 nr;in vec4 i;uniform mat4 M;uniform float uC,uH,uD,uS,uK,uF;uniform vec2 uX;uniform float uHi;uniform vec4 uRp[4];uniform vec4 uRs;uniform vec2 uHv;uniform float uEx;out vec2 u;flat out float n;flat out vec3 N;flat out float hot;flat out float wv;out float hy;
+void main(){n=i.z;float p=clamp((uC-i.z)/uF,0.,1.);p=p<1.?p*(1.+1.6*(1.-p)):1.;hot=(uHi>0.&&abs(i.z-uHi)<.5)||i.w>1.5?1.:0.;float cw=i.w>1.5?i.w-2.:i.w;float d=max(0.,cw-.10);float h=(.06+uH*.62+uD*pow(d*2.6,2.3)*24.)*uK;h=mix(h,h+uS,uHi>0.?hot:0.);wv=0.;vec2 at_=vec2(i.x,-i.y);for(int j=0;j<4;j++){vec4 r=uRp[j];if(r.w<=0.)continue;float f=(distance(at_,r.xy)-r.z*uRs.x)/uRs.y;wv+=r.w*exp(-f*f);}vec2 dv=(at_-uHv)/uRs.y;wv+=uRs.w*exp(-dot(dv,dv)*.42);h+=wv*uRs.z*uK;h*=p;vec3 q=vec3(i.x+a.x*.88*p,a.y*max(h,.001),-i.y+a.z*.88*p);
+ if(uEx>0.){float k=fract(sin(i.z*12.9898)*43758.5453),e=clamp(uEx*2.4-k*1.4,0.,1.);e*=e;q.xz+=at_*e*(.4+1.8*k);q.y+=e*(1150.+900.*fract(k*7.13));}hy=a.y*h;N=nr;u=vec2(a.x+.5,.5-a.z);gl_Position=M*vec4(q,1.);if(uC<i.z||uK<.004)gl_Position=vec4(9.,9.,9.,1.);}`;
+const DIG=`uniform sampler2D dg;float dig(vec2 u,float n){float c=n<9.5?1.:n<99.5?2.:n<999.5?3.:n<9999.5?4.:n<99999.5?5.:6.;float w=min(.34,.86/c),W=w*c,x=(u.x-.5+W*.5)/w,y=(u.y-.5)/(w*1.42)+.5;if(x<0.||x>=c||y<0.||y>1.)return 0.;float k=floor(x),e=pow(10.,c-1.-k),v=mod(floor(n/e+.0005),10.);return texture(dg,vec2((v+fract(x))/10.,1.-y)).r;}`;
+const FS=`#version 300 es
+precision highp float;in vec2 u;flat in float n;flat in vec3 N;flat in float hot;flat in float wv;in float hy;out vec4 o;uniform vec3 cT,cA,cB,cI,cR,cW;uniform float uNum,uOne;${DIG}
+void main(){vec3 c=N.y>.5?cT:abs(N.x)>.5?cA:cB;if(hot>.5)c=N.y>.5?cR:abs(N.x)>.5?cR*.62:cR*.8;if(N.y>.5&&uNum>0.){vec3 k=hot>.5?vec3(1):cI;c=mix(c,k,dig(u,n)*uNum);}float w_=clamp(wv*1.1,0.,1.);c=mix(c,N.y>.5?cW:cW*(abs(N.x)>.5?.62:.8),w_*w_*(3.-2.*w_)*(hot>.5?0.:1.));o=vec4(c,1.);}`;
+const VT=`#version 300 es
+in vec3 a;in vec4 i;uniform mat4 M;uniform float uC,uF;out vec2 u;flat out float n;void main(){n=i.z;float p=clamp((uC-i.z)/uF,0.,1.);u=vec2(a.x+.5,.5-a.z);vec3 q=vec3(i.x+a.x*p,.012,-i.y+a.z*p);gl_Position=M*vec4(q,1.);if(uC<i.z)gl_Position=vec4(9.,9.,9.,1.);}`;
+const FT=`#version 300 es
+precision highp float;in vec2 u;flat in float n;out vec4 o;uniform vec3 cI,cO;uniform float uA,uOne;${DIG}
+void main(){bool one=abs(n-uOne)<.5;vec2 e=abs(u-.5);float a=dig(u,n);if(one&&max(e.x,e.y)<.46){o=vec4(mix(cO,vec3(1),a),1.);return;}a*=uA*.72;o=vec4(cI*a,a);if(a<.01)discard;}`;
+const VQ=`#version 300 es
+in vec3 a;uniform mat4 M;uniform float uP;void main(){gl_Position=M*vec4(a.x*uP,0.,a.z*uP,1.);}`,FQ='#version 300 es\nprecision highp float;uniform vec4 c;out vec4 o;void main(){o=vec4(c.rgb*c.a,c.a);}';
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));gl.attachShader(p,x)}['a','nr','i'].forEach((n,k)=>gl.bindAttribLocation(p,k,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name)}return{p,u}};
+const B=prog(VS,FS),TT=prog(VT,FT),QQ=prog(VQ,FQ),buf=(d,u=gl.STATIC_DRAW)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,u);return b};
+const cube=(()=>{const f=(o,a,b,n)=>[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]].flatMap(([s,t])=>[...o.map((v,k)=>v+a[k]*s+b[k]*t),...n]);const h=.5;return new Float32Array([...f([-h,1,h],[1,0,0],[0,0,-1],[0,1,0]),...f([-h,0,h],[1,0,0],[0,1,0],[0,0,1]),...f([h,0,h],[0,0,-1],[0,1,0],[1,0,0]),...f([h,0,-h],[-1,0,0],[0,1,0],[0,0,-1]),...f([-h,0,-h],[0,0,1],[0,1,0],[-1,0,0])])})(),cb=buf(cube);
+const vao=(ib,off=0)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,cb);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);if(ib){gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,16,0);gl.vertexAttribDivisor(2,1)}gl.bindVertexArray(null);return v};
+const vP=vao(buf(P.o)),vQ=vao(buf(Q.o)),ES=121,eb=buf(new Float32Array(ES*ES*4),gl.DYNAMIC_DRAW),vE=vao(eb),tiles=(()=>{const L=[];for(let n=1;n<=43*43;n++){const[x,y]=at(n);L.push(x,y,n,0)}return new Float32Array(L)})(),vT=vao(buf(tiles)),vN=vao(null);let E={n:0,from:41};
+const euler=k=>{let m=0,c=0;for(let j=0;j<60;j++){const v=j*j+j+k;let p=v>1;for(let d=2;d*d<=v;d++)if(v%d===0){p=false;break}if(p)c++;else break}return c};
+function explore(k){const f=[];const g=new Uint8Array(ES*ES),h=(ES-1)/2;const L=[];for(let n=1;n<=ES*ES;n++){const v=n+k-1;if(sv[v]){const[x,y]=at(n);g[(y+h)*ES+x+h]=1;L.push([x,y,v])}}const c=euler(k),wall=new Set(Array.from({length:c},(_,j)=>j*j+j+k));L.forEach(([x,y,v])=>f.push(x,y,v,crowd(g,ES,x,y)+(wall.has(v)?2:0)));gl.bindBuffer(gl.ARRAY_BUFFER,eb);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(f));E={n:L.length,from:k};$('#fromO').textContent=k;$('#b41').textContent=k;$('#run').textContent=c>9?`對角線上連續 ${c} 個都是質數。`:c>1?`對角線上只連續 ${c} 個，然後就斷了。`:'第一個就不是，或第二個就斷了。';wake()}
+/* digits */
+const dg=gl.createTexture(),digits=()=>{const c=document.createElement('canvas');c.width=1280;c.height=180;const x=c.getContext('2d');x.fillStyle='#fff';x.font='800 150px Arch,Arial,sans-serif';x.textAlign='center';x.textBaseline='alphabetic';for(let i=0;i<10;i++){x.save();x.translate(i*128+64,146);x.scale(.98,1);x.fillText(i,0,0);x.restore()}gl.bindTexture(gl.TEXTURE_2D,dg);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameteri(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};digits();document.fonts?.load('800 150px Arch','0123456789').then(()=>{digits();wake()},()=>{});
+
+/* ---- the scenes ---- */
+const RE=[228/255,0,43/255],BK=[.055,.05,.05],WH=[1,1,1],DR=[.55,0,.10],GR=[.78,.78,.78];
+/* az, el, dist, x, z, shiftX, shiftY, prime height, density height, random mix, explorer, paper, numbers */
+const SC=()=>small?[
+ {bg:RE,fg:WH,t:WH,a:BK,b:DR,i:BK,c:[.5,.36,14,0,0,.10,-.36,0,0,0,0,1,1]},{bg:WH,fg:BK,t:BK,a:RE,b:DR,i:WH,c:[.42,.80,36,0,0,0,.26,1.5,0,0,0,1,1]},
+ {bg:WH,fg:BK,t:BK,a:BK,b:DR,i:WH,c:[.785,1.05,330,0,0,0,.10,2,0,0,0,0,0]},{bg:WH,fg:BK,t:BK,a:BK,b:BK,i:WH,c:[0,1.55,1250,0,0,0,.36,0,0,0,0,0,0]},
+ {bg:RE,fg:WH,t:WH,a:BK,b:DR,i:BK,c:[.785,.40,330,0,0,0,-.20,0,1,0,0,0,0]},{bg:RE,fg:WH,t:WH,a:BK,b:DR,i:BK,c:[.785,.42,330,0,0,0,.22,0,1,1,0,0,0]},
+ {bg:BK,fg:WH,t:WH,a:GR,b:[.45,.45,.45],i:BK,c:[.95,.60,235,0,0,0,.40,.5,.13,0,1,0,.0]},{bg:WH,fg:BK,t:BK,a:BK,b:[.3,.3,.3],i:WH,c:[.5,.80,40,0,0,0,.32,1.2,0,0,0,0,1]},{bg:RE,fg:WH,t:WH,a:BK,b:DR,i:BK,c:[.785,.9,1500,0,0,0,-.05,0,1.2,0,0,0,0]}]:[
+ {bg:RE,fg:WH,t:WH,a:BK,b:DR,i:BK,c:[.50,.33,9.4,0,0,.20,-.31-clamp(W/H-1.6,0,.7)*.19,0,0,0,0,1,1]},{bg:WH,fg:BK,t:BK,a:RE,b:DR,i:WH,c:[.36,.74,24,0,0,-.22,0,1.4,0,0,0,1,1]},
+ {bg:WH,fg:BK,t:BK,a:BK,b:DR,i:WH,c:[.785,1.02,205,0,0,.22,0,2,0,0,0,0,0]},{bg:WH,fg:BK,t:BK,a:BK,b:BK,i:WH,c:[0,1.55,430,0,0,.20,0,0,0,0,0,0,0]},
+ {bg:RE,fg:WH,t:WH,a:BK,b:DR,i:BK,c:[.785,.34,250,0,0,.16,-.20,0,1.15,0,0,0,0]},{bg:RE,fg:WH,t:WH,a:BK,b:DR,i:BK,c:[.90,.38,250,0,0,-.16,-.06,0,1.15,1,0,0,0]},
+ {bg:BK,fg:WH,t:WH,a:GR,b:[.45,.45,.45],i:BK,c:[.95,.50,96,0,0,.20,-.02,.5,.13,0,1,0,.0]},{bg:WH,fg:BK,t:BK,a:BK,b:[.3,.3,.3],i:WH,c:[.42,.72,24,0,0,.24,0,1.2,0,0,0,0,1]},{bg:RE,fg:WH,t:WH,a:BK,b:DR,i:BK,c:[.785,.58,760,0,0,.20,.06,0,1.3,0,0,0,0]}];
+const secs=Array.from({length:9},(_,i)=>$('#s'+i));let W=1,H=1,raf=0,last=0,cur=null,count=still.matches?1849:1,mode=1,sm=0,T0=0,find={n:2027,x:0,z:0,on:0};const ptr={x:0,y:0,tx:0,ty:0};
+const persp=(f,as,n,r)=>{const t=1/Math.tan(f/2);return[t/as,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0]},mul=(a,b)=>{const o=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o.push(s)}return o};
+const view=(e,t)=>{const n=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)},x=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],z=n(e.map((v,i)=>v-t[i])),r=n(x([0,1,0],z)),u=x(z,r);return[r[0],u[0],z[0],0,r[1],u[1],z[1],0,r[2],u[2],z[2],0,-d(r,e),-d(u,e),-d(z,e),1]};
+/* rings: from the middle every few seconds, and from wherever you tap */
+const rings=[],hv={x:0,z:0,k:0,to:0,sx:0,sy:0};let beat=1.2,Mv=null;const ground=(sx,sy)=>{if(!Mv)return null;const m=Mv,a=m[0]-sx*m[3],b=m[8]-sx*m[11],c=m[1]-sy*m[3],d=m[9]-sy*m[11],p=sx*m[15]-m[12],q=sy*m[15]-m[13],D=a*d-b*c;if(Math.abs(D)<1e-9)return null;const X=(p*d-b*q)/D,Z=(a*q-c*p)/D;return m[3]*X+m[11]*Z+m[15]>0?[X,Z]:null},ndc=e=>[e.clientX/W*2-1,1-e.clientY/H*2],ping=(x,z,k)=>{if(still.matches)return;if(rings.length>3)rings.shift();rings.push({x,z,t:0,k});wake()};
+addEventListener('click',e=>{if(e.target.closest('a,button,input,form,label'))return;const g=ground(...ndc(e));if(g)ping(g[0],g[1],1.25)});
+const css=c=>`rgb(${c.map(v=>Math.round(v*255)).join()})`;
+let q_=1,slow=0; /* if frames come slowly, draw fewer pixels */
+function size(){W=innerWidth;H=$('#gl').clientHeight||innerHeight;const s=Math.min(devicePixelRatio||1,W*H>9e5?1.5:2)*q_;$('#gl').width=W*s;$('#gl').height=H*s;wake()}
+function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;const run=!still.matches,k=run?1-Math.exp(-dt*5):1;T0+=run?dt:0;if(run&&dt>.031){if(++slow>26&&q_>.5){q_*=.8;slow=0;size()}}else slow=Math.max(0,slow-1.5);const S=SC(),y=scrollY+innerHeight*.5,ce=secs.map((s,i)=>s.offsetTop+(i?s.offsetHeight*.5:innerHeight*.5));let i=0;while(i<8&&ce[i+1]<=y)i++;if(i>7)i=7;const u=ease((clamp((y-ce[i])/(ce[i+1]-ce[i]))-.16)/.68),A=S[i],B_=S[i+1],L=(p,q)=>p.map((v,j)=>mix(v,q[j],u));
+  const g={bg:L(A.bg,B_.bg),fg:u<.5?A.fg:B_.fg,t:L(A.t,B_.t),a:L(A.a,B_.a),b:L(A.b,B_.b),i:L(A.i,B_.i),c:A.c.map((v,j)=>j===2?Math.exp(mix(Math.log(v),Math.log(B_.c[2]),u)):mix(v,B_.c[j],u))};
+  const w7=i===7?1-u:i===6?u:0;if(find.on){g.c[3]+=find.x*w7;g.c[4]+=find.z*w7}if(!cur||!run)cur=g;else{for(const n of['bg','t','a','b','i','c'])cur[n]=cur[n].map((v,j)=>n==='c'&&j===2?Math.exp(mix(Math.log(v),Math.log(g.c[2]),k)):v+(g[n][j]-v)*k);cur.fg=g.fg}
+  ptr.x+=(ptr.tx-ptr.x)*k;ptr.y+=(ptr.ty-ptr.y)*k;const c=cur.c,near=1/(1+c[2]/90);document.documentElement.style.setProperty('--bg',css(cur.bg));document.documentElement.style.setProperty('--fg',css(cur.fg));
+  if(run){const want=i===0&&u<.6?360:1849;count=Math.min(1849,count+dt*(count<want?6+count*.42:0));if(i>0||u>.55)count=Math.min(1849,count+dt*900)}const far=i>1?(i===2?mix(10201,NMAX+1,ease(u*1.4)):NMAX+1):i===1?mix(count,10201,ease(u*1.2)):count;
+  const az=c[0]+(run?Math.sin(T0*.16)*.05:0)*Math.min(1,(1.56-c[1])*3)+ptr.x*.09,el=clamp(c[1]-ptr.y*.05,.12,1.555),d=c[2],e=[c[3]+Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,c[4]+Math.cos(az)*Math.cos(el)*d],pm=persp(.62,W/H,d*.02+.1,d*4+900);pm[8]=-c[5]*2*Math.min(1,W/H/1.3);pm[9]=-c[6]*2;const M=mul(pm,view(e,[c[3],0,c[4]]));Mv=M;
+  const zk=clamp(d/24,.42,16),spd=10*zk**.86,wid=1.45*zk**.9,life=(1.35*d+16)/spd;if(run){beat-=dt;if(beat<=0){beat=Math.max(3.4,life*.8);ping(w7>.5&&find.on?find.x:0,w7>.5&&find.on?find.z:0,.85)}for(let j=rings.length;j--;){rings[j].t+=dt;if(rings[j].t>life)rings.splice(j,1)}hv.k+=(hv.to-hv.k)*(1-Math.exp(-dt*5));hv.to*=Math.exp(-dt*.5);const g=hv.k>.01&&ground(hv.sx,hv.sy);if(g){hv.x+=(g[0]-hv.x)*(1-Math.exp(-dt*12));hv.z+=(g[1]-hv.z)*(1-Math.exp(-dt*12))}}
+  const l8=secs[8],leave=run?clamp((scrollY-l8.offsetTop-innerHeight*.06)/Math.max(1,l8.offsetHeight-innerHeight)):0;
+  gl.viewport(0,0,gl.canvas.width,gl.canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,dg);
+  if(c[11]>.01){gl.disable(gl.DEPTH_TEST);gl.useProgram(QQ.p);gl.uniformMatrix4fv(QQ.u.M,false,M);gl.uniform1f(QQ.u.uP,43);gl.uniform4f(QQ.u.c,1,1,1,clamp(c[11]*1.2));gl.bindVertexArray(vN);gl.drawArrays(gl.TRIANGLES,0,6);gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(TT.p);gl.uniformMatrix4fv(TT.u.M,false,M);gl.uniform1f(TT.u.uC,count);gl.uniform1f(TT.u.uF,5);gl.uniform3f(TT.u.cI,...BK);gl.uniform3f(TT.u.cO,...RE);gl.uniform1f(TT.u.uA,c[11]);gl.uniform1f(TT.u.uOne,1);gl.depthMask(false);gl.bindVertexArray(vT);gl.drawArraysInstanced(gl.TRIANGLES,0,6,43*43);gl.depthMask(true)}
+  const rndMix=c[9]*mode;sm+=run?(rndMix-sm)*(1-Math.exp(-dt*4)):rndMix-sm;gl.useProgram(B.p);const q=B.u;gl.uniformMatrix4fv(q.M,false,M);gl.uniform3f(q.cT,...cur.t);gl.uniform3f(q.cA,...cur.a);gl.uniform3f(q.cB,...cur.b);gl.uniform3f(q.cI,...cur.i);gl.uniform3f(q.cR,...RE);gl.uniform1f(q.uH,c[7]);gl.uniform1f(q.uD,c[8]);gl.uniform1f(q.uF,5);gl.uniform1f(q.uNum,c[12]);gl.uniform1f(q.uHi,find.on&&w7>.3?find.n:0);gl.uniform1f(q.uS,run?2.4+Math.sin(T0*2.4)*.35:2.4);{const a=new Float32Array(16);rings.forEach((r,j)=>a.set([r.x,r.z,r.t,r.k*clamp(r.t*5)*(1-ease((r.t/life-.55)/.45))],j*4));gl.uniform4fv(q['uRp[0]'],a);gl.uniform4f(q.uRs,spd,wid,1.5*zk**.78,hv.k*.62);gl.uniform2f(q.uHv,hv.x,hv.z);gl.uniform1f(q.uEx,leave);const rb=(u<.5?A:B_).bg===RE;gl.uniform3f(q.cW,...(!rb?RE:c[8]>.5?WH:BK))}
+  const draw=(v,n,k_)=>{if(k_<.004)return;gl.uniform1f(q.uK,k_);gl.bindVertexArray(v);gl.drawArraysInstanced(gl.TRIANGLES,0,30,n)};gl.uniform1f(q.uC,far);const ex=clamp(c[10]);const lim=i<2?Math.min(P.n,1300):P.n;draw(vP,lim,(1-sm)*(1-ex));draw(vQ,Q.n,sm*(1-ex));gl.uniform1f(q.uC,1e9);draw(vE,E.n,ex);
+  if(run)wake()}
+function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+/* controls */
+const setM=m=>{mode=m;$('#pr').setAttribute('aria-pressed',!m);$('#rn').setAttribute('aria-pressed',!!m);wake()};$('#pr').onclick=()=>setM(0);$('#rn').onclick=()=>setM(1);
+$('#from').oninput=e=>explore(+e.target.value);
+const fac=n=>{const o=[];for(let d=2;d*d<=n;d++)while(n%d===0){o.push(d);n/=d}if(n>1)o.push(n);return o};
+function go(first){const n=Math.round(+$('#q').value.replace(/[^0-9]/g,''));if(!(n>=1&&n<=NMAX)){$('#ans').textContent='請輸入 1 到 251001 之間的整數。';return}const[x,y]=at(n),f=fac(n);find={n,x,z:-y,on:1};const k=Math.ceil((Math.sqrt(n)-1)/2);$('#ans').textContent=n===1?'1 是起點。它不算質數。':sv[n]?`${n} 是質數，站在第 ${k} 圈，它是紅色那一塊。`:`${n} 不是質數，它是 ${f.join(' × ')}。它在第 ${k} 圈，那裡是空的。`;wake()}
+$('#f').onsubmit=e=>{e.preventDefault();go()};go();explore(41);
+$('#dens').textContent=`一個質數在自己的斜線上，同伴愈多就愈高。最擠的一段，二十五格裡有 ${Math.round(P.mx*25)} 個質數。平均只有兩個。`;
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){ptr.tx=e.clientX/innerWidth*2-1;ptr.ty=e.clientY/innerHeight*2-1;[hv.sx,hv.sy]=ndc(e);hv.to=1;wake()}},{passive:true});addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);document.addEventListener('visibilitychange',wake);size();
+}
+}
+</script>
+</body>
+</html>

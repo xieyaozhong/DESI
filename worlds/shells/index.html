@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>貝殼方程式</title>
+<meta name="claude:search" content="A scroll story in Traditional Chinese where one growth equation makes six glossy 3D seashells: nautilus, ammonite, turret shell, textile cone, moon snail and cockle. The shell morphs from one species to the next as you scroll, and a map of shell space lets you grow shells no animal ever made; 216 of them stack into a cube the camera flies through. Bold colour fields and huge numerals, like a beauty campaign.">
+<meta name="description" content="每一次轉身，都乘上同一個數。一條公式長出六種貝殼，還有大海從來沒做過的那些。">
+<meta name="theme-color" content="#b7b3ea">
+<meta property="og:type" content="website">
+<meta property="og:title" content="貝殼方程式 — 每一次轉身，都乘上同一個數">
+<meta property="og:description" content="一條公式長出六種貝殼，還有大海從來沒做過的那些。">
+<meta property="og:image" content="https://xieyaozhong.github.io/DESI/worlds/shells/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b7b3ea'/%3E%3Cpath d='M16 17a2 2 0 0 1 3 2c-1 3-6 3-7-1-1-6 6-9 11-5 6 6 0 15-8 14' fill='none' stroke='%2324122e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/sung-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Beauty-campaign rules: one glossy object, one flat colour, one huge number. */
+@font-face{font-family:Sung;src:url(fonts/sung-300.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:Sung;src:url(fonts/sung-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Bodo;src:url(fonts/bodoni.woff2) format("woff2");font-display:swap}
+@font-face{font-family:BodoI;src:url(fonts/bodoni-italic.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--bg:#b7b3ea;--ink:#24122e;--gut:clamp(20px,5.2vw,92px)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 18px/1.95 Sung,"Songti TC","PMingLiU",serif;overflow-x:clip}
+#gl{position:fixed;inset:0;z-index:1;width:100%;height:100lvh;pointer-events:none}
+h1,h2,h3{font-weight:300;margin:0;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+p{margin:0}
+a{color:inherit;text-underline-offset:.3em;text-decoration-thickness:1px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:20;background:#fff;padding:6px 14px}
+.bar{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:baseline;padding:clamp(16px,2.6vw,34px) var(--gut)}
+.bar a{text-decoration:none}.bar .brand{font-size:22px;font-weight:600}.bar nav{display:flex;gap:clamp(16px,2.4vw,36px)}.bar nav a:hover{text-decoration:underline}
+main{touch-action:pan-y}
+section{position:relative}
+.scene{height:170vh}
+.scene:first-child{height:150vh}
+.cube{height:340vh}.cube .t{width:min(23em,34vw)}.cube h2{font-size:clamp(34px,4.6vw,74px);margin-bottom:.4em}.cube p+p{margin-top:.6em}.cube .t{text-shadow:0 0 5px var(--bg),0 0 5px var(--bg),0 0 14px var(--bg),0 0 26px var(--bg)}
+.scene,.tomb,.cube{display:grid;grid-template-columns:minmax(0,1fr)}.scene>*,.tomb>*,.cube>*{grid-area:1/1;align-self:start}
+.stick{position:sticky;z-index:2;top:0;height:100svh;display:flex;align-items:flex-end;padding:0 var(--gut) clamp(28px,7vh,80px)}
+.scene.r .stick{justify-content:flex-start}.scene.l .stick{justify-content:flex-end}
+.stick.back{z-index:0}
+.t{position:relative;z-index:2;width:min(25em,38vw)}
+h1{font-size:clamp(42px,6.9vw,116px);line-height:1.12}
+.hero .t{width:auto;align-self:center;margin-top:6vh}
+.hero p{width:min(22em,36vw);margin-top:clamp(16px,3vh,34px)}
+.num{position:absolute;z-index:0;top:50%;font:400 min(74vh,38vw)/.8 Bodo,serif;letter-spacing:-.035em;translate:0 -56%;white-space:nowrap}
+.scene.r .num{right:calc(var(--gut)*.5)}.scene.l .num{left:calc(var(--gut)*.5)}
+.num.long{font-size:min(50vh,22vw);translate:0 -68%}
+.t h2{font-size:clamp(38px,5.2vw,84px)}
+.t i{font:400 clamp(20px,1.9vw,30px)/1.4 BodoI,serif;display:block;margin:.1em 0 .7em}
+.t .per{font-weight:600}
+.lab{min-height:100svh;padding:clamp(80px,12vh,150px) var(--gut) clamp(50px,8vh,100px);display:grid;grid-template-columns:minmax(300px,440px) 1fr;align-items:center}
+.lab .t{width:auto}
+.lab h2,.tomb h2{font-size:clamp(34px,4.4vw,70px);margin-bottom:.45em}
+.map{position:relative;margin:24px 0 8px;aspect-ratio:1/.8;background:#fff9;border-radius:22px;touch-action:none;cursor:crosshair;outline-offset:4px}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.map button{position:absolute;translate:-50% -50%;border:0;background:none;padding:10px 6px;font-size:15px;line-height:1.2;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.map button::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--ink)}
+.map .flip{flex-direction:row-reverse}
+.map .me{position:absolute;width:38px;height:38px;margin:-19px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#ffc9d8 40%,#a9d7ea 75%,#c3b6f0);box-shadow:0 5px 14px #24122e55,inset 0 -3px 7px #24122e33;pointer-events:none}
+.axis{display:flex;justify-content:space-between;font-size:15px;line-height:1.5}
+.lab label{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:8px}
+.lab output{font-weight:600;min-width:2.6em;text-align:right}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:40px;margin:0;background:linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#ffd3df 45%,#b4d8ea);box-shadow:0 3px 9px #24122e66}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#ffe3ea;box-shadow:0 3px 9px #24122e66}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.row button,.tomb button{border:1.5px solid var(--ink);background:none;border-radius:99px;min-height:46px;padding:4px 24px;cursor:pointer;font-weight:600}
+.row button:hover,.tomb button:hover,.tomb [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.where{font-weight:600;margin-top:14px;min-height:2em}
+.tomb{height:150vh}
+.tomb .stick{align-items:center}
+.tomb .t{width:min(27em,40vw)}
+.tomb .t i{display:inline;margin:0;font:400 1.3em/1.5 BodoI,serif}.tomb .t p{margin-bottom:.7em}
+footer{position:relative;z-index:2;padding:clamp(60px,9vw,130px) var(--gut) clamp(34px,4vw,60px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(30px,6vw,90px);align-items:end}
+.fx{font:400 clamp(30px,6vw,96px)/1.1 BodoI,serif;white-space:nowrap}
+.fx sup{font-size:.5em}
+footer p:last-child{text-align:right}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  body{font-size:17px;line-height:1.85}
+  .stick{padding-bottom:clamp(20px,4vh,40px)}
+  .t,.tomb .t,.cube .t{width:100%}.hero .t{align-self:flex-end;margin:0}.hero p{width:auto}
+  h1{font-size:min(13.2vw,88px)}
+  .num,.num.long{top:31%;font-size:min(52vw,46vh)}.num.long{font-size:min(31vw,32vh)}
+  .scene.r .num{right:12px}.scene.l .num{left:12px}
+  .t i{margin-bottom:.35em}
+  .bar nav{gap:16px;font-size:16px}
+  .lab{grid-template-columns:minmax(0,1fr);padding-top:44svh;align-items:start}
+  .lab .t{display:flex;flex-direction:column;max-width:560px}.lab .t>p:first-of-type{order:9;margin-top:26px}.lab h2{margin:0}.map{margin-top:14px;aspect-ratio:1/.7}
+  .tomb .stick{align-items:flex-end}
+  footer{grid-template-columns:minmax(0,1fr)}footer p:last-child{text-align:left}
+  .fx{font-size:9.4vw}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#lab">跳到貝殼地圖</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="bar"><a class="brand" href="#top">貝殼方程式</a><nav aria-label="主要段落"><a href="#kinds">六種貝殼</a><a href="#lab">貝殼地圖</a><a href="#cube">方塊</a><a href="#tomb">墓碑</a></nav></header>
+<main id="top">
+<section class="scene r hero" data-s="0" data-bg="#b7b3ea">
+  <div class="stick"><div class="t"><h1>每一次轉身，<br>都乘上<wbr>同一個數</h1><p>貝殼不需要設計圖。牠只在開口邊緣多長一點點，每轉一圈就放大固定的倍數。換一個數，就換一種貝殼。</p></div></div>
+</section>
+<section class="scene r" id="kinds" data-s="0" data-bg="#b7b3ea"><div class="stick back"><span class="num" aria-hidden="true">3.1</span></div><div class="stick"><div class="t"><h2>鸚鵡螺</h2><i lang="la">Nautilus pompilius</i><p class="per">每轉一圈，放大 3.1 倍</p><p>常有人說牠是黃金螺旋，其實不是。黃金螺旋每圈要放大 6.85 倍，鸚鵡螺只有一半左右。</p></div></div></section>
+<section class="scene l" data-s="1" data-bg="#f2c14b"><div class="stick back"><span class="num" aria-hidden="true">1.8</span></div><div class="stick"><div class="t"><h2>菊石</h2><i lang="la">Ammonoidea</i><p class="per">每轉一圈，放大 1.8 倍</p><p>放大得慢，管子一圈挨著一圈，像盤好的繩子。整個家族在六千六百萬年前和恐龍一起消失，有些化石的珍珠層到今天還泛著彩虹光。</p></div></div></section>
+<section class="scene r" data-s="2" data-bg="#62c9c0"><div class="stick back"><span class="num" aria-hidden="true">1.2</span></div><div class="stick"><div class="t"><h2>錐螺</h2><i lang="la">Turritella terebra</i><p class="per">每轉一圈，放大 1.2 倍</p><p>幾乎不放大，只是一直往下走。轉十幾圈，就長成一座塔。</p></div></div></section>
+<section class="scene l" data-s="3" data-bg="#f5a3bd"><div class="stick back"><span class="num" aria-hidden="true">1.1</span></div><div class="stick"><div class="t"><h2>織錦芋螺</h2><i lang="la">Conus textile</i><p class="per">每轉一圈，放大 1.1 倍</p><p>開口拉成一道長縫，一層一層往外捲。花紋是外緣一點一點織上去的，像一台很慢的印表機。活的有劇毒，在海邊看到不要碰。</p></div></div></section>
+<section class="scene r" data-s="4" data-bg="#1f4a50" data-ink="#f6e9dc"><div class="stick back"><span class="num" aria-hidden="true">2.0</span></div><div class="stick"><div class="t"><h2>玉螺</h2><i lang="la">Naticidae</i><p class="per">每轉一圈，放大 2.0 倍</p><p>放大得快，又往下走一點，就成了一顆球。沙灘上有些貝殼帶著一個圓圓的小洞，常常是牠鑽的。</p></div></div></section>
+<section class="scene l" data-s="5" data-bg="#c9dff0"><div class="stick back"><span class="num long" aria-hidden="true">10000</span></div><div class="stick"><div class="t"><h2>鳥蛤</h2><i lang="la">Cardiidae</i><p class="per">每轉一圈，放大上萬倍</p><p>牠還沒轉完半圈就長大了，所以看起來一點也不像螺旋。蛤蜊、扇貝、牡蠣，用的都是同一條公式。</p></div></div></section>
+<section class="lab" id="lab" data-s="6" data-bg="#ece4f1">
+  <div class="t"><h2>大海只用了<wbr>一小塊</h2>
+    <p>一九六六年，古生物學家勞普把這些數字畫成一張地圖。真正的貝殼只擠在幾個角落，其他地方幾乎是空的。拖動珍珠，去沒有動物的地方看看。</p>
+    <div class="map" id="map" role="slider" tabindex="0" aria-label="貝殼地圖：左右是每圈放大的倍數，上下是往下走的速度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"></svg><span class="me" id="me"></span></div>
+    <div class="axis"><span>← 放大得慢</span><span>↑ 往下走得快</span><span>放大得快 →</span></div>
+    <label for="gap">中間的空心<input id="gap" type="range" min="0" max="70" value="50"><output id="gapO"></output></label>
+    <p class="where" id="where" aria-live="polite"></p>
+    <div class="row"><button type="button" id="grow">從頭長一次</button><button type="button" id="coat">換花紋</button></div>
+  </div>
+</section>
+<section class="cube" id="cube" data-s="8" data-bg="#f2b9a0">
+  <div class="stick"><div class="t"><h2>排成一個<wbr>方塊</h2><p>放大得多快、往下走多快、中間空多少，各分六格，堆起來就是兩百一十六顆。勞普當年也畫過這樣的方塊。</p><p class="per" id="left" aria-live="polite"></p></div></div>
+</section>
+<section class="tomb" id="tomb" data-s="7" data-bg="#d8d4cc">
+  <div class="stick"><div class="t"><h2>石匠刻錯了</h2>
+    <p>數學家雅各布・白努利太喜歡這條螺旋，要求把它刻在自己的墓碑上，配一句拉丁文：</p><p><i lang="la">Eadem mutata resurgo</i><br>縱使改變，我仍以同樣的樣子再起。</p>
+    <p>他一七〇五年過世。巴塞爾大教堂裡的石碑上，螺旋的每一圈卻隔得一樣寬。那是另一種螺旋，放大之後就不再是自己了。</p>
+    <div class="row"><button type="button" id="want" aria-pressed="false">他想要的</button><button type="button" id="got" aria-pressed="true">刻出來的</button></div></div></div>
+</section>
+</main>
+<footer><p class="fx" aria-label="半徑等於起始半徑乘以 W 的 θ 除以 2π 次方">r = r<sub style="font-size:.45em">0</sub> W<sup> θ/2π</sup></p><p>W 是每轉一圈放大的倍數。整個網站只有這一條公式，倍數是近似值，每一顆真的貝殼都差一點。<br>內容取自 <a href="https://xieyaozhong.github.io/DESI/#spiral">DESI 水光數域，會成長的螺旋</a></p></footer>
+
+<script src="three-r170.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*t*(t*(t*6-15)+10)};
+const still=matchMedia('(prefers-reduced-motion:reduce)'),T=THREE;
+let R=null;try{R=new T.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true,powerPreference:'high-performance'})}catch{}
+
+/* ---- six shells, one formula ----
+   W: growth per whorl, T: how far it travels down the axis, a/b: half width and
+   height of the opening, tilt and n: its lean and squareness, turns: how many. */
+const K=[ /* rot: spin in its own coil, pitch, yaw, roll */
+  {W:3.1,T:0,a:1,b:.82,tilt:0,n:2.15,turns:3.1,rot:[2.55,1.26,-.5,0],zoom:1.1,name:'鸚鵡螺'},
+  {W:1.8,T:0,a:.36,b:.37,tilt:0,n:2.1,turns:6.4,rot:[1.2,1.12,.5,0],zoom:1.04,name:'菊石'},
+  {W:1.2,T:13.2,a:1,b:1.22,tilt:.12,n:2.1,turns:14.5,rot:[0,.14,-.25,.42],zoom:1.22,name:'錐螺'},
+  {W:1.13,T:2.62,a:.3,b:2.15,tilt:.37,n:2.2,turns:10,rot:[.15,.42,-.5,-.34],zoom:1.14,name:'織錦芋螺'},
+  {W:2,T:1.02,a:1,b:1.16,tilt:.16,n:2.05,turns:5.2,rot:[.1,.62,-.55,.3],zoom:1.02,name:'玉螺'},
+  {W:1e4,T:0,a:1,b:1.12,tilt:0,n:2.3,turns:.37,rot:[3.3,.62,-.34,1.12],zoom:1.08,name:'鳥蛤'}];
+const NU=innerWidth<760?300:430,NV=innerWidth<760?44:60;
+const P=new Float32Array((NU+1)*(NV+1)*3),N=new Float32Array(P.length),A=new Float32Array((NU+1)*(NV+1)*4);
+const lerpK=(p,q,t)=>({W:Math.exp(mix(Math.log(p.W),Math.log(q.W),t)),T:mix(p.T,q.T,t),a:mix(p.a,q.a,t),b:mix(p.b,q.b,t),tilt:mix(p.tilt,q.tilt,t),n:mix(p.n,q.n,t),turns:mix(p.turns,q.turns,t),zoom:mix(p.zoom,q.zoom,t)});
+const ringOf=p=>{const o=[],c=Math.cos(p.tilt),s=Math.sin(p.tilt);for(let j=0;j<=NV;j++){const f=j/NV*TAU,C=Math.cos(f),S=Math.sin(f),x=p.a*Math.sign(C)*Math.abs(C)**(2/p.n),y=p.b*Math.sign(S)*Math.abs(S)**(2/p.n);o.push(1+x*c+y*s,-x*s+y*c-p.T)}return o};
+function bounds(p,ring){const k=Math.log(p.W)/TAU,lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9];for(let i=0;i<=90;i++){const th=-p.turns*TAU*i/90,e=Math.exp(k*th),c=Math.cos(th),s=Math.sin(th);for(let j=0;j<=NV;j+=4){const q=[e*ring[j*2]*c,e*ring[j*2+1],e*ring[j*2]*s];for(let m=0;m<3;m++){lo[m]=Math.min(lo[m],q[m]);hi[m]=Math.max(hi[m],q[m])}}}
+  return{c:lo.map((v,m)=>(v+hi[m])/2),r:Math.hypot(...lo.map((v,m)=>hi[m]-v))/2}}
+let lipP=[];
+function build(p,g){
+  const ring=ringOf(p),B=bounds(p,ring),k=Math.log(p.W)/TAU,span=p.turns*TAU,z=1/B.r*1.62*p.zoom,end=-span*(1-g),[cx,cy,cz]=B.c,ca=Math.cos(p.tilt),sa=Math.sin(p.tilt);
+  const inside=(rho,y,e)=>{const X=rho/e-1,Y=y/e+p.T,x=X*ca-Y*sa,yy=X*sa+Y*ca;return Math.pow(Math.abs(x/p.a)**p.n+Math.abs(yy/p.b)**p.n,1/p.n)};
+  let o=0,q=0;
+  for(let i=0;i<=NU;i++){const th=-span+(end+span)*i/NU,e=Math.exp(k*th),c=Math.cos(th),s=Math.sin(th),en=th+TAU<=end?e*p.W:0,ep=th-TAU>=-span?e/p.W:0;
+    for(let j=0;j<=NV;j++){const rho=e*ring[j*2],y=e*ring[j*2+1];P[o]=(rho*c-cx)*z;P[o+1]=(y-cy)*z;P[o+2]=(rho*s-cz)*z;o+=3;
+      let ao=1;if(en)ao=clamp((inside(rho,y,en)-.97)/.42);if(ep){const d=clamp((inside(rho,y,ep)-.9)/.5);ao=Math.min(ao,.25+.75*d)}
+      A[q++]=th;A[q++]=j/NV*TAU;A[q++]=ao;A[q++]=e*z}}
+  /* normals from neighbouring vertices */
+  const W=NV+1;for(let i=0;i<=NU;i++)for(let j=0;j<=NV;j++){const id=(i*W+j)*3,u0=(Math.max(0,i-1)*W+j)*3,u1=(Math.min(NU,i+1)*W+j)*3,v0=(i*W+(j?j-1:NV-1))*3,v1=(i*W+(j<NV?j+1:1))*3;
+    const ax=P[u1]-P[u0],ay=P[u1+1]-P[u0+1],az=P[u1+2]-P[u0+2],bx=P[v1]-P[v0],by=P[v1+1]-P[v0+1],bz=P[v1+2]-P[v0+2];let x=by*az-bz*ay,y=bz*ax-bx*az,w=bx*ay-by*ax;const l=Math.hypot(x,y,w)||1;N[id]=x/l;N[id+1]=y/l;N[id+2]=w/l}
+  lipP=[];for(let j=0;j<=NV;j++){const id=(NU*W+j)*3;lipP.push(P[id],P[id+1],P[id+2])}
+  return{z,e:Math.exp(k*end)}}
+
+if(R){
+  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=.94;R.shadowMap.enabled=true;R.shadowMap.type=T.VSMShadowMap;R.setClearColor(0,0);
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.1,100);
+  {const s=new T.Scene(),box=(w,h,x,y,z,c)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(...c),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+   s.background=new T.Color(.34,.33,.36);box(9,13,-11,6,7,[7,6.8,6.6]);box(4,16,12,2,5,[3.4,3.5,4]);box(16,5,0,14,-2,[5,5,5.2]);box(22,8,0,-10,3,[.5,.42,.42]);box(3,3,4,6,13,[5,5,5]);const p=new T.PMREMGenerator(R);scene.environment=p.fromScene(s,.02).texture;p.dispose()}
+  const sun=new T.DirectionalLight(0xfff4ea,2.5);sun.position.set(-3.2,8,4.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-4.5,right:4.5,top:4.5,bottom:-4.5,near:1,far:26});sun.shadow.bias=-.0009;sun.shadow.normalBias=.03;sun.shadow.radius=24;sun.shadow.blurSamples=25;scene.add(sun);scene.add(sun.target);
+
+  /* ---- shell material: physical gloss, with pigment and relief painted by
+     two coordinates every shell has, time (th) and place on the lip (ph) ---- */
+  const U={uA:{value:0},uB:{value:0},uM:{value:0}};
+  /* smoothstep with its edges reversed is undefined in GLSL, so spell it out */
+  const SS='float ss_(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}vec2 ss_(vec2 a,vec2 b,vec2 x){vec2 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}\n#define smoothstep ss_\n';
+  const SKIN=SS+`
+  varying vec4 vS;uniform int uA,uB;uniform float uM;
+  float h1(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+34.5);return fract(p.x*p.y);}
+  float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+  float line(float x,float w){float f=max(fwidth(x),1e-4);return smoothstep(w+f,w-f,abs(x));}
+  /* tents: every seed opens into a triangle as the shell grows */
+  float tents(vec2 p,out float edge){edge=0.;float in_=0.;for(int l=0;l<2;l++){float k=l==0?1.:2.3;vec2 q=p*k+float(l)*7.3,c=floor(q);for(int y=-2;y<=0;y++)for(int x=-1;x<=1;x++){vec2 g=c+vec2(x,y);float r=h1(g+3.1);if(r<(l==0?.34:.58))continue;vec2 s=g+vec2(h1(g+1.7),h1(g+9.2)*.8);float t=(q.y-s.y)/(1.15+r*.7);float w=t*(.5+.34*h1(g+5.5));float d=abs(q.x-s.x)-w;float f=fwidth(q.x)+fwidth(q.y);float m=step(0.,t)*step(t,1.);in_=max(in_,m*smoothstep(f,-f,d));edge=max(edge,m*smoothstep(.07+f,.07-f,abs(d))+m*smoothstep(f+.05,.05-f,abs(t-1.)*1.2)*step(d,0.));}}return in_;}
+  void skin(int id,vec4 s,float fr,out vec3 c,out float h,out float ro,out float ir){float th=s.x,ph=s.y,t=th/6.2831853,out_=.5+.5*cos(ph);c=vec3(1);h=0.;ro=.3;ir=0.;
+    if(id==0){float x=t*15.+1.5*out_*out_-.5*ns(vec2(ph*2.4,t*8.))+.22*ns(vec2(ph*9.,t*30.)),w=.5+.5*cos(6.2831853*x);float fade=1.-smoothstep(-.3,.02,t)*smoothstep(.2,.8,out_);float f=fwidth(w)+.05;float st=smoothstep(.56-f,.56+f,w*(.78+.3*ns(vec2(t*22.,ph*3.))))*fade;
+      c=mix(vec3(.90,.83,.71),vec3(.42,.075,.018),st*.96);c*=.95+.05*sin(th*46.);h=.0012*sin(th*46.);ro=.26;}
+    else if(id==1){float rb=th*7.*(1.),v=pow(.5+.5*cos(rb*1.+.7*sin(ph)*0.),.75);float r2=.5+.5*cos(th*42.);h=.05*pow(r2,.7)*(.55+.45*out_);float n=ns(vec2(t*13.,ph*2.3))+.5*ns(vec2(t*41.,ph*6.));float k=n*.85+fr*.9+.12*r2;float hk=fract(k*.8);vec3 q=mix(vec3(.80,.07,.03),vec3(.90,.42,.04),smoothstep(0.,.25,hk));q=mix(q,vec3(.16,.52,.09),smoothstep(.25,.5,hk));q=mix(q,vec3(.03,.34,.42),smoothstep(.5,.72,hk));q=mix(q,vec3(.42,.05,.30),smoothstep(.72,.88,hk));q=mix(q,vec3(.80,.07,.03),smoothstep(.88,1.,hk));vec2 cv=vec2(t*24.,ph*3.4);float cr=smoothstep(.03,.0,abs(ns(cv)-.5))*.7;c=mix(vec3(.03,.018,.015)+q,vec3(.02,.012,.01),cr);c*=.22+.9*r2;ro=.2;ir=.55;}
+    else if(id==2){float g=ph*8.;h=.055*(.5+.5*cos(g))*smoothstep(1.,.2,abs(sin(ph*.5+.9)*0.));float b=.5+.5*cos(g),n=ns(vec2(t*60.,ph*3.));c=mix(vec3(.55,.27,.11),vec3(.90,.70,.46),b*.85);c=mix(c,vec3(.36,.15,.07),smoothstep(.55,.95,n)*.5*(1.-b*.4));c=mix(c,vec3(.97,.90,.80),smoothstep(-6.,-14.,t));ro=.34;}
+    else if(id==3){vec2 q=vec2(ph*3.6,t*9.);q.x+=.35*ns(q*1.4);float e,i=tents(q,e);float fine=.5+.5*sin(th*150.);vec3 gold=mix(vec3(.70,.34,.09),vec3(.86,.52,.17),ns(vec2(ph*4.,t*14.)));gold=mix(gold,vec3(.30,.10,.03),smoothstep(.72,1.,fine)*.55);c=mix(gold,vec3(.965,.925,.86),i);c=mix(c,vec3(.19,.055,.02),clamp(e,0.,1.));ro=.16;}
+    else if(id==4){float n=ns(vec2(t*7.,ph*1.6));c=mix(vec3(.80,.43,.26),vec3(.93,.70,.50),.5+.5*sin(ph*1.+.6)*.9+.2*n-.1);c=mix(c,vec3(.55,.24,.16),line(sin(ph*.5-.62),.05)*.75);c=mix(c,vec3(.98,.93,.88),smoothstep(.4,1.,cos(ph-2.3))*.65);c=mix(c,vec3(.42,.36,.50),smoothstep(-2.2,-4.2,t)*.75);ro=.12;}
+    else{float g=ph*24.;float r=.5+.5*cos(g);h=.085*pow(r,.55);float gl=.5+.5*sin(th*62.+.5*ns(vec2(ph*3.,t*30.)));h+=.006*gl*r;float bd=.5+.5*sin(th*15.+1.1+.5*ns(vec2(ph*3.,3.)));c=mix(vec3(.93,.76,.55),vec3(.84,.25,.07),smoothstep(.35,.8,bd)*.9);c=mix(c,vec3(.50,.07,.03),smoothstep(.8,1.,bd)*.7);c*=.5+.5*r;ro=.32;}
+  }`;
+  const mat=new T.MeshPhysicalMaterial({color:0xffffff,side:T.DoubleSide,roughness:.3,clearcoat:1,clearcoatRoughness:.07,iridescence:1,iridescenceIOR:1.6,iridescenceThicknessRange:[260,260],envMapIntensity:.62});
+  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aS;varying vec4 vS;').replace('#include <begin_vertex>','#include <begin_vertex>\nvS=aS;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+SKIN)
+     .replace('#include <color_fragment>',`#include <color_fragment>
+      vec3 sc,sd;float sh,sg,sr,sq,si,sj;float sf=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));skin(uA,vS,sf,sc,sh,sr,si);if(uM>.001){skin(uB,vS,sf,sd,sg,sq,sj);sc=mix(sc,sd,uM);sh=mix(sh,sg,uM);sr=mix(sr,sq,uM);si=mix(si,sj,uM);}
+      float inn=gl_FrontFacing?0.:1.;float na=ns(vec2(vS.x*1.3,vS.y*1.7));sc=mix(sc,vec3(.95,.88,.87)-.06*na,inn);sr=mix(sr,.2,inn);si=mix(si,.95,inn);sh*=1.-inn*.6;diffuseColor.rgb*=sc;`)
+     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=sr;')
+     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      {float hh=sh*vS.w;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 dh=vec2(dFdx(hh),dFdy(hh));vec3 r1=cross(py,normal),r2=cross(normal,px);float de=dot(px,r1)*faceDirection;normal=normalize(abs(de)*normal-sign(de)*(dh.x*r1+dh.y*r2));}`)
+     .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.iridescence=si;material.iridescenceThickness=mix(240.,520.,na);')
+     .replace('#include <aomap_fragment>','#include <aomap_fragment>\n{float ao=vS.z;ao*=mix(1.,.42+.58*smoothstep(-2.4,-.1,vS.x),inn);reflectedLight.indirectDiffuse*=ao;reflectedLight.directDiffuse*=mix(1.,ao,.75);reflectedLight.indirectSpecular*=ao;}')};
+  const geo=new T.BufferGeometry(),ix=[];geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('aS',new T.BufferAttribute(A,4));
+  for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j,b=a+NV+1;ix.push(a,a+1,b,b,a+1,b+1)}geo.setIndex(ix);geo.boundingSphere=new T.Sphere(new T.Vector3(),9);
+  const shell=new T.Mesh(geo,mat);shell.castShadow=shell.receiveShadow=true;
+  /* the lip: a thin rounded edge where the shell is growing right now */
+  const LS=8,lipG=new T.BufferGeometry(),lp=new Float32Array((NV+1)*(LS+1)*3),ln=new Float32Array(lp.length),li=[];lipG.setAttribute('position',new T.BufferAttribute(lp,3));lipG.setAttribute('normal',new T.BufferAttribute(ln,3));for(let i=0;i<NV;i++)for(let j=0;j<LS;j++){const a=i*(LS+1)+j,b=a+LS+1;li.push(a,a+1,b,b,a+1,b+1)}lipG.setIndex(li);lipG.boundingSphere=geo.boundingSphere;
+  const lip=new T.Mesh(lipG,new T.MeshPhysicalMaterial({color:0xfbeee6,roughness:.25,clearcoat:1,iridescence:.6,iridescenceIOR:1.5,side:T.DoubleSide}));lip.castShadow=true;
+  const setLip=r=>{const v=j=>{j=(j+NV)%NV;return[lipP[j*3],lipP[j*3+1],lipP[j*3+2]]},cen=[0,0,0];for(let j=0;j<NV;j++){const q=v(j);cen[0]+=q[0]/NV;cen[1]+=q[1]/NV;cen[2]+=q[2]/NV}
+    let o=0;for(let j=0;j<=NV;j++){const p=v(j),a=v(j-1),b=v(j+1),t=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),e=new T.Vector3(p[0]-cen[0],p[1]-cen[1],p[2]-cen[2]);e.addScaledVector(t,-e.dot(t)).normalize();const f=new T.Vector3().crossVectors(t,e);for(let s=0;s<=LS;s++){const q=s/LS*TAU,c=Math.cos(q),d=Math.sin(q);for(const m of['x','y','z']){const w=e[m]*c+f[m]*d;ln[o]=w;lp[o]=p[m==='x'?0:m==='y'?1:2]+w*r;o++}}}lipG.attributes.position.needsUpdate=lipG.attributes.normal.needsUpdate=true};
+  const body=new T.Group();body.add(shell,lip);const holder=new T.Group();holder.add(body);scene.add(holder);
+  const floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.34}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.62;floor.receiveShadow=true;scene.add(floor);
+  const ax=(x,y,z,a)=>new T.Quaternion().setFromAxisAngle(new T.Vector3(x,y,z),a),quats=K.map(({rot:[s,p,y,r]})=>ax(0,0,1,r).multiply(ax(0,1,0,y)).multiply(ax(1,0,0,p)).multiply(ax(0,1,0,s)));
+
+  /* ---- Raup's block: 6 × 6 × 6 shells, each one shaped by the graphics card from its three numbers ---- */
+  const CW=[1.2,1.55,2.2,4,30,3e3],CT=[0,.6,1.6,3.2,6,12],CG=[0,.15,.3,.45,.6,.72],CN=216,block=new T.Group(),bits=[],iG=new T.InstancedBufferAttribute(new Float32Array(CN),1);let ghosts;block.visible=false;scene.add(block);
+  {const nu=innerWidth<760?80:110,nv=innerWidth<760?9:11,g=new T.BufferGeometry(),q=[],id=[],kk=new Float32Array(CN*4),cc=new Float32Array(CN*4),nn=new Float32Array(CN);for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++)q.push(i/nu,j/nv*TAU,0);for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;id.push(a,a+1,b,b,a+1,b+1)}g.setAttribute('position',new T.Float32BufferAttribute(q,3));g.setIndex(id);
+    let sd=5;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;const kinds=[[.20,.42,.40],[.90,.52,.27],[.86,.36,.24]],cols=[];
+    for(let i=0;i<CN;i++){const x=i%6,y=(i/6|0)%6,z=i/36|0,W=CW[x],t=CT[y],a=1-CG[z]*.86,f=clamp((Math.log(W)-1.6)/5),p={W,T:t,a,b:a*mix(1.08,1.16,f),tilt:.08*(1-f),n:2,turns:clamp(Math.log(60)/Math.log(W),.36,6.5)},B=bounds(p,ringOf(p));
+      /* roughly where living things have been: coiled cephalopods, snails, bivalves */
+      const kind=y===0&&x>0&&x<4&&z<5?0:z<2&&y>0&&(x<2||x===2&&y<4)?1:x>3&&(z===0&&y<2||z===1&&y===0)?2:-1;nn[i]=kind<0?0:1;cols.push(kind<0?[.93,.88,.92]:kinds[kind]);kk.set([W,t,a,p.turns],i*4);cc.set([...B.c,.235/B.r],i*4);
+      const d=new T.Vector3(rn()-.5,rn()-.5,rn()-.5).normalize().multiplyScalar(3.4+rn()*4);bits.push({h:[(x-2.5)*.5,(y-2.5)*.5,(2.5-z)*.5],f:d,d:rn(),s:rn()*TAU,live:kind>=0,r:.25+rn()*.5,e:new T.Euler(x>3?.7:.25+rn()*.5,0,y===0?.4:.15)})}
+    g.setAttribute('iK',new T.InstancedBufferAttribute(kk,4));g.setAttribute('iC',new T.InstancedBufferAttribute(cc,4));g.setAttribute('iN',new T.InstancedBufferAttribute(nn,1));iG.setUsage(T.DynamicDrawUsage);g.setAttribute('iG',iG);
+    const m=new T.MeshPhysicalMaterial({roughness:.3,clearcoat:.9,clearcoatRoughness:.12,envMapIntensity:.6,side:T.DoubleSide});m.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>',`#include <common>
+attribute vec4 iK,iC;attribute float iN,iG;varying vec3 vT;
+vec3 coil(vec2 q){float sp=iK.w*6.2831853,th=sp*(q.x*iG-1.),lw=log(iK.x),e=exp(lw/6.2831853*th),f=clamp((lw-1.6)/5.,0.,1.),b=iK.z*mix(1.08,1.16,f),tl=.08*(1.-f),x=iK.z*cos(q.y),y=b*sin(q.y),c=cos(tl),s=sin(tl),r=e*(1.+x*c+y*s);return (vec3(r*cos(th),e*(-x*s+y*c-iK.y),r*sin(th))-iC.xyz)*iC.w;}`)
+      .replace('#include <beginnormal_vertex>','vec3 p0=coil(position.xy),pu=coil(position.xy+vec2(.004,0.)),pv=coil(position.xy+vec2(0.,.03));vec3 objectNormal=normalize(cross(pv-p0,pu-p0)+vec3(1e-12));vT=vec3(iK.w*6.2831853*(position.x-1.),position.y,iN);').replace('#include <begin_vertex>','vec3 transformed=p0;');
+      q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vT;').replace('#include <color_fragment>','#include <color_fragment>\n{float w=sin(vT.x*8.+1.3*sin(vT.y)+.6*sin(vT.x*2.3)),f=fwidth(w)+.08;float st=smoothstep(.15-f,.15+f,w)*vT.z;diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.96,.88,.78),diffuseColor.rgb*vec3(.42,.22,.16),step(.30,diffuseColor.r)),st*.86);if(!gl_FrontFacing)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.80,.77),.8);}')};
+    ghosts=new T.InstancedMesh(g,m,CN);ghosts.frustumCulled=false;const c=new T.Color();cols.forEach((v,i)=>ghosts.setColorAt(i,c.setRGB(...v)));block.add(ghosts)}
+  const LEFT=bits.filter(b=>b.live).length,cn3=v=>'零一二三四五六七八九'[v/10|0]+'十'+(v%10?'零一二三四五六七八九'[v%10]:'');let leftWas='';
+  const stack=(cw,p,now,run,nar)=>{const O=new T.Object3D(),e=t=>{t=clamp(t);return t*t*(3-2*t)},sp=1+.5*e((p-.24)/.24)-.5*e((p-.56)/.2),t=run?now*.001:0;
+    for(let i=0;i<CN;i++){const b=bits[i],u=e(p/.27*1.7-b.d*.7),v=b.live?0:e((p-.60)/.2*1.7-b.d*.7),a=(1-u)*2.6,c=Math.cos(a),s=Math.sin(a),x=mix(b.f.x,b.h[0]*sp,u),y=mix(b.f.y,b.h[1]*sp,u),z=mix(b.f.z,b.h[2]*sp,u);O.position.set(x*c+z*s,y+v*.35,-x*s+z*c);O.rotation.set(b.e.x+(1-u)*3,b.s+t*b.r+p*2,b.e.z+(1-u)*2);O.scale.setScalar(Math.max(1e-4,(1-v)*(b.live?1+.35*e((p-.62)/.2):1)*Math.min(1,cw*1.4)));O.updateMatrix();ghosts.setMatrixAt(i,O.matrix);iG.array[i]=.12+.88*u}
+    ghosts.instanceMatrix.needsUpdate=iG.needsUpdate=true;const near=e((p-.20)/.22)*(1-e((p-.52)/.18));block.scale.setScalar((nar?.62:.86)*(1+near*(nar?.55:1.15)));block.rotation.set(.42-near*.3+ptr.y*.18,.6+p*3.1+yaw*.55+drag+ptr.x*.3,0);
+    const w=p<.6?'兩百一十六顆都在。':`拿掉幾乎沒有動物長過的，大約剩${cn3(LEFT)}顆。`;if(w!==leftWas){leftWas=w;$('#left').textContent=w}};
+
+  /* ---- the tombstone ---- */
+  const sc=document.createElement('canvas'),sh=document.createElement('canvas');sc.width=sc.height=sh.width=sh.height=768;const cx=sc.getContext('2d'),hx=sh.getContext('2d');let tomb=0,tombAim=0,tombWas=-1;
+  const grain=document.createElement('canvas');grain.width=grain.height=768;{const g=grain.getContext('2d'),d=g.createImageData(768,768);let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<d.data.length;i+=4){const v=150+rnd()*46;d.data[i]=v+8;d.data[i+1]=v+3;d.data[i+2]=v-6;d.data[i+3]=255}g.putImageData(d,0,0);g.globalAlpha=.5;for(let i=0;i<260;i++){g.fillStyle=rnd()<.5?'#8f8a80':'#c9c4b8';g.beginPath();g.arc(rnd()*768,rnd()*768,rnd()*26,0,TAU);g.globalAlpha=.04+rnd()*.06;g.fill()}}
+  const carve=m=>{const path=new Path2D(),n=3.35;for(let i=0;i<=720;i++){const t=i/720,a=t*n*TAU-.6,r=268*mix(.03+.97*t,Math.pow(3.6,(t-1)*n),m);path[i?'lineTo':'moveTo'](384+r*Math.cos(a),384+r*Math.sin(a))}
+    cx.drawImage(grain,0,0);cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='rgba(66,56,46,.62)';cx.lineWidth=25;cx.stroke(path);hx.fillStyle='#fff';hx.fillRect(0,0,768,768);for(const[w,c]of[[36,'#d2d2d2'],[27,'#8a8a8a'],[17,'#3c3c3c'],[8,'#000']]){hx.lineWidth=w;hx.strokeStyle=c;hx.lineCap='round';hx.stroke(path)}
+    for(const x of[cx,hx]){x.beginPath();x.arc(384,384,326,0,TAU);x.lineWidth=11;x.strokeStyle=x===cx?'rgba(66,56,46,.55)':'#555';x.stroke()}tc.needsUpdate=th.needsUpdate=true};
+  const tc=new T.CanvasTexture(sc),th=new T.CanvasTexture(sh);tc.colorSpace=T.SRGBColorSpace;tc.anisotropy=th.anisotropy=4;
+  const stone=new T.Group(),sm=new T.MeshStandardMaterial({map:tc,bumpMap:th,bumpScale:9,roughness:.88,envMapIntensity:.6}),side=new T.MeshStandardMaterial({color:0xa29c90,roughness:.95,envMapIntensity:.6});
+  const slab=new T.Mesh(new T.CylinderGeometry(1.5,1.56,.42,96),[side,sm,side]);slab.rotation.x=Math.PI/2;slab.castShadow=slab.receiveShadow=true;stone.add(slab);stone.visible=false;scene.add(stone);carve(0);
+  $('#want').onclick=()=>{tombAim=1;$('#want').setAttribute('aria-pressed',true);$('#got').setAttribute('aria-pressed',false);wake()};
+  $('#got').onclick=()=>{tombAim=0;$('#want').setAttribute('aria-pressed',false);$('#got').setAttribute('aria-pressed',true);wake()};
+
+  let live=false,growT=0,yaw=0,vel=0,turn=null,drag=0,W=1,H=1,key='',raf=0,last=0,skinA=0,skinB=0,skinM=0,q_=1,slow=0;const ptr={x:0,y:0,tx:0,ty:0};
+
+  /* ---- the map: W across (log), T up ---- */
+  const lab={x:.045,y:.74,gap:.5,skin:4,sx:.045,sy:.74,sg:.5,auto:true},map=$('#map');
+  const LW=Math.log(1.08),HW=Math.log(2e4),toX=W=>(Math.log(W)-LW)/(HW-LW),xToW=x=>Math.exp(LW+x*(HW-LW)),toY=v=>Math.pow(v/14,.62),yToT=y=>14*Math.pow(y,1/.62);
+  const labK=()=>{const W=xToW(lab.sx),t=yToT(lab.sy),a=1-lab.sg*.86,fast=clamp((Math.log(W)-1.6)/5);return{W,T:t,a,b:a*mix(1.08,1.16,fast),tilt:.08*(1-fast),n:2.1,turns:clamp(Math.log(60)/Math.log(W),.36,15),zoom:1.02}};
+  {const r=(x,y,w,h,s)=>`<ellipse cx="${x}" cy="${80-y}" rx="${w}" ry="${h}" fill="#24122e" opacity=".13" transform="rotate(${s} ${x} ${80-y})"/>`;$('#map svg').innerHTML=r(10,5,13,5,0)+r(9,38,8,40,10)+r(84,4,15,5,0)}
+  K.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.textContent=k.name;const x=toX(k.W),y=[.05,.12,toY(13.2),toY(2.62),toY(1.02),.05][i];b.style.cssText=`left:${x*100}%;top:${(1-y)*100}%`;if(i===5||i===0)b.className='flip';if(i===5)b.style.translate='-92% -50%';else if(i===0)b.style.translate='-10% -50%',b.className='';else b.style.translate='-8px -50%';
+    b.onpointerdown=e=>e.stopPropagation();b.onclick=()=>{lab.x=x;lab.y=k.T?toY(k.T):0;lab.gap=i===1?.62:0;lab.skin=i;lab.auto=false;$('#gap').value=lab.gap*100;say()};map.append(b)});
+  const near=()=>{let b=9,n='';K.forEach(k=>{const d=Math.hypot(toX(k.W)-lab.x,(k.T?toY(k.T):0)-lab.y);if(d<b){b=d;n=k.name}});return b<.1?`在這裡的是${n}和牠的親戚。`:'這一帶幾乎沒有動物。'};
+  function say(){$('#me').style.cssText=`left:${lab.x*100}%;top:${(1-lab.y)*100}%`;$('#gapO').textContent=Math.round(lab.gap*100)+'%';const w=xToW(lab.x);$('#where').textContent=`每圈放大 ${w<10?w.toFixed(1):w<1000?Math.round(w):Math.round(w/100)*100} 倍。${near()}`;map.setAttribute('aria-valuenow',Math.round(lab.x*100));map.setAttribute('aria-valuetext',$('#where').textContent);wake()}
+  const at=e=>{const r=map.getBoundingClientRect();lab.x=clamp((e.clientX-r.left)/r.width);lab.y=clamp(1-(e.clientY-r.top)/r.height);lab.auto=false;say()};let md=false;
+  map.onpointerdown=e=>{md=true;map.setPointerCapture(e.pointerId);at(e);e.stopPropagation()};map.onpointermove=e=>{md&&at(e)};map.onpointerup=map.onpointercancel=()=>{md=false};
+  map.onkeydown=e=>{const d={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,.02],ArrowDown:[0,-.02]}[e.key];if(d){e.preventDefault();lab.x=clamp(lab.x+d[0]);lab.y=clamp(lab.y+d[1]);say()}};
+  $('#gap').oninput=e=>{lab.gap=+e.target.value/100;say()};$('#grow').onclick=()=>{growT=0;wake()};$('#coat').onclick=()=>{lab.skin=(lab.skin+1)%6;wake()};say();
+
+  /* ---- scroll: which shell, which colour ---- */
+  const secs=[...document.querySelectorAll('section[data-s]')].map(el=>({el,s:+el.dataset.s,bg:new T.Color(el.dataset.bg),ink:el.dataset.ink||'#24122e',side:el.classList.contains('l')?-1:1}));
+  const foot=$('footer'),bg=new T.Color(),qa=new T.Quaternion(),qy=new T.Quaternion(),Y=new T.Vector3(0,1,0);
+  const where=()=>{const m=scrollY+innerHeight*.5;let i=0;while(i<secs.length-1&&secs[i+1].el.offsetTop<=m)i++;const a=secs[i],n=secs[Math.min(secs.length-1,i+1)],e=a.el.offsetTop+a.el.offsetHeight,w=innerHeight*.62;return{a,n,t:a===n?0:ease((m-(e-w))/w*.86)}};
+  function size(){W=innerWidth;H=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,W*H>9e5?1.6:2)*q_);R.setSize(W,H,false);cam.aspect=W/H;wake()}
+  function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;const run=!still.matches,k=1-Math.exp(-dt*5);if(run&&dt>.031){if(++slow>26&&q_>.5){q_*=.8;slow=0;size()}}else slow=Math.max(0,slow-1.5);
+    const{a,n,t}=where(),nar=W<760||W<=H;
+    bg.copy(a.bg).lerp(n.bg,t);const css='#'+bg.getHexString();document.documentElement.style.setProperty('--bg',css);document.documentElement.style.setProperty('--ink',t<.5?a.ink:n.ink);
+    if(growT<1)growT=run?Math.min(1,growT+(live?dt/2.7:0)):1;const g=1-(1-growT)**2.4;
+    lab.sx+=run?(lab.x-lab.sx)*k:lab.x-lab.sx;lab.sy+=run?(lab.y-lab.sy)*k:lab.y-lab.sy;lab.sg+=run?(lab.gap-lab.sg)*k:lab.gap-lab.sg;const moving=Math.abs(lab.x-lab.sx)+Math.abs(lab.y-lab.sy)+Math.abs(lab.gap-lab.sg)>.0008;
+    const get=s=>s<6?K[s]:labK(),q=s=>s<6?quats[s]:quats[lab.skin],sk=s=>s<6?s:lab.skin,isT=x=>x.s>6,wt=s=>a.s===s?1-t:n.s===s?t:0,cw=wt(8),tw=wt(7);
+    const p=isT(a)?labK():isT(n)?get(a.s):lerpK(get(a.s),get(n.s),t),gone=isT(a)?1:isT(n)?t:0;
+    const now_=[p.W,p.T,p.a,p.b,p.tilt,p.turns,g,p.zoom].map(v=>v.toFixed(4)).join();
+    if(now_!==key&&gone<1){key=now_;const o=build(p,g);geo.attributes.position.needsUpdate=geo.attributes.normal.needsUpdate=geo.attributes.aS.needsUpdate=true;setLip(.028*Math.min(1,.35+o.e*.65))}
+    /* pigment follows the species, and cross-fades in the lab too */
+    const wantA=sk(isT(a)?6:a.s),wantB=isT(n)?wantA:sk(n.s);if(wantA!==skinA&&t<.01){if(skinB!==wantA){skinB=wantA;skinM=0}skinM+=run?dt*2.4:1;if(skinM>=1){skinA=wantA;skinM=0}U.uA.value=skinA;U.uB.value=skinB;U.uM.value=clamp(skinM)}else{skinA=wantA;skinB=wantB;skinM=0;U.uA.value=wantA;U.uB.value=wantB;U.uM.value=wantA===wantB?0:t}
+    qa.copy(q(isT(a)?6:a.s)).slerp(isT(n)?q(isT(a)?6:a.s):q(n.s),t);
+    if(!turn){yaw+=vel*dt;vel*=Math.exp(-dt*2.2);if(run)yaw+=dt*.16*(1-t);else yaw=0}
+    ptr.x+=(ptr.tx-ptr.x)*k;ptr.y+=(ptr.ty-ptr.y)*k;
+    const wob=run?Math.sin(now*.0007)*.12:0,travel=t*(1-t)*4;body.quaternion.copy(qa);holder.quaternion.setFromEuler(new T.Euler(ptr.y*.16+wob*.4,(run?Math.sin(yaw)*.42:0)+drag+ptr.x*.3+travel*.9,0));
+    const sideX=mix(isT(a)?1:a.side,isT(n)?1:n.side,t),off=nar?0:1.18*Math.min(1.25,W/H/1.6);holder.position.set(sideX*off,(nar?1.02:.06)+(run?Math.sin(now*.0011)*.035:0)+gone*3.2,0);const he=1-ease(scrollY/(innerHeight*.9));holder.position.x+=nar?0:he*.38;holder.position.y+=nar?0:he*-.05;holder.scale.setScalar((nar?.74:1)*(1+he*(nar?.12:.3)));holder.visible=gone<.995;floor.position.y=nar?-.42:-1.62;floor.visible=!(nar&&(a.s>=6||n.s===7))&&cw<.5;floor.material.opacity=.34*(1-Math.abs(gone*(1-gone))*2);
+    block.visible=cw>.004;if(block.visible){const el=(a.s===8?a:n).el,sp=clamp((scrollY-el.offsetTop+innerHeight*.45)/(el.offsetHeight-innerHeight*.75));block.position.set(nar?0:off*1.02*Math.min(1,1),(nar?.98:.10)+(1-cw)*(a.s===8?2.6:-2.6),0);stack(cw,sp,now,run,nar)}
+    stone.visible=tw>.005;if(stone.visible){tomb+=run?(tombAim-tomb)*(1-Math.exp(-dt*3)):tombAim-tomb;if(Math.abs(tomb-tombWas)>.002){tombWas=tomb;carve(tomb)}stone.position.set(nar?0:off*1.12,(nar?1.05:-.02)-(1-tw)*4,0);stone.scale.setScalar(nar?.7:.9);stone.rotation.set(-.12+ptr.y*.14,-.42+ptr.x*.4+(run?Math.sin(now*.0005)*.12:0)+drag+(1-tw)*2.6,0)}
+    sun.target.position.set(sideX*off,0,0);sun.position.set(-3.2+sideX*off,8,4.6);cam.position.set(0,.5,nar?10.4:8.6);cam.lookAt(0,nar?.12:0,0);cam.updateProjectionMatrix();const lift=Math.max(0,H-foot.getBoundingClientRect().top);R.domElement.style.transform=lift?`translateY(${-lift}px)`:'';if(live)R.render(scene,cam);
+    if(run||growT<1||moving||skinM>0||Math.abs(vel)>.01||Math.abs(tombAim-tomb)>.002)wake()}
+  function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+  /* drag anywhere to turn the shell */
+  const M=$('main');M.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,input,.map'))return;turn=[e.clientX,e.timeStamp]});
+  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){ptr.tx=e.clientX/innerWidth*2-1;ptr.ty=e.clientY/innerHeight*2-1}if(turn){drag+=(e.clientX-turn[0])*.0075;turn=[e.clientX,e.timeStamp]}wake()},{passive:true});
+  for(const v of['pointerup','pointercancel'])addEventListener(v,()=>{turn=null});
+  addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);document.addEventListener('visibilitychange',wake);
+  if(still.matches)growT=1;size();
+  /* shaders are built in the background; the shell starts growing once they are ready */
+  /* compileAsync leaves out the shadow pass, so its shaders are asked for by hand: one stand-in for each kind of shadow caster */
+  const casters=(scene,cam)=>{const P=new T.Scene(),seen=new Set(),vsm=R.shadowMap.type===T.VSMShadowMap;scene.traverse(o=>{if(o.isMesh&&o.castShadow)for(const m of[o.material].flat()){const side=m.shadowSide??(vsm?m.side:[T.BackSide,T.FrontSide,T.DoubleSide][m.side]),k=[side,!!o.isInstancedMesh,!!o.instanceColor].join();if(seen.has(k))continue;seen.add(k);const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side}),q=o.isInstancedMesh?new T.InstancedMesh(o.geometry,d,1):new T.Mesh(o.geometry,d);if(o.instanceColor)q.setColorAt(0,new T.Color());P.add(q)}});
+  const was=R.getRenderTarget(),t=new T.WebGLRenderTarget(1,1);const f=scene.fog;scene.fog=null;R.setRenderTarget(t);const p=R.compileAsync(P,cam,scene);R.setRenderTarget(was);scene.fog=f;return p};
+  const go=()=>{live=true;wake()};Promise.all([R.compileAsync(scene,cam),casters(scene,cam)]).then(go,go);
+}else document.body.insertAdjacentHTML('afterbegin','<p style="position:relative;z-index:9;padding:12px 20px;background:#fff">這個瀏覽器沒有開啟 WebGL，看不到立體貝殼，但文字仍可閱讀。</p>');
+}
+</script>
+</body>
+</html>

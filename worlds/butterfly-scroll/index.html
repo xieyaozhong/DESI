@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<title>夢蝶卷</title>
+<meta name="claude:search" content="A Traditional Chinese ink handscroll that unrolls sideways, right to left, between two 3D rollers. Thousands of ink butterflies fly along the Lorenz attractor. Zhuangzi's butterfly dream meets Lorenz's rounding slip: two butterflies released almost together part ways along a long ink line, a flock is let go from a pinpoint, folding fans show other winds, and hundreds of small butterflies settle into one great one that scatters at a touch.">
+<meta name="description" content="一幅橫著展開的水墨手卷。兩隻蝴蝶從幾乎同一點出發，飛著飛著，就不是同一隻了。">
+<meta name="theme-color" content="#39474a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="夢蝶卷 — 周與胡蝶，則必有分矣">
+<meta property="og:description" content="一幅橫著展開的水墨手卷。兩隻蝴蝶從幾乎同一點出發，飛著飛著，就不是同一隻了。">
+<meta property="og:image" content="https://xieyaozhong.github.io/DESI/worlds/butterfly-scroll/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23eceee8'/%3E%3Cpath d='M16 18C10 4 2 6 4 13c1 4 6 5 12 5zm0 0C22 4 30 6 28 13c-1 4-6 5-12 5zm0 0c-6 0-9 3-8 7s6 3 8-7zm0 0c6 0 9 3 8 7s-6 3-8-7z' fill='%2317181a'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/boku.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/wenkai.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* A handscroll on a table: read from right to left, unrolled by hand. */
+@font-face{font-family:Boku;src:url(fonts/boku.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Kai;src:url(fonts/wenkai.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#17181a;--shu:#bf2f1b;--paper:#eceee8;--silk:#4b6d72;--table:#39474a;--e:clamp(18px,4.6vh,46px);--s:clamp(12px,3.4vh,34px)}
+*{box-sizing:border-box;min-width:0;min-height:0}
+html{writing-mode:vertical-rl;height:100%;background:var(--table);overflow-x:scroll;overflow-y:hidden;-webkit-text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:#8fa3a5 var(--table)}
+body{margin:0;height:100svh;color:var(--ink);font:20px/2 Kai,"BiauKai","DFKai-SB",serif;overflow:visible}
+#gl{position:fixed;inset:0;width:100vw;height:100svh;z-index:6;pointer-events:none;opacity:0}#gl.on{opacity:1}@media (prefers-reduced-motion:no-preference){#gl{transition:opacity .9s}}
+main{height:100%;position:relative;padding:var(--e) 0;width:max-content}
+main::before{content:"";position:absolute;inset:var(--e) 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018 .32' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .36 0 0 0 0 .33 0 0 0 1.5 -.74'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23f)' opacity='.24'/%3E%3C/svg%3E"),var(--paper);box-shadow:0 18px 34px #0006,0 2px 5px #0005}
+main::after{content:"";position:absolute;inset:var(--e) 0;border-block:0;pointer-events:none;border-top:var(--s) solid var(--silk);border-bottom:var(--s) solid var(--silk);border-image:linear-gradient(#537a80,#456469) 1;
+  background:repeating-linear-gradient(90deg,#0000 0 19px,#d9e4df30 19px 20px) top/100% 0 no-repeat}
+section{position:relative;height:100%;z-index:1}
+h1,h2{font-family:Boku,Kai,serif;font-weight:400;margin:0;line-height:1.25}
+p{margin:0}a{color:inherit;text-underline-offset:.3em;text-decoration-thickness:1px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--shu);outline-offset:5px}
+.skip{position:fixed;right:-999px;z-index:9}.skip:focus{right:60px;top:60px;background:#fff;padding:14px 6px}
+.b{position:absolute;max-height:calc(100% - var(--s)*2)}
+.seal{display:inline-block;font:400 1em/1.12 Boku,Kai,serif;background:var(--shu);color:#f6ece2;padding:.32em .26em;border-radius:.16em .1em .2em .12em;text-orientation:upright}
+#s1{width:max(108vw,980px)}
+#s1 h1{right:max(9vw,96px);top:13%;font-size:min(23.5vh,250px);line-height:1}
+#s1 .i{right:calc(max(9vw,96px) + min(27vh,290px));top:16%;height:62%}
+#s1 .seal{margin-top:1.2em;font-size:19px}
+#s1 nav{right:calc(max(9vw,96px) + min(27vh,290px) + 6.4em);bottom:12%;display:flex;gap:1.4em}
+#s1 .hold{position:absolute;left:0;top:0;width:calc(100% - max(9vw,96px) - min(47vh,500px));height:100%}
+#s2{padding:calc(var(--s) + 7vh) 11vw calc(var(--s) + 5vh) 9vw}
+#s2 blockquote{margin:0;font-size:min(5.3vh,46px);line-height:1.95;height:min(17.2em,100%);letter-spacing:.06em}
+#s2 blockquote em{font-style:normal;color:var(--shu)}
+#s2 .n{margin-block-start:3.6em;height:min(19em,100%)}
+#s3{width:max(88vw,900px)}
+#s3 .v{font-family:Boku,Kai,serif;line-height:1;white-space:nowrap;letter-spacing:.02em}
+#s3 .v1{right:9%;top:9.5%;font-size:min(8.7vh,86px)}
+#s3 .v2{right:calc(9% + min(13vh,128px));top:9.5%;font-size:min(8.7vh,86px);color:var(--shu)}
+#s3 .v2 s{text-decoration:none;opacity:.16}
+#s3 .n{right:calc(9% + min(32vh,320px));top:14%;height:min(21em,72%)}
+#s4{width:max(620vw,5200px)}
+#s4 svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#s4 .b{font-size:21px;height:auto;max-height:none;white-space:nowrap;text-shadow:0 0 9px var(--paper),0 0 9px var(--paper),0 0 5px var(--paper)}
+#s4 h2{font-size:min(9.5vh,90px)}
+#gap{position:absolute;left:0;top:0;writing-mode:horizontal-tb;white-space:nowrap;font-size:19px;line-height:1.3;translate:-50% 0;text-align:center;text-shadow:0 0 8px var(--paper),0 0 8px var(--paper),0 0 4px var(--paper);z-index:2}
+#gap b{display:block;font:400 27px/1.2 Kai,serif}
+#s5{width:max(118vw,1000px)}
+#s5 h2,#s6 h2,#s7 h2,#s8 h2{font-size:min(12vh,112px)}
+#s5 h2{right:8%;top:12%}
+#s5 .n{right:calc(8% + min(17vh,160px));top:14%;height:min(13.2em,42%)}
+#s5 .hold{position:absolute;left:2%;top:0;width:calc(92% - min(38vh,390px));height:100%}
+.ui{writing-mode:horizontal-tb;position:absolute;line-height:1.5;z-index:3}
+#s5 .ui{right:calc(8% + 6px);bottom:calc(var(--s) + 4.5vh);width:min(360px,78vw)}
+.ui button{border:0;background:var(--shu);color:#fbeee6;border-radius:4px 7px 5px 8px;min-height:48px;padding:4px 24px;cursor:pointer}.ui button:hover{background:#8f1f10}
+.ui label{display:block;margin-bottom:4px}
+input[type=range]{writing-mode:horizontal-tb;appearance:none;-webkit-appearance:none;width:100%;height:42px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:linear-gradient(90deg,#17181a,#17181acc 60%,#17181a55);border-radius:9px 3px 3px 9px/50%}
+input[type=range]::-moz-range-track{height:4px;background:#17181a;border-radius:5px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:30px;margin-top:-13px;background:var(--shu);border:0;border-radius:4px 6px 5px 7px}
+input[type=range]::-moz-range-thumb{width:22px;height:30px;background:var(--shu);border:0;border-radius:4px 6px 5px 7px}
+#s6{padding-right:8vw;padding-left:4vw;display:flex;flex-direction:column;align-items:flex-start}
+#s6 h2{padding-top:12vh;margin-left:.3em}
+.fan{position:relative;height:100%;width:min(92vh,88vw);flex:none}
+.fan .hold{position:absolute;left:0;right:0;top:4%;height:66%;cursor:pointer;background:none;border:0;padding:0;width:100%}
+.fan p{position:absolute;writing-mode:horizontal-tb;left:8%;right:8%;bottom:calc(var(--s) + 5vh);text-align:center;line-height:1.65}
+.fan b{font:400 32px/1.3 Boku,Kai,serif;display:block}
+#s8{width:max(122vw,1040px)}
+#s8 h2{right:7%;top:12%}
+#s8 .n{right:calc(7% + min(18vh,170px));top:14%;height:min(15em,66%)}
+#s8 .hold{position:absolute;left:0;top:0;width:calc(93% - min(34vh,350px));height:100%;background:none;border:0;padding:0;cursor:pointer}
+#s7{width:max(96vw,900px)}
+#s7 h2{right:7%;top:12%}
+#s7 .f{writing-mode:horizontal-tb;right:calc(7% + min(20vh,190px));top:16%;font-size:min(4.4vh,34px);line-height:1.9;white-space:nowrap}
+#s7 .f i{font-style:normal;color:var(--shu)}
+#s7 .n{right:calc(7% + min(20vh,190px));bottom:12%;height:40%}
+#s7 .by{left:calc(9% + 60px);bottom:12%;height:66%}
+@media (max-width:760px){
+  body{font-size:18px;line-height:1.85}
+  #s1{width:225vw}#s1 h1{right:64px;font-size:min(22vh,150px)}#s1 .i{right:calc(64px + min(25vh,172px))}#s1 nav{right:calc(64px + min(25vh,172px) + 6em)}#s1 .hold{width:calc(100% - 64px - min(46vh,340px))}
+  #s2{padding-right:20vw;padding-left:18vw}#s2 blockquote{font-size:min(4.6vh,34px)}
+  #s3{width:200vw}#s3 .v1,#s3 .v2{font-size:min(8.2vh,64px)}#s3 .v2{right:calc(9% + 84px)}#s3 .n{right:calc(9% + 200px)}
+  #s4{width:1150vw}#s4 .b{font-size:18px}
+  #s5{width:240vw}#s5 .hold{width:calc(100% - 330px)}#s5 .n{right:calc(8% + 122px)}#s5 .ui{right:calc(4% + 6px);width:300px}
+  #s7{width:230vw}
+  #s8{width:180vw}#s8 .hold{width:100vw}#s8 .n{right:calc(7% + 118px)}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#s5">跳到放蝴蝶</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<main>
+<section id="s1"><div class="hold" id="h1"></div><h1 class="b">夢蝶卷</h1><div class="b i"><p>成群的墨蝶，排成一隻。牠們走的路，來自三行描寫空氣怎麼翻騰的算式。</p><p>手卷往左展開。</p><span class="seal">物化</span></div><nav class="b" aria-label="主要段落"><a href="#s4">分</a><a href="#s5">放手</a><a href="#s6">換風</a></nav></section>
+<section id="s2"><blockquote>昔者莊周夢為胡蝶，栩栩然胡蝶也，自喻適志與！不知周也。俄然覺，則蘧蘧然周也。不知周之夢為胡蝶與，胡蝶之夢為周與？<em>周與胡蝶，則必有分矣。</em>此之謂物化。</blockquote><p class="n">莊子，齊物論。莊周夢見自己是蝴蝶，醒來分不清是誰夢見誰。但他接著說，兩者一定有分別。那個分別有多小，過了兩千多年，才有人在一張天氣報表上看見。</p></section>
+<section id="s3"><p class="b v v1" aria-label="0.506127">〇・五〇六一二七</p><p class="b v v2" aria-label="0.506">〇・五〇六<s aria-hidden="true">一二七</s></p><p class="b n">一九六一年冬天，氣象學家勞侖次想重看一段電腦算的天氣，就把報表上的數字從中間抄回去。報表只印三位小數，機器裡記著六位。他喝完咖啡回來，新的天氣已經和舊的完全不同。少抄的，還不到千分之一。</p></section>
+<section id="s4"><svg id="land" aria-hidden="true"><defs><linearGradient id="w1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#17181a" stop-opacity=".34"/><stop offset=".5" stop-color="#2c3a40" stop-opacity=".10"/><stop offset="1" stop-color="#2c3a40" stop-opacity="0"/></linearGradient><linearGradient id="w2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3c5559" stop-opacity=".22"/><stop offset=".6" stop-color="#3c5559" stop-opacity=".05"/><stop offset="1" stop-color="#3c5559" stop-opacity="0"/></linearGradient><linearGradient id="w3" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#17181a" stop-opacity=".62"/><stop offset=".45" stop-color="#17181a" stop-opacity=".14"/><stop offset="1" stop-color="#17181a" stop-opacity="0"/></linearGradient></defs></svg><p id="gap" aria-hidden="true"></p>
+  <p class="b" style="right:1.6%;top:16%">兩隻蝴蝶從幾乎同一點出發，<br>位置只差十萬分之一。</p>
+  <p class="b" style="right:17%;top:15%">墨的在前，朱的在後，<br>看起來只有一隻。</p>
+  <p class="b" style="right:34.5%;top:15%">差距每過一會兒就加倍，<br>只是還小得看不見。</p>
+  <h2 class="b" style="right:52.6%;top:11%">則必有分矣</h2>
+  <p class="b" style="right:69%;top:15%">從這裡開始，就算知道其中一隻在哪裡，<br>也猜不到另一隻。</p>
+  <p class="b" style="right:86%;top:15%">天氣也是這樣。開頭差一點點，<br>大約兩個星期後，就對不上了。</p></section>
+<section id="s5"><div class="hold" id="h5"></div><h2 class="b">放手</h2><p class="b n">讓牠們擠在一點上，同時放手。一開始像一滴墨，過一陣子，每一隻都有自己的路。</p><div class="ui"><label for="sp">起點擠在 <output id="spO"></output> 的範圍裡</label><input id="sp" type="range" min="1" max="9" step="1" value="3"><p id="say" aria-live="polite" style="min-height:3em"></p><button type="button" id="again">再放一次</button></div></section>
+<section id="s6"><h2>換一陣風</h2>
+  <div class="fan"><button type="button" class="hold" data-r=".5" aria-label="開合第一把扇子"></button><p><b>〇・五</b>幾乎沒有風。從哪裡出發，最後都停在同一點。</p></div>
+  <div class="fan"><button type="button" class="hold" data-r="14" aria-label="開合第二把扇子"></button><p><b>十四</b>有一點風。繞著其中一邊，愈繞愈小，然後停住。</p></div>
+  <div class="fan"><button type="button" class="hold" data-r="28" aria-label="開合第三把扇子"></button><p><b>二十八</b>勞侖次用的風。兩邊來回，從來不走同一條路。</p></div>
+  <div class="fan"><button type="button" class="hold" data-r="99.96" aria-label="開合第四把扇子"></button><p><b>九十九點九六</b>風再大，反而走回原路，打成一個結。</p></div></section>
+<section id="s8"><button type="button" class="hold" id="h8" aria-label="讓大蝴蝶散開，再聚回來"></button><h2 class="b">合成一隻</h2><p class="b n">把牠們叫回來，幾百隻小的排成一隻大的。是小的夢見大的，還是大的夢見小的？點牠一下，又散了。</p></section>
+<section id="s7"><h2 class="b">此之謂物化</h2><div class="b f">x′ = <i>10</i> (y − x)<br>y′ = x (<i>28</i> − z) − y<br>z′ = xy − <i>8/3</i> z</div><p class="b n">整幅手卷只用了這三行。x 是空氣翻騰得多快，y 和 z 是冷熱差多少。</p><p class="b by">內容取自 <a href="https://xieyaozhong.github.io/DESI/#crystal-passage">DESI 水光數域，混沌的蝴蝶</a>　<span class="seal">卷終</span></p></section>
+</main>
+
+<script src="three-r170.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t)},still=matchMedia('(prefers-reduced-motion:reduce)'),T=THREE,main=$('main');
+let seed=23;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+/* ---- the three lines ---- */
+const rk=(p,h,r=28)=>{const f=(x,y,z)=>[10*(y-x),x*(r-z)-y,x*y-8/3*z],[x,y,z]=p,a=f(x,y,z),b=f(x+h/2*a[0],y+h/2*a[1],z+h/2*a[2]),c=f(x+h/2*b[0],y+h/2*b[1],z+h/2*b[2]),d=f(x+h*c[0],y+h*c[1],z+h*c[2]);p[0]+=h/6*(a[0]+2*b[0]+2*c[0]+d[0]);p[1]+=h/6*(a[1]+2*b[1]+2*c[1]+d[1]);p[2]+=h/6*(a[2]+2*b[2]+2*c[2]+d[2]);return p};
+const run=(p,n,h,r)=>{const o=new Float32Array(n*3);for(let i=0;i<n;i++){o.set(p,i*3);rk(p,h,r)}return o};
+
+/* this page is far wider than the screen, and phones may then report a zoomed-out innerWidth */
+const vw=()=>document.documentElement.clientWidth,vh=()=>$('#gl').clientHeight||innerHeight;
+/* ---- hands: the wheel and the arrow keys unroll the scroll ---- */
+let goal=null;const nudge=d=>{const max=main.offsetWidth-vw();if(still.matches){scrollBy({left:-d,behavior:'instant'});return}goal=(goal??0)+d;wake()};
+addEventListener('wheel',e=>{if(e.ctrlKey)return;const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:0;if(d){e.preventDefault();nudge(d*(e.deltaMode===1?32:1)*1.15)}},{passive:false});
+addEventListener('keydown',e=>{if(e.target.matches?.('input,button,a')&&e.key!=='PageDown'&&e.key!=='PageUp')return;const w=vw()*.8,d={ArrowDown:90,ArrowUp:-90,PageDown:w,PageUp:-w,' ':e.shiftKey?-w:w}[e.key];if(d){e.preventDefault();nudge(d)}});
+
+/* ---- a long landscape: two flights drawn against time ---- */
+const H0=.01,N4=3400,start=[1.2,2.1,20];for(let i=0;i<900;i++)rk(start,H0);const A=run([...start],N4,H0),B=run([start[0]+1e-5,start[1],start[2]],N4,H0);
+const far=[[3,9,24],[-7,-3,31]].map(p=>{for(let i=0;i<500;i++)rk(p,H0);return run(p,N4,H0)});
+let L4={w:1,h:1};const yOf=(P,i)=>L4.h*.58-P[i*3]*L4.h*.0125;
+function land(){const s=$('#land'),w=s.clientWidth,h=s.clientHeight;L4={w,h};for(const e of[...s.querySelectorAll('path,g')])e.remove();const X=i=>w-i/(N4-1)*w,ns='http://www.w3.org/2000/svg',el=(d,f,o={})=>{const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('fill',f);for(const k in o)p.setAttribute(k,o[k]);return p};
+  const ridge=(P,b,k,st)=>{let d=`M${w} ${h}`;for(let i=0;i<N4;i+=st)d+=`L${X(i).toFixed(1)} ${(b-P[i*3+2]*k).toFixed(1)}`;return d+`L0 ${h}Z`};s.append(el(ridge(far[1],h*.66,h*.0088,6),'url(#w2)'),el(ridge(far[0],h*.84,h*.0092,6),'url(#w1)'),el(ridge(A,h*1.04,h*.0070,5),'url(#w3)'));
+  const g=document.createElementNS(ns,'g');g.id='fl';const brush=(P,c,bw)=>{let u='',l='';for(let i=0;i<N4;i+=3){const j=Math.min(N4-1,i+3),x=X(i),y=yOf(P,i),dx=X(j)-x,dy=yOf(P,j)-y,q=Math.hypot(dx,dy)||1,v=clamp(q/(w/N4*3)/5),t=bw*(1.25-.85*v)*(1+.22*Math.sin(i*.09)+.1*Math.sin(i*.37)),nx=-dy/q*t,ny=dx/q*t;u+=`${i?'L':'M'}${(x+nx).toFixed(1)} ${(y+ny).toFixed(1)}`;l=`L${(x-nx).toFixed(1)} ${(y-ny).toFixed(1)}`+l}return el(u+l+'Z',c,{style:'mix-blend-mode:multiply'})};g.append(brush(B,'#c8361f',2.7),brush(A,'#141517',2.3));s.append(g)}
+
+/* ---- three dimensions, measured in the page's own pixels ---- */
+let R=null;try{R=new T.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true,powerPreference:'high-performance'})}catch{}
+let raf=0,last=0;function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(t=>frame(t))}let frame=()=>{raf=0;step(0)};
+function step(dt){if(goal){const d=goal*(1-Math.exp(-dt*9));scrollBy({left:-(Math.abs(d)<1?Math.sign(goal):d),behavior:'instant'});goal-=Math.abs(d)<1?Math.sign(goal):d;if(Math.abs(goal)<1)goal=null}return goal!==null}
+const small=vw()<760,flock={wait:0,t:0,p:[],e:3};
+const spread=()=>{let m=0;const a=flock.p,n=a.length;for(let i=0;i<n;i+=7){const q=a[i].q,b=a[(i*3+5)%n].q;m+=Math.hypot(q[0]-b[0],q[1]-b[1],q[2]-b[2])}return m/Math.ceil(n/7)};
+const NF=small?260:560;function release(){flock.t=0;flock.done=false;const c=[1.2,2.1,20];for(let i=0;i<330;i++)rk(c,H0);const e=10**-flock.e;flock.p=Array.from({length:NF},(_,i)=>({q:c.map(v=>v+(rnd()-.5)*e),o:null,s:rnd(),c:i%2}));flock.n=0;$('#say').textContent='';wake()}
+$('#sp').oninput=e=>{flock.e=+e.target.value;say5();release()};$('#again').onclick=release;const say5=()=>$('#spO').textContent=flock.e===1?'十分之一':flock.e===2?'百分之一':['','','','千','萬','十萬','百萬','千萬','億','十億'][flock.e]+'分之一';say5();release();
+
+if(R){
+R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NoToneMapping;R.setClearColor(0,0);R.autoClear=false;
+const sA=new T.Scene(),sB=new T.Scene(),cam=new T.PerspectiveCamera(26,1,10,9000);let W=1,H=1,D=1,ready=false;
+/* smoothstep with its edges reversed is undefined in GLSL, so spell it out */
+const SS='float ss_(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}vec2 ss_(vec2 a,vec2 b,vec2 x){vec2 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}\n#define smoothstep ss_\n';
+/* ink butterflies: two wings, folded about the direction of flight */
+const NB=small?800:1500,MAX=NB+NF+8,g=new T.InstancedBufferGeometry(),vp=[];for(const s of[1,-1])vp.push(-1,0,s, 1,0,s, 1,1,s, -1,0,s, 1,1,s, -1,1,s);g.setAttribute('position',new T.BufferAttribute(new Float32Array(vp),3));const mk=(n,k)=>{const a=new T.InstancedBufferAttribute(new Float32Array(MAX*k),k);a.setUsage(T.DynamicDrawUsage);g.setAttribute(n,a);return a.array},iP=mk('iP',3),iD=mk('iD',3),iS=mk('iS',4);
+const bug=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,vertexShader:`attribute vec3 iP,iD;attribute vec4 iS;varying vec2 v;varying vec2 c;varying float s_;void main(){vec3 f=normalize(iD+vec3(1e-5)),s=normalize(cross(vec3(.10,.16,1.),f)),n=cross(f,s);float a=iS.y;vec3 w=s*position.z*cos(a)+n*sin(a);vec3 p=iP+(f*position.x*.95+w*position.y*1.06)*iS.x;v=position.xy;c=iS.zw;s_=iS.x;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+ fragmentShader:SS+`varying vec2 v;varying vec2 c;varying float s_;float g(float t,float m,float w){t=(t-m)/w;return exp(-t*t);}void main(){vec2 p=vec2(v.x,max(v.y,0.));float r=length(p),t=atan(p.x,p.y);float R=max(1.02*g(t,.70,.44),.80*g(t,-.62,.52));R*=1.-.045*sin(t*17.);float d=R-r,w=fwidth(r)*1.1;float a=smoothstep(-w,w,d);float body=smoothstep(.055+w,.055,p.y)*step(abs(p.x),.42);float rim=smoothstep(.26,.0,d),vein=.5+.5*sin(t*30.);float ink=mix(.50+.12*vein,1.,rim);ink=mix(ink,1.,smoothstep(.30,.0,r));float eye=smoothstep(.10,.06,length(p-vec2(.42,.56)))+smoothstep(.085,.05,length(p-vec2(-.33,.40)));if(s_>30.)ink*=1.-.75*eye;a=max(a*ink,body);vec3 k=mix(vec3(.075,.080,.088),vec3(.735,.155,.075),c.x);gl_FragColor=vec4(k,a*c.y);if(gl_FragColor.a<.01)discard;}`}));bug.frustumCulled=false;bug.renderOrder=2;sA.add(bug);
+let nb=0;const fly=(x,y,z,dx,dy,dz,size,flap,red,al)=>{if(nb>=MAX)return;iP[nb*3]=x;iP[nb*3+1]=y;iP[nb*3+2]=z;iD[nb*3]=dx;iD[nb*3+1]=dy;iD[nb*3+2]=dz;iS[nb*4]=size;iS[nb*4+1]=flap;iS[nb*4+2]=red;iS[nb*4+3]=al;nb++};
+/* hundreds of small ones settle into one large one, cut to the same wing */
+const NW=small?420:900,wings=[],big={free:0};{const G=(t,m,w)=>Math.exp(-(((t-m)/w)**2)),RR=t=>Math.max(1.02*G(t,.70,.44),.80*G(t,-.62,.52));while(wings.length<NW){const t=(rnd()*2-1)*1.55,Q=RR(t);if(Q<.14||rnd()>Q)continue;const e=rnd()<.46,q=Q*(e?.90+.10*rnd():Math.sqrt(rnd())*.92),x=Math.sin(t)*q,y=Math.cos(t)*q;if(y<.05)continue;const spot=Math.hypot(x-.42,y-.50)<.10||Math.hypot(x+.36,y-.44)<.07;wings.push({x,y,s:wings.length%2?1:-1,z:rnd(),red:spot?1:0,a:e?1:.62,p:null,v:[0,0,0]})}for(let i=0;i<34;i++)wings.push({x:.52-i/33*1.12,y:0,s:i%2?1:-1,z:.4+rnd()*.3,red:0,a:1,p:null,v:[0,0,0]})}
+/* a puff of butterflies leaves every fan that opens */
+const puffs=[],puff=F=>{for(let i=0;i<(small?16:34);i++){const a=(rnd()*2-1)*1.2;if(puffs.length<240)puffs.push({F,t:0,l:2+rnd()*1.6,s:rnd(),p:[Math.sin(a)*(.45+rnd()*.5),Math.cos(a)*(.45+rnd()*.5)-.4,.1],v:[Math.sin(a)*(.5+rnd()*.9)+(rnd()-.5)*.4,.5+rnd()*.9,.6+rnd()*2.2]})}};
+/* the road itself, as a hair-thin line */
+const NT=24000,TR=(()=>{const p=[1,1,20];for(let i=0;i<2000;i++)rk(p,.005);return run(p,NT,.005)})(),lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(TR,3));const road=new T.Line(lg,new T.LineBasicMaterial({color:0x17181a,transparent:true,opacity:.10,depthTest:false}));road.frustumCulled=false;road.matrixAutoUpdate=false;sA.add(road);
+const me=Array.from({length:NB},()=>({i:rnd()*NT,s:rnd(),v:.75+rnd()*.5,o:[0,0,0],u:[0,0,0]}));
+/* light for solid things */
+sB.add(new T.HemisphereLight(0xf2f7f8,0x54605f,2.0));const key=new T.DirectionalLight(0xfffaf0,2.2);key.position.set(-.5,.75,1);sB.add(key);
+/* rollers: what is still rolled up, and what has been read */
+const silk=(()=>{const c=document.createElement('canvas');c.width=256;c.height=512;const x=c.getContext('2d');x.fillStyle='#5e7f83';x.fillRect(0,0,256,512);x.strokeStyle='#8fb0ae66';x.lineWidth=2;for(let j=0;j<17;j++)for(let i=0;i<9;i++){const a=i*32+(j%2)*16,b=j*32;x.beginPath();x.moveTo(a,b-15);x.lineTo(a+15,b);x.lineTo(a,b+15);x.lineTo(a-15,b);x.closePath();x.stroke();x.beginPath();x.arc(a,b,3.4,0,TAU);x.stroke()}for(let i=0;i<5000;i++){x.fillStyle=rnd()<.5?'#ffffff0c':'#0000000e';x.fillRect(rnd()*256,rnd()*512,1,6)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;return t})();
+const roll=()=>{const G=new T.Group(),sk=new T.MeshStandardMaterial({map:silk,roughness:.62}),wd=new T.MeshStandardMaterial({color:0x4a2c1c,roughness:.35}),b=new T.Mesh(new T.CylinderGeometry(1,1,1,48,1),sk),pts=[[0,0],[.62,0],[.66,.05],[.5,.12],[.5,.3],[.86,.42],[.94,.66],[.82,.9],[.45,1],[0,1.02]].map(a=>new T.Vector2(...a)),kg=new T.LatheGeometry(new T.SplineCurve(pts).getPoints(40),36),k1=new T.Mesh(kg,wd),k2=new T.Mesh(kg,wd);wd.side=T.DoubleSide;k2.rotation.x=Math.PI;const sh=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{f:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SS+'varying vec2 v;uniform float f;void main(){float d=f>0.?v.x:1.-v.x;gl_FragColor=vec4(.05,.08,.09,.46*pow(1.-d,2.2)*smoothstep(0.,.03,v.y)*smoothstep(1.,.97,v.y));}'}));G.add(sh,b,k1,k2);sB.add(G);return{G,b,k1,k2,sh}},RL=roll(),RR=roll();
+/* folding fans */
+const fans=[...document.querySelectorAll('.fan .hold')].map((el,fi)=>{const r=+el.dataset.r,c=document.createElement('canvas');c.width=1200;c.height=720;const x=c.getContext('2d');x.fillStyle='#f3f1e6';x.fillRect(0,0,1200,720);for(let i=0;i<160;i++){x.fillStyle=`rgba(196,160,90,${rnd()*.22})`;x.beginPath();x.arc(rnd()*1200,rnd()*720,rnd()*9,0,TAU);x.fill()}
+  const S=r<1?17:r<20?17:r<50?10.4:3.3,cz=r<1?9:r<20?13:r<50?25:100,cy=r<1?300:300,P=q=>[600+(q[0]*.92+q[1]*.10)*S,cy-(q[2]-cz)*S*(r>50?.86:.92)];x.lineCap='round';const starts=r<1?12:r<20?3:1;for(let k=0;k<starts;k++){const a=k/starts*TAU+.3;let q=r<1?[17*Math.cos(a),17*Math.sin(a),9+9*Math.sin(a*2+1)]:r<20?[(k-1)*8+2,(k-1)*11-3,8+k*5]:[1,1,r>50?90:20];if(r>20)for(let i=0;i<(r>50?60000:3000);i++)rk(q,r>50?.0005:.005,r);const n=r<1?1500:r<20?5200:r<50?9000:26000,h=r>50?.0005:.005;let p=P(q);for(let i=0;i<n;i++){rk(q,h,r);const u=P(q),v=Math.hypot(u[0]-p[0],u[1]-p[1]);x.strokeStyle=fi===3?`rgba(184,44,24,.22)`:k===1&&r<20?`rgba(184,44,24,.62)`:`rgba(20,21,23,${r>20&&r<50?.42:.62})`;x.lineWidth=clamp(5.2-v*.55,.9,r>50?3.4:4.6)*(r<20?1.1:.8);x.beginPath();x.moveTo(...p);x.lineTo(...u);x.stroke();p=u}}
+  if(r<1||r<20){const f=r<1?[[0,0,0]]:[[Math.sqrt(8/3*13),Math.sqrt(8/3*13),13],[-Math.sqrt(8/3*13),-Math.sqrt(8/3*13),13]];x.fillStyle='#141517';for(const q of f){const u=P(q);x.beginPath();x.arc(...u,r<1?11:8,0,TAU);x.fill()}}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const NP=28,fg=new T.BufferGeometry(),n=NP*2+1,pos=new Float32Array(n*2*3),uv=new Float32Array(n*2*2),id=[];for(let i=0;i<n;i++){const a=mix(1,-1,i/(n-1))*1.33+Math.PI/2;for(let j=0;j<2;j++){const q=j?1:.36;uv[(i*2+j)*2]=.5+Math.cos(a)*q/2;uv[(i*2+j)*2+1]=(Math.sin(a)*q-.02)/1.0*.98}if(i<n-1){const k=i*2;id.push(k,k+1,k+2,k+2,k+1,k+3)}}fg.setAttribute('position',new T.BufferAttribute(pos,3));fg.setAttribute('uv',new T.BufferAttribute(uv,2));fg.setIndex(id);const leaf=new T.Mesh(fg.toNonIndexed(),new T.MeshStandardMaterial({map:t,roughness:.9,side:T.DoubleSide,flatShading:true})),G=new T.Group();G.add(leaf);const wood=new T.MeshStandardMaterial({color:fi===3?0x7a2417:0x33211a,roughness:.45}),ribs=[];for(let i=0;i<=NP;i+=2){const m=new T.Mesh(new T.BoxGeometry(i===0||i===NP?.05:.026,1,.012),wood);G.add(m);ribs.push([m,i])}const pin=new T.Mesh(new T.CylinderGeometry(.03,.03,.09,20),new T.MeshStandardMaterial({color:0xb9964e,roughness:.3,metalness:.6}));pin.rotation.x=Math.PI/2;G.add(pin);sB.add(G);
+  const F={el,G,leaf,ribs,o:0,want:null,n,id,shape(o){const full=1.33*mix(.05,1,o),dz=mix(.028,.012,o)*(o<.02?1:1),pt=(i,j)=>{const a=mix(1,-1,i/(n-1))*full+Math.PI/2,q=j?1:.36;return[Math.cos(a)*q,Math.sin(a)*q,(i%2?dz:-dz)*(j?1:.5)+(1-o)*(i/(n-1)-.5)*.10]};const p=leaf.geometry.attributes.position;for(let k=0;k<id.length;k++){const v=id[k];p.setXYZ(k,...pt(v>>1,v&1))}p.needsUpdate=true;leaf.geometry.computeVertexNormals();for(const[m,i]of ribs){const a=mix(1,-1,i/NP)*full;m.position.set(Math.sin(-a)*.5*.98,Math.cos(a)*.5*.98,-.02+(i===0?-.012:i===NP?.03:0));m.scale.y=i===0||i===NP?1:.96;m.rotation.z=a}}};F.shape(0);el.onclick=()=>{F.want=F.o>.5?0:1;wake()};return F});
+const ptr={x:-9999,y:-9999,vx:0,vy:0,nx:0,ny:0,sx:0,sy:0};addEventListener('pointermove',e=>{ptr.vx=e.clientX-ptr.x;ptr.vy=e.clientY-ptr.y;ptr.x=e.clientX;ptr.y=e.clientY;ptr.nx=e.clientX/vw()*2-1;ptr.ny=e.clientY/vh()*2-1;wake()},{passive:true});
+let q_=1,slow=0; /* if frames come slowly, draw fewer pixels */
+function size(){W=vw();H=vh();R.setPixelRatio(Math.min(devicePixelRatio||1,W*H>9e5?1.5:2)*q_);R.setSize(W,H,false);D=H/2/Math.tan(13*Math.PI/180);cam.aspect=W/H;cam.position.set(0,0,D);cam.far=D+3000;cam.updateProjectionMatrix();land();wake()}
+let t=0,lastX=null;const eu=new T.Euler(),M=new T.Matrix4(),q3=new T.Vector3(),S3=new T.Matrix4();
+const seen=r=>r.right>-80&&r.left<W+80;
+frame=now=>{raf=0;const dt=Math.min(.04,(now-last)/1000||0);last=now;const live=!still.matches;let more=step(dt)||live;if(live)t+=dt;if(live&&dt>.031){if(++slow>26&&q_>.5){q_*=.8;slow=0;size()}}else slow=Math.max(0,slow-1.5);nb=0;ptr.sx+=(ptr.nx-ptr.sx)*(1-Math.exp(-dt*3));ptr.sy+=(ptr.ny-ptr.sy)*(1-Math.exp(-dt*3));
+  const mr=main.getBoundingClientRect(),prog=clamp((mr.right-W)/(mr.width-W)),ch=parseFloat(getComputedStyle(main).paddingTop);
+  /* opening flock */
+  const r1=$('#h1').getBoundingClientRect();road.visible=false;if(seen(r1)){const cx=r1.left+r1.width/2-W/2,cy=H/2-(r1.top+r1.height*.5),k=Math.min(r1.width/50,r1.height/60);eu.set(.10+ptr.sy*.18,-.72+(live?Math.sin(t*.16)*.42:0)+ptr.sx*.35,0);M.makeRotationFromEuler(eu);const e=M.elements;road.visible=true;road.matrix.copy(M).multiply(S3.makeScale(k,k,k)).setPosition(cx,cy,0);/* z is up */const ax=(x,y,z,o)=>{const X=x*k,Y=(z-25)*k,Z=-y*k*.9;o[0]=e[0]*X+e[4]*Y+e[8]*Z;o[1]=e[1]*X+e[5]*Y+e[9]*Z;o[2]=e[2]*X+e[6]*Y+e[10]*Z;return o};road.matrix.set(e[0]*k,-e[8]*k*.9,e[4]*k,cx-e[4]*25*k,e[1]*k,-e[9]*k*.9,e[5]*k,cy-e[5]*25*k,e[2]*k,-e[10]*k*.9,e[6]*k,-e[6]*25*k,0,0,0,1);road.matrixWorldNeedsUpdate=true;
+    const p=[0,0,0],q=[0,0,0],px=ptr.x-W/2,py=H/2-ptr.y,sz=clamp(Math.min(r1.width,r1.height)*.019,8,18);for(const b of me){if(live)b.i=(b.i+dt*46*b.v)%NT;const i=b.i|0,j=(i+4)%NT,f=b.i-i,a=Math.min(NT-1,i+1);ax(mix(TR[i*3],TR[a*3],f),mix(TR[i*3+1],TR[a*3+1],f),mix(TR[i*3+2],TR[a*3+2],f),p);ax(TR[j*3],TR[j*3+1],TR[j*3+2],q);if(Math.abs(TR[j*3]-TR[i*3])>6)continue;
+      if(live){const x=p[0]+cx+b.o[0],y=p[1]+cy+b.o[1],dx=x-px,dy=y-py,d=Math.hypot(dx,dy),R0=Math.min(130,H*.16);if(d<R0){const w=(1-d/R0)*dt*2600;b.u[0]+=dx/(d||1)*w;b.u[1]+=dy/(d||1)*w;b.u[2]+=(b.s-.2)*w*1.4}for(let z=0;z<3;z++){b.u[z]+=(-b.o[z]*7-b.u[z]*3.4)*dt;b.o[z]+=b.u[z]*dt}}
+      const dp=clamp(.5+(p[2]+b.o[2])/(k*40));fly(p[0]+cx+b.o[0],p[1]+cy+b.o[1],p[2]+b.o[2],q[0]-p[0]+b.u[0]*.02,q[1]-p[1]+b.u[1]*.02,q[2]-p[2],sz*(.65+.75*b.s),.45+.75*Math.sin(t*(9+5*b.s)+b.s*40),0,mix(.26,.92,dp*dp))}}
+  /* the two riders */
+  const s4=$('#s4').getBoundingClientRect(),gp=$('#gap');if(seen(s4)){const X=clamp(W*(small?.42:.46),s4.left,s4.right),i=clamp((s4.right-X)/s4.width*(N4-1),0,N4-1),a=i|0,b=Math.min(N4-1,a+1),f=i-a,j=Math.min(N4-1,a+8),on=s4.right>X&&s4.left<X-1;$('#fl')?.style.setProperty('clip-path',`inset(-200px -10px -200px ${(X-s4.left).toFixed(1)}px)`);gp.style.opacity=on?1:0;if(on){const o=s4.top,ya=mix(yOf(A,a),yOf(A,b),f),yb=mix(yOf(B,a),yOf(B,b),f),dx=-(s4.width/N4)*8,sz=small?34:46,fl=live?.42+.8*Math.sin(t*7.5):.5,gapv=Math.hypot(A[a*3]-B[a*3],A[a*3+1]-B[a*3+1],A[a*3+2]-B[a*3+2]);fly(X-W/2,H/2-o-yb,26,dx,-(yOf(B,j)-yOf(B,a)),0,sz,live?.42+.8*Math.sin(t*7.5+(gapv>1?1.6:0)):.35,1,.92);fly(X-W/2,H/2-o-ya,40,dx,-(yOf(A,j)-yOf(A,a)),0,sz,fl,0,.96);
+      gp.style.left=X-s4.left+'px';gp.style.top=Math.max(Math.max(ya,yb)+sz*1.35,L4.h*.62)+'px';const v=gapv<1e-4?gapv.toFixed(6):gapv<.01?gapv.toFixed(5):gapv<1?gapv.toFixed(3):gapv.toFixed(1);if(gp.dataset.v!==v){gp.dataset.v=v;gp.innerHTML=`相差<b>${v}</b>`}}}
+  /* let go */
+  const r5=$('#h5').getBoundingClientRect();if(seen(r5)){if(live&&r5.left<W*.8&&r5.right>W*.2){let n=Math.max(1,Math.round(dt*.9/H0*1.0));flock.t+=n*H0;for(const b of flock.p){if(!b.o)b.o=[0,0,0];b.o[0]=b.q[0];b.o[1]=b.q[1];b.o[2]=b.q[2];for(let z=0;z<n;z++)rk(b.q,H0)}}else if(!live&&!flock.n){for(const b of flock.p){for(let z=0;z<2600;z++)rk(b.q,H0);b.o=[...b.q];rk(b.o,-.03)}flock.n=1;flock.t=26}
+    const cx=r5.left+r5.width/2-W/2,cy=H/2-(r5.top+r5.height*.5),k=Math.min(r5.width/50,r5.height/60),an=-.72+(live?Math.sin(t*.13)*.4:0)+ptr.sx*.3,c=Math.cos(an),s=Math.sin(an),sz=clamp(Math.min(r5.width,r5.height)*.021,11,20);const m=spread(),tight=clamp(1-m/3);for(const b of flock.p){const X=b.q[0]*k,Y=(b.q[2]-25)*k,Z=-b.q[1]*k*.9,o=b.o||b.q,dx=(b.q[0]-o[0]),dy=b.q[2]-o[2],dz=-(b.q[1]-o[1])*.9;const jx=(b.s-.5)*sz*2.6*tight,jy=(b.s*7%1-.5)*sz*2.6*tight;fly(cx+c*X+s*Z+jx,cy+Y+jy,-s*X+c*Z,c*dx+s*dz,dy+1e-4,-s*dx+c*dz,sz*(.7+.6*b.s),.45+.75*Math.sin(t*(9+4*b.s)+b.s*50),b.c,.40+.52*clamp(.5+(-s*X+c*Z)/(k*36)))}
+    const msg=`過了 ${flock.t.toFixed(0)}。${m<.5?'還擠成一團，像一隻。':m<8?'開始拉長了。':'散開了，再也湊不回去。'}`;if($('#say').textContent!==msg)$('#say').textContent=msg}
+  /* one out of many */
+  const r8=$('#h8').getBoundingClientRect();if(seen(r8)){const cx=r8.left+r8.width/2-W/2,cy=H/2-(r8.top+r8.height*.53),S=Math.min(r8.width*.40,r8.height*.47),fl=live?.60+.56*Math.sin(t*2.7):.42;eu.set(-.62+ptr.sy*.3,(live?Math.sin(t*.37)*.42:-.2)+ptr.sx*.5,.34+(live?Math.sin(t*.53)*.12:0));M.makeRotationFromEuler(eu);const e=M.elements,C=Math.cos(fl),Z=Math.sin(fl),lift=live?Math.sin(t*2.7+2.2)*S*.05:0,px=ptr.x-W/2,py=H/2-ptr.y;big.free=Math.max(0,big.free-dt);
+    for(const b of wings){const X=b.s*C*b.y*1.06,Y=b.x*.95,q=Z*b.y*1.06,T0=(e[0]*X+e[4]*Y+e[8]*q)*S,T1=(e[1]*X+e[5]*Y+e[9]*q)*S+lift,T2=(e[2]*X+e[6]*Y+e[10]*q)*S;if(!b.p||!live)b.p=live?[(b.z*7.3%1-.5)*W*2.2,(b.z*13.7%1-.5)*H*2.4,(b.z*29.1%1-.4)*900]:[T0,T1,T2];
+      if(live){const p=b.p,v=b.v,k=big.free>0?0:20+26*b.z,c=big.free>0?1.3:7.5;const dx=p[0]+cx-px,dy=p[1]+cy-py,d=Math.hypot(dx,dy),n=big.free>0?700:90;let a0=(T0-p[0])*k,a1=(T1-p[1])*k,a2=(T2-p[2])*k;if(d<90&&big.free<=0){const w=(1-d/90)*5200;a0+=dx/(d||1)*w;a1+=dy/(d||1)*w;a2+=w*.8}a0+=Math.sin(t*3.1+b.z*70)*n;a1+=Math.cos(t*2.7+b.z*91)*n;v[0]+=(a0-v[0]*c)*dt;v[1]+=(a1-v[1]*c)*dt;v[2]+=(a2-v[2]*c)*dt;for(let j=0;j<3;j++)p[j]+=v[j]*dt}
+      const o=b.s*b.y,D0=e[0]*o*C+e[4]*b.x+e[8]*Z*b.y,D1=e[1]*o*C+e[5]*b.x+e[9]*Z*b.y,D2=e[2]*o*C+e[6]*b.x+e[10]*Z*b.y;fly(cx+b.p[0],cy+b.p[1],b.p[2],D0*120+b.v[0],D1*120+b.v[1]+1,D2*120+b.v[2],S*.062*(.72+.62*b.z),.45+.75*Math.sin(t*(8+6*b.z)+b.z*40),b.red,b.a)}}
+  for(let i=puffs.length;i--;){const b=puffs[i];b.t+=dt;if(b.t>b.l||!live){puffs.splice(i,1);continue}const r=b.F.el.getBoundingClientRect(),k=Math.min(r.width*.47,r.height*.92);b.v[1]+=(.25-b.v[1]*.5)*dt;b.v[0]+=Math.sin(b.t*4+b.s*30)*1.6*dt;for(let j=0;j<3;j++)b.p[j]+=b.v[j]*dt*.8;fly(r.left+r.width/2-W/2+b.p[0]*k,H/2-(r.top+r.height*.70)+b.p[1]*k,60+b.p[2]*k*.7,b.v[0],b.v[1]+.2,b.v[2]*.4,14+12*b.s,.4+.8*Math.sin(b.t*(12+6*b.s)+b.s*40),b.s>.82?1:0,clamp(b.t*6)*clamp((b.l-b.t)*1.4)*.9)}
+  g.instanceCount=nb;for(const n of['iP','iD','iS'])g.attributes[n].needsUpdate=true;
+  /* fans open as they arrive */
+  for(const F of fans){const r=F.el.getBoundingClientRect();F.G.visible=seen(r);if(!F.G.visible)continue;const inn=r.left<W*.62&&r.right>W*.3,w=F.want??(inn?1:0);if(F.want===null&&!inn&&F.o<.02)F.o=0;F.o+=live?(w-F.o)*(1-Math.exp(-dt*3.2)):w-F.o;if(Math.abs(w-F.o)>.002)more=true;if(F.last!==F.o){if(live&&F.last<.3&&F.o>=.3)puff(F);F.shape(F.o);F.last=F.o}const k=Math.min(r.width*.47,r.height*.92);F.G.scale.setScalar(k);const mx=(r.left+r.width/2-W/2)/W;F.G.position.set(r.left+r.width/2-W/2,H/2-(r.top+r.height*.97),60);F.G.rotation.set(-.22+ptr.sy*.10,mx*.5+ptr.sx*.18,(1-F.o)*-.35)}
+  /* rollers */
+  const h=H-ch*2,u=clamp(W/1300,.42,1),rl=mix(50,15,prog)*u,rr=mix(13,50,prog)*u,X=mr.right-W;if(lastX===null)lastX=X;const d=X-lastX;lastX=X;const place=(o,x,rad,dir,dd)=>{o.G.position.set(x,0,rad*.4);o.b.scale.set(rad,h+3,rad);o.b.rotation.y+=dd/rad;silk.repeat.set(3,8);for(const[k,s]of[[o.k1,1],[o.k2,-1]]){k.scale.set(11*u+3,Math.min(ch*.92,34),11*u+3);k.position.y=s*(h/2+1)}o.sh.scale.set(90*u+rad,h,1);o.sh.position.set(dir*(45*u+rad*.9),0,-rad*.4+1);o.sh.material.uniforms.f.value=dir};
+  const atL=mr.left<=1?mr.left:0;place(RL,-W/2+rl*.55+Math.max(0,mr.left),rl,1,d*.9);place(RR,Math.min(W/2-rr*.55,mr.right-W/2),rr,-1,d*.9);
+  if(ready){R.clear();R.render(sA,cam);R.clearDepth();R.render(sB,cam)}if(more)wake()};
+$('#h8').onclick=()=>{if(big.free>0||still.matches)return;big.free=1.25;for(const b of wings){if(!b.p)continue;const l=Math.hypot(...b.p)||1,f=500+b.z*1100;for(let j=0;j<3;j++)b.v[j]+=b.p[j]/l*f*(j===2?.6:1)+(rnd()-.5)*700;b.v[2]+=b.z*900}wake()};
+addEventListener('resize',size);size();
+/* shaders are built in the background; the butterflies arrive once they are ready */
+{const go=()=>{ready=true;$('#gl').classList.add('on');wake()};Promise.all([R.compileAsync(sA,cam),R.compileAsync(sB,cam)]).then(go,go)}
+document.fonts?.ready.then(()=>{land();wake()});
+}else{land();addEventListener('resize',land)}
+document.addEventListener('scroll',wake,{passive:true});addEventListener('scroll',wake,{passive:true});document.addEventListener('visibilitychange',wake);
+}
+</script>
+</body>
+</html>
