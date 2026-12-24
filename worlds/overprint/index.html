@@ -99,16 +99,15 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .eq .n{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.5}
 .eq .n span:first-child{border-bottom:2px solid}
 .eq .pp{box-shadow:inset 0 -.55em var(--pink)}.eq .bb{box-shadow:inset 0 -.55em color-mix(in srgb,var(--blue) 45%,transparent)}
-.wall{padding:0 0 clamp(60px,9vw,130px)}
-.wall h2{font-size:clamp(26px,3.4vw,46px);padding:0 var(--gut)}
-.wall p{padding:6px var(--gut) 0}
-.proofs{perspective:900px;display:flex;gap:clamp(18px,2.4vw,36px);overflow-x:auto;padding:34px var(--gut) 26px;scroll-snap-type:x proximity;scroll-padding:var(--gut)}
-.proofs button{position:relative;flex:none;width:clamp(200px,22vw,300px);border:0;padding:0;background:var(--paper);cursor:pointer;scroll-snap-align:start;box-shadow:0 0 0 2px var(--deep);text-align:left;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .18s ease-out}
-.proofs button:nth-child(3n+1){rotate:-1.4deg}.proofs button:nth-child(3n){rotate:1.2deg}
-.proofs button::before{content:"";position:absolute;z-index:1;top:-13px;left:50%;width:76px;height:26px;translate:-50%;rotate:-2deg;background:color-mix(in srgb,var(--blue) 42%,transparent);mix-blend-mode:multiply}
-.proofs button:nth-child(even)::before{background:color-mix(in srgb,var(--pink) 55%,transparent);rotate:2.5deg}
-.proofs canvas{height:auto;aspect-ratio:4/3}
-.proofs span{display:block;padding:8px 12px 10px;font-size:14px;font-weight:700;line-height:1.5}
+.wall{position:relative;height:min(96vh,920px);min-height:580px;overflow:hidden;background:var(--blue);color:var(--paper)}
+.wall canvas{position:absolute;inset:0;touch-action:pan-y}
+.wall .say{position:absolute;z-index:2;left:0;top:clamp(20px,4.4vw,58px);width:min(25em,100%);padding:14px 26px 22px var(--gut);pointer-events:none;text-shadow:0 0 3px var(--blue),2px 2px 0 var(--blue),-2px -2px 0 var(--blue),2px -2px 0 var(--blue),-2px 2px 0 var(--blue),3px 0 0 var(--blue),-3px 0 0 var(--blue),0 3px 0 var(--blue),0 -3px 0 var(--blue)}.wall .say .go{pointer-events:auto;text-shadow:none}
+.wall h2{font-size:clamp(34px,5vw,72px)}
+.wall .go{margin-top:16px;padding:0 26px;min-height:58px;font-size:21px}.wall .go:hover{background:var(--paper);color:var(--deep)}
+.tag{position:absolute;z-index:2;left:0;top:0;background:var(--paper);color:var(--deep);font-size:14px;font-weight:700;line-height:1.5;padding:4px 12px;white-space:nowrap;visibility:hidden;pointer-events:none}.tag.on{visibility:visible}
+.proofs{position:absolute;margin:0;padding:0;list-style:none;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wall.flat .proofs{inset:auto var(--gut) 40px;width:auto;height:auto;clip-path:none;display:flex;flex-wrap:wrap;gap:10px}.wall.flat .proofs button{border:0;background:var(--paper);color:var(--deep);padding:8px 14px;font-weight:700}.wall.flat #fly{display:none}
+@media (prefers-reduced-motion:reduce){#fly{display:none}}
 
 /* ---- where it happens ---- */
 .use{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;overflow:hidden}
@@ -200,9 +199,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 </section>
 
 <section class="wall" aria-labelledby="wallh">
-  <h2 id="wallh">樣張牆</h2>
-  <p>印過的都釘在這裡。點任何一張，試印機會回到那組設定。</p>
-  <div class="proofs" id="proofs" tabindex="0" aria-label="樣張，可左右捲動"></div>
+  <canvas id="dry" aria-hidden="true"></canvas>
+  <div class="say"><h2 id="wallh">等墨乾</h2><p>印好的都晾在這裡。點任何一張，試印機會回到那組設定。</p><button class="go" type="button" id="fly">全部折成紙飛機</button></div>
+  <p class="tag" id="tag" aria-hidden="true"></p>
+  <ul class="proofs" id="proofs" aria-label="晾著的樣張"></ul>
 </section>
 
 <div id="use">
@@ -256,23 +256,29 @@ const xf=(m,p)=>{const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return[0,1,2].map(
 const SS='float ss_(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}vec2 ss_(vec2 a,vec2 b,vec2 x){vec2 t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}\n#define smoothstep ss_\n';
 const VERT=`#version 300 es
 precision highp float;
-${SS}layout(location=0) in vec2 aUv;
+${SS}layout(location=0) in vec2 aUv;layout(location=1) in vec2 aK;uniform vec4 uFd,uBn;
 uniform mat4 uVP,uInv,uM;uniform int uShape;uniform vec2 uA,uB;uniform vec4 uBox,uW;uniform float uT,uPhi,uAmp,uLift,uR,uDamp,uSp;
 out vec3 vP,vN;out vec2 vUv;out float vB;
 const float TAU=6.2831853;
 float env(float d){return 1./sqrt(1.+d*.16);}
 float H(vec2 p){float a=length(p-uA),b=length(p-uB);return uAmp*.5*(env(a)*cos(TAU*a-uT)+env(b)*cos(TAU*b-uT-uPhi));}
 float G(vec2 p){float r=length(p),t=atan(p.y,p.x);return uAmp*smoothstep(.8,2.6,r)*env(r*2.)*cos(2.*t+TAU*r*uSp-uT);}
+vec3 turn(vec3 p,vec3 d,float a){float c=cos(a),s=sin(a);return p*c+cross(d,p)*s+d*dot(d,p)*(1.-c);}
 void main(){vec3 P=vec3(0),N=vec3(0,1,0);float th=aUv.x*TAU,v=aUv.y;vUv=aUv;vB=0.;
   if(uShape==0){vec2 n=(aUv*2.-1.)*1.22;vec4 a=uInv*vec4(n,-1,1),b=uInv*vec4(n,1,1);vec3 o=a.xyz/a.w,r=normalize(b.xyz/b.w-o);
     float t=r.y<-.004?-o.y/r.y:1e4;vec2 q=o.xz+r.xz*min(t,150.);float d=length(q-o.xz);if(d>120.)q=o.xz+normalize(r.xz)*120.;
     P=vec3(q.x,H(q)*smoothstep(110.,25.,d),q.y);}
   else if(uShape==1){vec2 q=uBox.xy+(aUv-.5)*uBox.zw;P=vec3(q.x,uLift+(uSp>0.?G(q):H(q)),q.y);}
-  else if(uShape==2){float c=min(1.,min(v,1.-v)/.06),z=uBox.z*(clamp((v-.06)/.88,0.,1.)-.5);P=vec3(sin(th)*uR*c,-cos(th)*uR*c,z);vB=th>3.14159?th-TAU:th;N=vec3(sin(th),-cos(th),0);}
+  else if(uShape==2){float c=min(1.,min(v,1.-v)/.06),z=uBox.z*(clamp((v-.06)/.88,0.,1.)-.5);P=vec3(sin(th)*uR*c,-cos(th)*uR*c+uW.x*z*z,z);vB=th>3.14159?th-TAU:th;N=vec3(sin(th),-cos(th),0);}
   else if(uShape==3){float x=(aUv.x-.5)*uBox.z;float k=uDamp>90.?1.:smoothstep(uDamp+1.4,uDamp-1.,x);
     P=vec3(x,uLift+k*(uW.x*sin(uBox.x*x-uT)+uW.y*sin(uBox.x*x-uT+uPhi)),(v-.5)*uBox.w);
     float s=k*(uW.x*cos(uBox.x*x-uT)+uW.y*cos(uBox.x*x-uT+uPhi))*uBox.x;N=normalize(vec3(-s,1,0));}
   else if(uShape==4){float f=v*3.14159;N=vec3(cos(th)*sin(f),cos(f),sin(th)*sin(f));P=N*uR;}
+  else if(uShape==6){ /* every crease of a paper dart runs through the nose: corners back, edges back, in half, wings out */
+    vec3 p=vec3(1.-aUv.x,abs(aUv.y),0);int k=int(aK.x+.5);const float w=.157,q=.3927;
+    if(k>3)p=turn(p,vec3(cos(2.*q),sin(2.*q),0),uFd.x);if(k>1&&k<6)p=turn(p,vec3(cos(q),sin(q),0),uFd.y);
+    p.z+=(k<2?0.:k>5?.004:k>3?.008:.012)*uFd.y/3.1416;if(k==1||k==2||k==5||k==6)p=turn(p,vec3(cos(w),sin(w),0),uFd.w);
+    p=turn(p,vec3(1,0,0),uFd.z);P=vec3(1.-p.x,p.y*aK.y,p.z);float y=.75-P.y;P.z+=uBn.x*y*y+uBn.y*y*sin(P.x*2.1+y*3.1-uBn.z);vUv=aUv*.5;}
   else{float a=v*3.14159;vec3 c=vec3(cos(a),sin(a),0)*uR;vec3 e=normalize(c);N=e*cos(th)+vec3(0,0,1)*sin(th);P=c+N*vec3(uBox.w,uBox.w,uBox.w*2.2);N=normalize(N*vec3(1,1,.45));}
   if(uShape>1){P=(uM*vec4(P,1)).xyz;N=mat3(uM)*N;}
   vP=P;vN=N;gl_Position=uVP*vec4(P,1);}`;
@@ -308,6 +314,10 @@ void main(){
     float ph=TAU*(N.y*2.1+w*1.15+(1.-f)*1.7-uT*.05);ink=vec2(ring(ph,.46),ring(ph+2.4,.46));
     float s=max(dot(reflect(-L,N),V),0.);wh=smoothstep(.93,.95,s);wh=max(wh,smoothstep(.985,.99,max(dot(reflect(-normalize(vec3(.5,-.6,.6)),N),V),0.)));
     float rim=smoothstep(.24,.16,f);ink=max(ink,vec2(rim));sh=smoothstep(.1,-.9,dot(N,L))*.5;}
+  else if(uKind==5){ /* a finished print: ink on the front, a ghost of it on the back */
+    vec2 q=vec2(vUv.x,-vUv.y)*uBox.z;float da=length(q-uA),db=length(q-uB);ink=vec2(ring(TAU*da-uT,duty(da)),ring(TAU*db-uT-uPhi,duty(db)));
+    N=normalize(cross(dFdx(vP),dFdy(vP)));if(dot(N,uEye-vP)<0.)N=-N;if(!gl_FrontFacing)ink=vec2(dots(px,.26,ink.x*.16),dots(px,1.31,ink.y*.16));
+    float l=dot(N,L);sh=smoothstep(.62,-.35,l)*.72;vec2 e=vec2(.5,.375)-abs(vUv);float m=min(e.x,e.y)/max(fwidth(vUv.x)+fwidth(vUv.y),1e-5);ink=max(ink,vec2(1.-smoothstep(.8,1.6,m)));}
   else{vec2 q=vP.xz;float r=length(q),t=atan(q.y,q.x),ph=2.*t+TAU*r*uSp-uT,k=smoothstep(.8,2.6,r);
     /* atan jumps by 2 pi, so 2*t jumps by 4 pi and the rings stay seamless */
     float f=TAU*uSp*fwidth(r)+2.*fwidth(r)/max(r,.4);float w=.5+.5*cos(ph),d=mix(.5,.34,smoothstep(0.,uFar,r)),tt=.5+.5*cos(3.14159*d),a=f*.5;
@@ -328,9 +338,12 @@ const G=(()=>{
   gl.useProgram(pr);const loc={},u=k=>loc[k]??=gl.getUniformLocation(pr,k);
   const grid=(nx,ny)=>{const v=new Float32Array((nx+1)*(ny+1)*2),ix=new Uint32Array(nx*ny*6);let i=0;for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){v[i++]=x/nx;v[i++]=y/ny}i=0;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const a=y*(nx+1)+x,b=a+nx+1;ix[i++]=a;ix[i++]=b;ix[i++]=a+1;ix[i++]=a+1;ix[i++]=b;ix[i++]=b+1}
     const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);return{va,n:ix.length}};
-  const small=innerWidth<760,geo={sea:grid(small?150:300,small?190:190),sheet:grid(small?220:330,small?160:230),strip:grid(small?220:360,3),round:grid(96,50)};
+  const small=innerWidth<760,geo={sea:grid(small?150:300,small?190:190),sheet:grid(small?220:330,small?160:230),strip:grid(small?220:360,3),round:grid(96,50),dart:(()=>{const w=.157,q=Math.PI/8,A=[0,w,q,2*q-w,2*q,2*q+w,3*q,4*q-w,4*q],L=2,B=.75,v=[],ix=[],n=small?5:7,rim=f=>{const t=Math.tan(f);return f>1.5707?[0,B]:t*L<=B?[L,t*L]:[B/t,B]};
+    for(const sd of[1,-1])for(let k=0;k<8;k++){const c=Math.atan(B/L),pt=[rim(A[k])];if(A[k]<c&&c<A[k+1])pt.push([L,B]);pt.push(rim(A[k+1]));for(let j=0;j+1<pt.length;j++){const a=pt[j],b=pt[j+1],o=v.length/4,id=(i,m)=>o+i*(i+1)/2+m;for(let i=0;i<=n;i++)for(let m=0;m<=i;m++){const u=i/n,g=i?m/i:0;v.push(1-u*mix(a[0],b[0],g),u*mix(a[1],b[1],g)*sd,k,sd)}
+      for(let i=0;i<n;i++)for(let m=0;m<=i;m++)for(const t of m<i?[[id(i,m),id(i+1,m),id(i+1,m+1)],[id(i,m),id(i+1,m+1),id(i,m+1)]]:[[id(i,m),id(i+1,m),id(i+1,m+1)]])ix.push(t[0],t[sd>0?2:1],t[sd>0?1:2])}}
+    const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);for(const l of[0,1]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,16,l*8)}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(ix),gl.STATIC_DRAW);return{va,n:ix.length}})()};
   gl.enable(gl.DEPTH_TEST);gl.clearColor(.992,.992,.984,1);
-  const I=place3(0,0,0),ZERO={shape:0,kind:0,geo:'sea',a:[0,0],b:[0,0],t:0,phi:0,amp:0,box:[0,0,1,1],w:[0,0,0,0],lift:0,r:1,damp:99,sp:0,mask:[1e4,-1e4],drum:[1e4,1e4],ink:[0,0,0,0],far:22,fog:60,m:I,quiet:0,multi:0,seed:0};
+  const I=place3(0,0,0),ZERO={shape:0,kind:0,geo:'sea',a:[0,0],b:[0,0],t:0,phi:0,amp:0,box:[0,0,1,1],w:[0,0,0,0],lift:0,r:1,damp:99,sp:0,mask:[1e4,-1e4],drum:[1e4,1e4],ink:[0,0,0,0],far:22,fog:60,m:I,quiet:0,multi:0,seed:0,fd:[0,0,0,0],bn:[0,0,0,0]};
   return{cv,
     begin(w,h,S,cam,bg){const W=Math.round(w*S),H=Math.round(h*S);if(cv.width<W||cv.height<H){cv.width=Math.max(cv.width,W);cv.height=Math.max(cv.height,H)}
       gl.depthMask(true);gl.viewport(0,0,W,H);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H);if(bg)gl.clearColor(...bg,1);else gl.clearColor(.992,.992,.984,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -338,7 +351,7 @@ const G=(()=>{
     draw(q){q={...ZERO,...q};const g=geo[q.geo];gl.bindVertexArray(g.va);
       if(q.multi){gl.enable(gl.BLEND);gl.blendFunc(gl.DST_COLOR,gl.ZERO);gl.depthMask(false)}else{gl.disable(gl.BLEND);gl.depthMask(true)}
       gl.uniform1i(u('uShape'),q.shape);gl.uniform1i(u('uKind'),q.kind);gl.uniform2f(u('uA'),...q.a);gl.uniform2f(u('uB'),...q.b);gl.uniform2f(u('uMask'),...q.mask);gl.uniform2f(u('uDrum'),...q.drum);
-      gl.uniform4f(u('uBox'),...q.box);gl.uniform4f(u('uW'),...q.w);gl.uniform4f(u('uInk'),...q.ink);gl.uniformMatrix4fv(u('uM'),false,q.m);
+      gl.uniform4f(u('uBox'),...q.box);gl.uniform4f(u('uW'),...q.w);gl.uniform4f(u('uInk'),...q.ink);gl.uniform4f(u('uFd'),...q.fd);gl.uniform4f(u('uBn'),...q.bn);gl.uniformMatrix4fv(u('uM'),false,q.m);
       for(const[k,v]of[['uT',q.t],['uPhi',q.phi],['uAmp',q.amp],['uLift',q.lift],['uR',q.r],['uDamp',q.damp],['uSp',q.sp],['uFar',q.far],['uFog',q.fog],['uQuiet',q.quiet],['uMulti',q.multi],['uSeed',q.seed]])gl.uniform1f(u(k),v);
       gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_INT,0)}};
 })();
@@ -354,6 +367,13 @@ function stage(cv){const x=cv.getContext('2d');let w=1,h=1,S=1;return{
 const toScreen=(vp,p,s)=>{if(!vp)return[s.w/2+p[0]*s.w/22,s.h/2+p[2]*s.w/22];const c=xf(vp,p);return[(c[0]+1)*s.w/2,(1-c[1])*s.h/2]};
 const toPlane=(vp,x,y,s)=>{if(!vp)return[(x-s.w/2)*22/s.w,(y-s.h/2)*22/s.w];const m=inv(vp),n=[x/s.w*2-1,1-y/s.h*2],a=xf(m,[...n,-1]),b=xf(m,[...n,1]),r=unit(sub(b,a));if(r[1]>-.02)return null;const t=-a[1]/r[1];return[a[0]+r[0]*t,a[2]+r[2]*t]};
 const height=(p,q)=>{const e=d=>1/Math.sqrt(1+d*.16),a=Math.hypot(p[0]-q.a[0],p[1]-q.a[1]),b=Math.hypot(p[0]-q.b[0],p[1]-q.b[1]);return q.amp*.5*(e(a)*Math.cos(TAU*a-q.t)+e(b)*Math.cos(TAU*b-q.t-(q.phi||0)))};
+/* a turning frame: three axes, blended the short way round */
+const quat=(X,Y,Z)=>{const t=X[0]+Y[1]+Z[2];if(t>0){const s=Math.sqrt(t+1)*2;return[(Y[2]-Z[1])/s,(Z[0]-X[2])/s,(X[1]-Y[0])/s,s/4]}if(X[0]>Y[1]&&X[0]>Z[2]){const s=Math.sqrt(1+X[0]-Y[1]-Z[2])*2;return[s/4,(Y[0]+X[1])/s,(Z[0]+X[2])/s,(Y[2]-Z[1])/s]}if(Y[1]>Z[2]){const s=Math.sqrt(1+Y[1]-X[0]-Z[2])*2;return[(Y[0]+X[1])/s,s/4,(Z[1]+Y[2])/s,(Z[0]-X[2])/s]}const s=Math.sqrt(1+Z[2]-X[0]-Y[1])*2;return[(Z[0]+X[2])/s,(Z[1]+Y[2])/s,s/4,(X[1]-Y[0])/s]};
+const slerp=(a,b,t)=>{let d=a.reduce((s,v,i)=>s+v*b[i],0),g=1;if(d<0){d=-d;g=-1}if(d>.9995)return a.map((v,i)=>mix(v,b[i]*g,t));const o=Math.acos(d),s=Math.sin(o);return a.map((v,i)=>(v*Math.sin((1-t)*o)+g*b[i]*Math.sin(t*o))/s)};
+const pose=([x,y,z,w],p,k=1)=>{const l=1/Math.hypot(x,y,z,w);x*=l;y*=l;z*=l;w*=l;return[(1-2*(y*y+z*z))*k,2*(x*y+z*w)*k,2*(x*z-y*w)*k,0,2*(x*y-z*w)*k,(1-2*(x*x+z*z))*k,2*(y*z+x*w)*k,0,2*(x*z+y*w)*k,2*(y*z-x*w)*k,(1-2*(x*x+y*y))*k,0,...p,1]};
+/* nose along dir, wings level with up */
+const aimed=(dir,up)=>{const X=unit(dir),d=dot(up,X),Z=unit(up.map((v,i)=>v-X[i]*d));return quat(X,cross(Z,X),Z)};
+const folds=f=>{const a=ease(f*2.9),b=ease((f-.33)*2.9),c=ease((f-.64)*2.8);return[-Math.PI*a,-Math.PI*b,1.36*c,-1.26*c]};
 const regmark=c=>`<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="25" fill="#fdfdfb"/><circle cx="36" cy="36" r="18" fill="none" stroke="${c}" stroke-width="5"/><path d="M36 6v60M6 36h60" stroke="#002284" stroke-width="3"/><circle cx="36" cy="36" r="6" fill="#002284"/></svg>`;
 for(const[i,c]of[['#ma','#ff48b0'],['#mb','#0078bf'],['#pa','#ff48b0'],['#pb','#0078bf']])$(i).innerHTML=regmark(c);
 $('#ma').insertAdjacentHTML('beforeend','<span class="hint">拖動波源</span>');
@@ -432,7 +452,7 @@ for(const[id,phi]of[['#sumA',0],['#sumB',Math.PI]]){
 
 /* ---- proof press ---- */
 {
-  const box=$('#plate'),S=stage($('#proof')),st={d:236,l:38,phi:0,top:false,quiet:false,hold:false};let t=0,vp=null,loop,yaw=-.35,pitch=.62,ty=-.35,tp=.62,vy=0,turn=null;
+  const box=$('#plate'),S=stage($('#proof')),st={d:236,l:38,phi:0,top:false,quiet:false,hold:false};let off=null,t=0,vp=null,loop,yaw=-.35,pitch=.62,ty=-.35,tp=.62,vy=0,turn=null;
   /* sliders use the old 800-unit sheet; the scene is measured in wavelengths */
   const lines=s=>{const r=[];for(let n=-60;n<60;n++){const v=(n+.5-s.phi/TAU)*s.l;if(Math.abs(v)<=s.d+1e-6)r.push(v)}return r};
   const K=s=>800/s.l,scene=(s,tt)=>{const k=K(s);return{shape:1,kind:0,geo:'sheet',box:[0,0,k,k*.75],a:[-s.d/s.l/2,0],b:[s.d/s.l/2,0],t:tt,phi:s.phi,amp:.95*clamp(k/21,.5,1.25),far:k*.95,fog:1e3,quiet:s.quiet?1:0}};
@@ -448,8 +468,9 @@ for(const[id,phi]of[['#sumA',0],['#sumB',Math.PI]]){
   loop=onscreen(box,(dt,dirty)=>{const run=!still.matches&&!st.hold;if(run)t+=dt*2.2;
     if(!turn){ty+=vy*dt;vy*=Math.exp(-dt*2.6);if(run&&!st.top)ty+=dt*.05}
     const k=1-Math.exp(-dt*8),P=st.top?1.56:tp,Y=st.top?0:ty,mv=Math.abs(Y-yaw)+Math.abs(P-pitch)>.002;yaw+=(Y-yaw)*k;pitch+=(P-pitch)*k;if(still.matches){yaw=Y;pitch=P}
-    if(run||dirty||mv){const q=scene(st,t);vp=S.paint(cam(st,yaw,pitch),[q],q);for(const[id,p]of[['#pa',q.a],['#pb',q.b]]){const c=toScreen(vp,[p[0],height(p,q),p[1]],S);$(id).style.transform=`translate(${c[0].toFixed(1)}px,${c[1].toFixed(1)}px)`}}
-    return run||mv||Math.abs(vy)>.01});
+    if(run||dirty||mv||off){const q=scene(st,t),cm=cam(st,yaw,pitch),it=[q];if(off){off.T+=dt;const u=off.T/1.55,s=off.s,k=K(s),R=k*1.46;if(u>=1)off=null;else{const p=[0,k*(.03+.25*ease(u/.55)),0],tg=[cm.e[0]+R*.05,cm.e[1]-R*.035,cm.e[2]],g=Math.pow(clamp((u-.46)/.54),2.2)*1.1,d=sub(tg,p);it.push({...scene(s,s.t),shape:6,kind:5,geo:'dart',amp:0,quiet:0,box:[0,0,k,0],fd:folds(ease(u/.62)),m:pose(slerp(quat([1,0,0],[0,0,-1],[0,1,0]),aimed(d,[0,1,0]),ease((u-.18)/.42)),p.map((v,i)=>v+d[i]*g),k/2)})}}
+      vp=S.paint(cm,it,q);for(const[id,p]of[['#pa',q.a],['#pb',q.b]]){const c=toScreen(vp,[p[0],height(p,q),p[1]],S);$(id).style.transform=`translate(${c[0].toFixed(1)}px,${c[1].toFixed(1)}px)`}}
+    return run||mv||!!off||Math.abs(vy)>.01});
   $('#dist').oninput=e=>{st.d=+e.target.value;show()};
   $('#lam').oninput=e=>{st.l=+e.target.value;show()};
   $('#phi').oninput=e=>{st.phi=+e.target.value/100*Math.PI;show()};
@@ -466,18 +487,38 @@ for(const[id,phi]of[['#sumA',0],['#sumB',Math.PI]]){
     el.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();st.d=clamp(st.d+d*sg*8,40,560);show()}}}
   new ResizeObserver(()=>{S.size(box.clientWidth,box.clientHeight);loop.poke()}).observe(box);
 
-  /* wall of proofs */
-  const wall=$('#proofs');
+  /* ---- the drying line: prints fold themselves into darts, fly a round and hang themselves up again ---- */
+  const wall=$('.wall'),ul=$('#proofs'),tag=$('#tag'),D=stage($('#dry')),sheets=[],F0=quat([1,0,0],[0,1,0],[0,0,1]);let seen=still.matches,hot=null,vpD=null,room=null,wind=0,T=0,sy=scrollY;const mouse={x:0,y:0,on:false};
   const label=s=>{const f=s.phi/Math.PI;return`距離 ${(s.d/s.l).toFixed(1)}λ，相位差 ${f===0?'0':Math.abs(f-1)<.004?'π':f.toFixed(2)+'π'}`};
-  function pin(s,front){
-    const b=document.createElement('button');b.type='button';const c=document.createElement('canvas'),M=stage(c);M.size(300,225);const q=scene({...s,quiet:false},s.t);M.paint(cam(s,s.y,s.p),[q],q);
-    const l=document.createElement('span');l.textContent=label(s);b.append(c,l);b.setAttribute('aria-label','載入樣張：'+label(s));
-    b.onclick=()=>{Object.assign(st,{d:s.d,l:s.l,phi:s.phi,hold:false,top:s.p>1.4});ty=s.y;tp=Math.min(s.p,1.4);show();box.scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'})};
-    b.onpointermove=e=>{if(e.pointerType!=='mouse'||still.matches)return;const r=b.getBoundingClientRect();b.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*34+'deg');b.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*26+'deg')};
-    b.onpointerleave=()=>{b.style.removeProperty('--rx');b.style.removeProperty('--ry')};
-    front?wall.prepend(b):wall.append(b);if(wall.children.length>14)wall.lastChild.remove()}
-  [{d:236,l:38,phi:0,y:-.5,p:.55},{d:236,l:38,phi:Math.PI,y:.4,p:.62},{d:120,l:60,phi:0,y:-.2,p:.4},{d:400,l:26,phi:Math.PI/2,y:0,p:1.56},{d:70,l:22,phi:0,y:.7,p:.7},{d:500,l:80,phi:0,y:-.8,p:.5}].forEach(s=>pin({t:.6,...s}));
-  let tm;$('#go').onclick=()=>{pin({d:st.d,l:st.l,phi:st.phi,t,y:yaw,p:pitch},true);wall.scrollTo({left:0,behavior:'smooth'});const x=$('#toast');x.textContent='已釘到樣張牆';x.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>x.classList.remove('on'),1800)};
+  const load=s=>{Object.assign(st,{d:s.d,l:s.l,phi:s.phi,hold:false,top:false});ty=-.35;tp=.62;show();box.scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'})};
+  const rows=()=>{const a=D.w/D.h;if(a<.95)return[[2,0,2.2,-2.1,0],[3,0,2.25,.1,-2.8],[4,0,2.3,2.4,-5.8],[5,0,2.35,4.4,-9]];const n=clamp(Math.floor((a*6.7-.5)/2.36),3,5),m=a>1.5?4:3;return[[n,0,2.36,.02,0],[m,a*1.62-.2,2.62,1.95,-3.2],[14-n-m,a*1.7+1.5,2.72,3.85,-6.8]]};
+  const string=(row,x)=>row[3]+.0075*x*x;
+  const seat=()=>{const R=rows();let i=0;for(const row of R)for(let k=0;k<row[0]&&i<sheets.length;k++,i++){const x=row[1]+(k-(row[0]-1)/2)*row[2];sheets[i].to=[x,string(row,x),row[4]]}};
+  /* the round they fly: past the camera, along one side, behind the strings and back */
+  const round=(q,a)=>[7.2*Math.sin(a)+q.o[0],1.2+1.7*Math.sin(2*a+.5)+q.o[1],-1.6+8.4*Math.cos(a)+q.o[2]];
+  const where=(q,u)=>{const f=q.fly,h=[q.at[0],q.at[1]-.75,q.at[2]],k=f.in?1-ease((u-.56)/.4):ease((u-.09)/.24)*(1-ease((u-.72)/.24));let c=round(q,f.in?mix(.45,5.9,u):mix(1.1,1.1+TAU*1.12,u));if(f.in){const g=1-ease(u/.2);c=[mix(c[0],q.o[0]*2.4,g),mix(c[1],3.2,g),mix(c[2],15,g)]}return h.map((v,i)=>mix(v,c[i],k))};
+  function pin(s,front){const q={s,at:null,to:null,fly:null,a:0,v:0,y:0,w:0,p:Math.random()*9,o:[(Math.random()-.5)*2.2,(Math.random()-.5)*1.6,(Math.random()-.5)*2]},li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=label(s);b.setAttribute('aria-label','載入樣張：'+label(s));b.onclick=()=>load(s);b.onfocus=()=>{hot=q;room&&room.poke()};b.onblur=()=>{hot=null;room&&room.poke()};li.append(b);q.li=li;
+    if(front){sheets.unshift(q);ul.prepend(li)}else{sheets.push(q);ul.append(li)}if(sheets.length>14)sheets.pop().li.remove();seat();q.at=[...q.to];if(front&&!still.matches)q.fly={in:1,t:0,d:4.3,wait:.1};room&&room.poke();return q}
+  [[236,38,0],[236,38,1],[120,60,0],[400,26,.5],[70,22,0],[500,80,0],[300,50,1],[160,30,0],[440,60,.5],[90,40,1],[320,20,0],[200,90,0],[380,44,1.5],[260,64,1]].forEach(([d,l,f])=>pin({d,l,phi:f*Math.PI,t:.6}));
+  const inside=(M,q)=>{const c=[[-1,-.75],[1,-.75],[1,.75],[-1,.75]].map(([x,y])=>toScreen(vpD,xf(M,[x,y,0]),D));let g=0;for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4],k=(b[0]-a[0])*(q.y-a[1])-(b[1]-a[1])*(q.x-a[0]);if(k*g<0)return false;g=k||g}return true};
+  if(!G)wall.classList.add('flat');else{
+    room=onscreen(wall,(dt,dirty)=>{const run=!still.matches,r=wall.getBoundingClientRect(),pr=clamp((innerHeight/2-r.top-r.height/2)/innerHeight,-1,1);
+      if(!seen&&r.top<innerHeight*.6&&r.bottom>innerHeight*.35){seen=true;sheets.forEach((q,i)=>{if(!q.fly||!q.fly.t)q.fly={in:1,t:0,d:4.3,wait:.12*i}})}
+      if(run)T+=dt;const tall=D.w/D.h<.95,cam={f:.62,e:[pr*2.4+ptr.x*1.7,(tall?1.6:1.05)-ptr.y*.8+pr*.6,tall?15.5:10.4],c:[pr*.5,tall?1.2:.55,-2]},items=[],dv=(scrollY-sy)/Math.max(dt,.008);sy=scrollY;wind+=(clamp(dv/1700,-1.2,1.2)-wind)*(1-Math.exp(-dt*7));
+      const R=rows();let i=0;for(const row of R){items.push({shape:2,kind:2,geo:'round',box:[0,0,34,0],r:tall?.026:.02,w:[.0075,0,0,0],ink:[1,1,0,0],m:place3(0,row[3]+.02,row[4],Math.PI/2)});for(let k=0;k<row[0]&&i<sheets.length;k++,i++)for(const e of[-.62,.62])items.push({shape:4,kind:2,geo:'round',r:.062,ink:[1,0,.5,0],m:place3(sheets[i].at[0]+e,sheets[i].at[1]+.01,row[4]+.03)})}
+      if(mouse.on&&vpD){let best=null;for(const q of sheets)if(!q.fly&&q.M&&(!best||q.at[2]>best.at[2])&&inside(q.M,mouse))best=q;if(best!==hot){hot=best;$('#dry').style.cursor=best?'pointer':'';if(best&&run)best.v-=1.5}}
+      let busy=false;for(const q of sheets){const k=run?1-Math.exp(-dt*5):1;if(!seen&&!q.fly)continue;for(let j=0;j<3;j++)q.at[j]+=(q.to[j]-q.at[j])*k;
+        if(run){const gust=.10*Math.sin(T*.8+q.p)+.06*Math.sin(T*1.9+q.p*2.3)+.05*Math.sin(T*.5-q.at[0]*.5),h=q===hot?-.30:0;q.v+=(-11*(q.a-gust*.7-wind*.55-h)-1.5*q.v)*dt;q.a=clamp(q.a+q.v*dt,-1.2,1.2);q.w+=(-7*(q.y-gust*.9)-1.3*q.w+wind*1.4*Math.sin(q.p))*dt;q.y+=q.w*dt}
+        const ca=Math.cos(q.a),sa=Math.sin(q.a),cy=Math.cos(q.y),sn=Math.sin(q.y),Y=[sn*sa,ca,cy*sa],hang=quat([cy,0,-sn],Y,[sn*ca,-sa,cy*ca]);let c=q.at.map((v,j)=>v-Y[j]*.75),qt=hang,f=0;
+        if(q.fly){const F=q.fly;if(F.wait>0){F.wait-=dt;if(F.in){busy=true;continue}}else F.t+=dt/F.d;const u=F.t;if(u>=1){q.fly=null;q.v=1.6}else{const e=.006,a=where(q,Math.max(0,u-e)),b=where(q,u),n=where(q,Math.min(1,u+e)),g=F.in?1-ease((u-.86)/.11):ease((u-.06)/.1)*(1-ease((u-.87)/.11)),dir=n.map((v,j)=>v-a[j]),ac=n.map((v,j)=>v+a[j]-2*b[j]);f=F.in?1-ease((u-.9)/.1):ease(u/.12)*(1-ease((u-.9)/.1));if(Math.hypot(...dir)>1e-4)qt=slerp(hang,aimed(dir,unit([ac[0]*900,1+ac[1]*300,ac[2]*900])),g);c=b.map((v,j)=>mix(c[j],v,Math.max(g,ease(f*1.4))));busy=true}}
+        const w=K(q.s);q.M=pose(qt,c);items.push({shape:6,kind:5,geo:'dart',box:[0,0,w,0],a:[-q.s.d/q.s.l/2,0],b:[q.s.d/q.s.l/2,0],t:q.s.t,phi:q.s.phi,far:w*.95,fd:folds(f),bn:run?[(-q.v*.035+.05*Math.sin(T*1.1+q.p))*(1-f),.03*(1-f)*(1+Math.abs(q.v)),T*3+q.p,0]:[.03,0,0,0],m:q.M})}
+      if(run||dirty||ptr.tx!==ptr.x){vpD=D.paint(cam,items,null,[0,.471,.749]);if(hot&&!hot.fly&&hot.M){const e=toScreen(vpD,xf(hot.M,[0,-.75,0]),D);tag.textContent=label(hot.s);tag.style.transform=`translate(calc(${e[0].toFixed(1)}px - 50%),${(e[1]+10).toFixed(1)}px)`;tag.classList.add('on')}else tag.classList.remove('on')}
+      return run});
+    const cd=$('#dry'),mv=e=>{const r=cd.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top};cd.onpointermove=e=>{if(e.pointerType==='mouse'){mv(e);mouse.on=true;room.poke()}};cd.onpointerleave=()=>{mouse.on=false;hot=null;room.poke()};
+    cd.onclick=e=>{mv(e);let best=null;for(const q of sheets)if(!q.fly&&q.M&&(!best||q.at[2]>best.at[2])&&inside(q.M,mouse))best=q;if(best)load(best.s)};
+    $('#fly').onclick=()=>{hot=null;sheets.forEach((q,i)=>{if(!q.fly)q.fly={t:0,d:8,wait:.13*i}});room.poke()};
+    addEventListener('scroll',()=>room.on&&room.poke(),{passive:true});new ResizeObserver(()=>{D.size(wall.clientWidth,wall.clientHeight);seat();for(const q of sheets)q.at=[...q.to];room.poke()}).observe(wall)}
+  let tm;$('#go').onclick=()=>{const s={d:st.d,l:st.l,phi:st.phi,t};pin(s,true);if(G&&!still.matches){off={s,T:0};loop.poke()}const x=$('#toast');x.textContent=G&&!still.matches?'折成紙飛機，飛去下面晾乾了':'已經晾到下面的繩子上';x.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>x.classList.remove('on'),2400)};
   show();
 }
 
