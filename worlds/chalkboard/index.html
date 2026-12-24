@@ -60,7 +60,8 @@ input[type=range]::-moz-range-thumb{width:46px;height:17px;border:0;border-radiu
 #digits .cv{height:min(92vh,980px)}
 #free{padding:clamp(60px,9vh,110px) 0 0;position:relative}
 #free .head{padding:0 var(--gut);display:flex;flex-wrap:wrap;gap:8px 40px;align-items:baseline}
-#draw{width:100%;height:min(74vh,760px);touch-action:none;cursor:none;margin-top:16px}
+.slab{position:relative;margin-top:16px}.slab .gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#draw{width:100%;height:min(74vh,760px);touch-action:none;cursor:none}
 .tray{position:relative;z-index:2;background:linear-gradient(#c79a66,#a97845 22%,#8a5d32 24%,#6f4825);padding:0 var(--gut) 14px;display:flex;flex-wrap:wrap;gap:4px clamp(10px,2vw,28px);align-items:flex-start;box-shadow:0 -14px 26px -12px #0008}
 .tray button{border:0;background:none;padding:0 4px;min-height:74px;min-width:74px;cursor:pointer;display:grid;justify-items:center;align-content:start;gap:12px;color:#fff3df}
 .tray i{display:block;width:78px;height:19px;margin-top:-9px;border-radius:4px 9px 9px 4px;background:linear-gradient(#fff,var(--c) 38%,color-mix(in srgb,var(--c),#000 26%));box-shadow:0 8px 7px -3px #0009;transition:translate .18s,rotate .18s}
@@ -103,7 +104,7 @@ footer{background:#6f4825;color:#fff3df;padding:26px var(--gut) 34px}
 <section class="lesson two flip" id="card"><div><h2>一百多年前<wbr>的縫紉卡</h2><p>英國的瑪麗・布爾讓小孩用針線在卡片上打直線，從直線認識曲線。</p><p>這裡是一個紙框，四邊打了等距的洞，對面的洞用線拉直。把它沿著對角摺起來，每條線都還是直的，合起來的面卻彎成了馬鞍。</p>
   <label class="sl" for="fold">摺角<input id="fold" type="range" min="0" max="100" value="70"><output id="foldO"></output></label></div>
   <div class="cv" id="v4"><canvas class="gl" id="c4" role="img" aria-label="一張可以對摺的卡片，上面的直線圍成曲面"></canvas></div></section>
-<section id="free"><div class="head"><h2>下課前，黑板借你</h2><p>按住就能畫。</p></div><canvas id="draw" role="img" aria-label="可以自由畫畫的黑板"></canvas>
+<section id="free"><div class="head"><h2>下課前，黑板借你</h2><p>按住就能畫。放開手等一下，它會離開黑板，轉一圈再回來。</p></div><div class="slab"><canvas id="draw" role="img" aria-label="可以自由畫畫的黑板"></canvas><canvas class="gl" id="draw3" aria-hidden="true"></canvas></div>
   <div class="tray" id="tray" role="group" aria-label="粉筆與板擦"></div></section>
 </main>
 <footer><p>內容取自 <a href="https://xieyaozhong.github.io/DESI/#crystal-passage">DESI 水光數域，模乘的弦</a></p></footer>
@@ -134,6 +135,7 @@ document.addEventListener('visibilitychange',wake);
 const ptr={x:0,y:0,tx:0,ty:0};addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){ptr.tx=e.clientX/innerWidth*2-1;ptr.ty=e.clientY/innerHeight*2-1;if(!still.matches)wake()}},{passive:true});
 const follow=dt=>{const k=1-Math.exp(-dt*4);ptr.x+=(ptr.tx-ptr.x)*k;ptr.y+=(ptr.ty-ptr.y)*k};
 
+let solid=null;
 if(R){
 R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setClearColor(0,0);R.setPixelRatio(1);R.setScissorTest(true);
 let RW=0,RH=0;
@@ -228,21 +230,40 @@ const spin=(el,o)=>{let d=null;el.addEventListener('pointerdown',e=>{if(e.target
     for(let i=0;i<=n;i++){const t=i/n;s.add(lp(tA,tB,t),lp(tD,tC,t),COL.p,(i*.21)%1);s.add(lp(tB,tC,t),lp(tA,tD,t),i%2?COL.b:COL.y,(i*.33+.4)%1)}
     s.push();s.U.uM.value.identity();cam.aspect=V.w/V.h;cam.position.set(0,0,cam.aspect<1?8.6:7.4);cam.updateProjectionMatrix();s.U.uR.value.set(V.cv.width,V.cv.height);s.U.uW.value=.019;V.show(sc,cam);return run});
   const say=()=>$('#foldO').textContent=Math.round(180-fold*137.5)+'°';say();$('#fold').oninput=e=>{fold=+e.target.value/100;say();it.poke()};new ResizeObserver(()=>{V.size();it.poke()}).observe(V.cv)}
+
+/* ---- lesson 5: whatever you draw leaves the board as a solid; things that touch turn together ---- */
+{const V=view($('#draw3'),1.5),sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,40),MAX=5200,s=strokes(MAX),d=motes(260),e=new T.Euler(),M=new T.Matrix4();later.push([sc,cam]);sc.add(s.sh,s.fr,d.m);
+  let l=0,t=0,up=false,P=[],G=[],first=true,wait=0;
+  solid={lift:0,tell(){},
+    /* lines: lists of points in page pixels; the board is four units high */
+    set(lines,w,h){const U=h/4;P=[];const L=[];for(const q of lines){let o=null,g=0;const B={x0:9,x1:-9,y0:9,y1:-9,s:[],j:-1};for(const p of q.p){if(!p||p.dead){o=null;continue}const v=[(p.x-w/2)/U,(h/2-p.y)/U];if(!o){o=v;continue}if(Math.hypot(v[0]-o[0],v[1]-o[1])<.034)continue;B.s.push([o,v,COL[q.c],(B.s.length*.137)%1,g++%4===0]);B.x0=Math.min(B.x0,v[0],o[0]);B.x1=Math.max(B.x1,v[0],o[0]);B.y0=Math.min(B.y0,v[1],o[1]);B.y1=Math.max(B.y1,v[1],o[1]);o=v}if(B.s.length)L.push(B)}
+      for(let ch=true;ch;){ch=false;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],m=.07;if(a.x0-m<b.x1&&b.x0-m<a.x1&&a.y0-m<b.y1&&b.y0-m<a.y1){a.x0=Math.min(a.x0,b.x0);a.x1=Math.max(a.x1,b.x1);a.y0=Math.min(a.y0,b.y0);a.y1=Math.max(a.y1,b.y1);a.s=a.s.concat(b.s);L.splice(j,1);ch=true;j--}}}
+      G=L.map((b,j)=>({x:(b.x0+b.x1)/2,y:(b.y0+b.y1)/2,d:clamp(Math.min(b.x1-b.x0,b.y1-b.y0)*.45,.22,.9),j,dir:j%2?-1:1}));L.forEach((b,j)=>b.s.forEach(q=>{if(P.length*2.3<MAX)P.push([...q,j])}))},
+    go(ms=0){clearTimeout(wait);if(still.matches)return;wait=setTimeout(()=>{if(P.length){up=true;t=0;it.poke()}},ms)},stop(){clearTimeout(wait);up=false;it.poke()}};
+  const it=onscreen(V.cv,(dt)=>{if(it.on&&first){first=false;solid.go(900)}const END=6.6;if(up){t+=dt;if(t>END)up=false}const home=t>END-.1,q=up?Math.min(1,l+dt/.9):Math.max(0,l-dt/(home?.8:.28));if(l>0&&q===0&&home)for(let i=0;i<110&&P.length;i++){const v=P[Math.random()*P.length|0][0];d.emit(v[0],v[1],.02)}l=q;const w=ease(l);if(solid.lift!==w){solid.lift=w;solid.tell()}
+    if(w>.002){s.clear();const E=G.map(g=>{const o=Math.min(.9,g.j*.22),u=ease(clamp((t-.3-o)/(END-1.6-o*.5))),a=TAU*u*g.dir;e.set(-.34*w*Math.sin(u*Math.PI),a,.10*w*Math.sin(a));M.makeRotationFromEuler(e);return[...M.elements,g.x*(1-.12*w),g.y*(1-.12*w)+.06*w,(.75+.35*Math.sin(t*1.3+g.j*2))*w,g.d*w/2,g.x,g.y]});
+      const A=[0,0,0],B=[0,0,0],C=[0,0,0],D=[0,0,0],at=(m,v,z,o)=>{const x=v[0]-m[20],y=v[1]-m[21];o[0]=m[0]*x+m[4]*y+m[8]*z+m[16];o[1]=m[1]*x+m[5]*y+m[9]*z+m[17];o[2]=m[2]*x+m[6]*y+m[10]*z+m[18];return o};
+      for(const[a,b,c,z,g,j]of P){const m=E[j],h=m[19];s.add(at(m,a,h,A),at(m,b,h,B),c,z);s.add(at(m,a,-h,C),at(m,b,-h,D),c,(z+.4)%1,0,1,.82);if(g)s.add(A,C,c,(z+.7)%1,0,1,.62)}s.push()}
+    cam.aspect=V.w/V.h;cam.position.set(0,0,2/Math.tan(Math.PI/12));cam.updateProjectionMatrix();s.U.uM.value.identity();s.U.uR.value.set(V.cv.width,V.cv.height);s.U.uW.value=.0155+.014*w;d.U.uS.value=V.cv.height*.03;const dm=d.step(dt);s.fr.visible=s.sh.visible=w>.002;V.show(sc,cam);return up||l>0||dm});
+  new ResizeObserver(()=>{V.size();it.poke()}).observe(V.cv)}
 }else for(const c of document.querySelectorAll('.cv,#c0'))c.insertAdjacentHTML('afterend','<p>這個瀏覽器沒有開啟 WebGL，看不到立體的粉筆線。</p>');
 
 /* ---- the free board: grit from the slate, dust that falls ---- */
 {const cv=$('#draw'),x=cv.getContext('2d',{willReadFrequently:false}),ink=document.createElement('canvas'),k=ink.getContext('2d');let S=1,tool='w',down=false,p=null,cur=null,raf2=0,fall=[];const tools=[['w','白','#f4f2e8'],['y','黃','#fbe58c'],['p','粉紅','#ffb3c7'],['b','藍','#a5d8f3'],['e','板擦','']],hex={w:'244,242,232',y:'251,229,140',p:'255,179,199',b:'165,216,243'};
   for(const[t,n,c]of tools){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',t==='w');if(t==='e')b.className='er';b.innerHTML=`<i style="--c:${c}"></i>${n}`;b.onclick=()=>{tool=t;for(const q of $('#tray').children)q.setAttribute('aria-pressed',q===b);paint()};$('#tray').append(b)}
-  const all=document.createElement('button');all.type='button';all.textContent='全部擦掉';all.style.cssText='margin-left:auto;align-self:center;min-height:48px;min-width:auto';all.onclick=()=>{k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='destination-out';k.fillStyle='rgba(0,0,0,.94)';k.fillRect(0,0,ink.width,ink.height);k.restore();paint()};$('#tray').append(all);
-  const stamp=(a,b)=>{const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/(tool==='e'?9:1.3)));for(let i=1;i<=n;i++){const u=i/n,X=mix(a.x,b.x,u),Y=mix(a.y,b.y,u);if(tool==='e'){k.globalCompositeOperation='destination-out';k.save();k.translate(X,Y);k.rotate(-.12);k.fillStyle='rgba(0,0,0,.34)';k.fillRect(-48,-19,96,38);k.restore();k.globalCompositeOperation='source-over'}else{for(let j=0;j<9;j++){const r=Math.random(),q=(Math.random()-.5)*2,w=4.6;k.fillStyle=`rgba(${hex[tool]},${.16+.55*r*(1-q*q*.6)})`;const s=.5+Math.random()*1.5;k.fillRect(X+q*w*.8,Y+(Math.random()-.5)*w,s,s)}}}
+  const lines=[],tell3=()=>solid?.set(lines,cv.clientWidth,cv.clientHeight);if(solid&&!still.matches){const b=document.createElement('button');b.type='button';b.textContent='拉成立體';b.style.cssText='margin-left:auto;align-self:center;min-height:48px;min-width:auto';b.onclick=()=>{tell3();solid.go()};$('#tray').append(b)}
+  const all=document.createElement('button');all.type='button';all.textContent='全部擦掉';all.style.cssText=(solid&&!still.matches?'':'margin-left:auto;')+'align-self:center;min-height:48px;min-width:auto';all.onclick=()=>{lines.length=0;solid?.stop();tell3();k.save();k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='destination-out';k.fillStyle='rgba(0,0,0,.94)';k.fillRect(0,0,ink.width,ink.height);k.restore();paint()};$('#tray').append(all);
+  const stamp=(a,b)=>{if(tool==='e'){for(const l of lines)for(const p of l.p)if(p&&Math.abs(p.x-b.x)<46&&Math.abs(p.y-b.y)<20)p.dead=true}else{const l=lines[lines.length-1];if(!l||l.c!==tool||l.end)lines.push({c:tool,p:[a,b]});else l.p.push(b)}
+    const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/(tool==='e'?9:1.3)));for(let i=1;i<=n;i++){const u=i/n,X=mix(a.x,b.x,u),Y=mix(a.y,b.y,u);if(tool==='e'){k.globalCompositeOperation='destination-out';k.save();k.translate(X,Y);k.rotate(-.12);k.fillStyle='rgba(0,0,0,.34)';k.fillRect(-48,-19,96,38);k.restore();k.globalCompositeOperation='source-over'}else{for(let j=0;j<9;j++){const r=Math.random(),q=(Math.random()-.5)*2,w=4.6;k.fillStyle=`rgba(${hex[tool]},${.16+.55*r*(1-q*q*.6)})`;const s=.5+Math.random()*1.5;k.fillRect(X+q*w*.8,Y+(Math.random()-.5)*w,s,s)}}}
     if(!still.matches&&tool!=='e')for(let i=0;i<Math.min(6,d/5);i++)fall.push([b.x+(Math.random()-.5)*6,b.y,(Math.random()-.5)*14,8+Math.random()*30,1,hex[tool]])};
-  function paint(){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.drawImage(ink,0,0);x.setTransform(S,0,0,S,0,0);for(const f of fall){x.fillStyle=`rgba(${f[5]},${f[4]*.5})`;x.fillRect(f[0],f[1],1.4,1.4)}
+  function paint(){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.globalAlpha=1-.88*(solid?.lift||0);x.drawImage(ink,0,0);x.globalAlpha=1;x.setTransform(S,0,0,S,0,0);for(const f of fall){x.fillStyle=`rgba(${f[5]},${f[4]*.5})`;x.fillRect(f[0],f[1],1.4,1.4)}
     if(cur){x.save();x.translate(cur.x,cur.y);x.shadowColor='#0009';x.shadowBlur=down?5:16;x.shadowOffsetX=down?6:18;x.shadowOffsetY=down?8:26;if(tool==='e'){x.rotate(-.12);x.translate(0,down?0:-8);x.fillStyle='#4c4b52';x.fillRect(-50,-20,100,40);x.shadowColor='transparent';x.fillStyle='#d8483a';x.fillRect(-50,-24,100,24);x.fillStyle='#ffffff30';x.fillRect(-50,-24,100,5)}
       else{x.rotate(.62);x.translate(0,down?0:-7);const g=x.createLinearGradient(-9,0,9,0),c=hex[tool];g.addColorStop(0,'#fff');g.addColorStop(.4,`rgb(${c})`);g.addColorStop(1,`rgb(${c.split(',').map(v=>v*.68|0)})`);x.fillStyle=g;x.beginPath();x.moveTo(-4,0);x.lineTo(4,0);x.lineTo(8,-7);x.lineTo(8,-82);x.quadraticCurveTo(0,-88,-8,-82);x.lineTo(-8,-7);x.closePath();x.fill()}x.restore()}}
   const run=()=>{raf2=0;fall=fall.filter(f=>{f[3]+=5;f[0]+=f[2]/60;f[1]+=f[3]/60;f[4]-=.017;return f[4]>0});paint();if(fall.length)raf2=requestAnimationFrame(run)},go=()=>{if(!raf2)raf2=requestAnimationFrame(run)};
   const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-  cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);p=cur=at(e);stamp(p,{x:p.x+.1,y:p.y});go()};cv.onpointermove=e=>{const l=e.getCoalescedEvents?.();for(const q of l&&l.length?l:[e]){const n=at(q);if(down){stamp(p,n);p=n}cur=n}go()};cv.onpointerup=cv.onpointercancel=()=>{down=false;go()};cv.onpointerleave=()=>{if(!down){cur=null;go()}};
-  new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;S=Math.min(2,devicePixelRatio||1);const old=ink._s?ink:null,c=document.createElement('canvas');if(old){c.width=old.width;c.height=old.height;c.getContext('2d').drawImage(old,0,0)}const os=ink._s||S;cv.width=ink.width=w*S;cv.height=ink.height=h*S;ink._s=S;k.setTransform(S,0,0,S,0,0);if(old)k.drawImage(c,0,0,c.width/os,c.height/os);else{/* a start, so the board is not empty */const H=(t,s)=>{const a=t*TAU;return{x:w*.5+s*16*Math.sin(a)**3,y:h*.46-s*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))}};tool='p';const s=Math.min(w,h)/48;for(let i=0;i<130;i++)stamp(H(i/130,s),H((i+1)/130,s));tool='w';fall=[]}paint()}).observe(cv)}
+  if(solid)solid.tell=()=>go();
+  cv.onpointerdown=e=>{solid?.stop();down=true;const l=lines[lines.length-1];if(l)l.end=true;cv.setPointerCapture(e.pointerId);p=cur=at(e);stamp(p,{x:p.x+.1,y:p.y});go()};cv.onpointermove=e=>{const l=e.getCoalescedEvents?.();for(const q of l&&l.length?l:[e]){const n=at(q);if(down){stamp(p,n);p=n}cur=n}go()};cv.onpointerup=cv.onpointercancel=()=>{down=false;go();tell3();if(tool!=='e')solid?.go(1700)};cv.onpointerleave=()=>{if(!down){cur=null;go()}};
+  new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;S=Math.min(2,devicePixelRatio||1);const old=ink._s?ink:null,c=document.createElement('canvas');if(old){c.width=old.width;c.height=old.height;c.getContext('2d').drawImage(old,0,0)}const os=ink._s||S;cv.width=ink.width=w*S;cv.height=ink.height=h*S;ink._s=S;k.setTransform(S,0,0,S,0,0);if(old)k.drawImage(c,0,0,c.width/os,c.height/os);else{/* a start, so the board is not empty */const H=(t,s)=>{const a=t*TAU;return{x:w*.5+s*16*Math.sin(a)**3,y:h*.46-s*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))}};tool='p';const s=Math.min(w,h)/48;for(let i=0;i<130;i++)stamp(H(i/130,s),H((i+1)/130,s));tool='w';fall=[]}tell3();paint()}).observe(cv)}
 }
 </script>
 </body>

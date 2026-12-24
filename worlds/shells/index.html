@@ -38,7 +38,8 @@ main{touch-action:pan-y}
 section{position:relative}
 .scene{height:170vh}
 .scene:first-child{height:150vh}
-.scene,.tomb{display:grid;grid-template-columns:minmax(0,1fr)}.scene>*,.tomb>*{grid-area:1/1;align-self:start}
+.cube{height:340vh}.cube .t{width:min(23em,34vw)}.cube h2{font-size:clamp(34px,4.6vw,74px);margin-bottom:.4em}.cube p+p{margin-top:.6em}.cube .t{text-shadow:0 0 5px var(--bg),0 0 5px var(--bg),0 0 14px var(--bg),0 0 26px var(--bg)}
+.scene,.tomb,.cube{display:grid;grid-template-columns:minmax(0,1fr)}.scene>*,.tomb>*,.cube>*{grid-area:1/1;align-self:start}
 .stick{position:sticky;z-index:2;top:0;height:100svh;display:flex;align-items:flex-end;padding:0 var(--gut) clamp(28px,7vh,80px)}
 .scene.r .stick{justify-content:flex-start}.scene.l .stick{justify-content:flex-end}
 .stick.back{z-index:0}
@@ -82,7 +83,7 @@ footer p:last-child{text-align:right}
 @media (max-width:760px),(max-aspect-ratio:1/1){
   body{font-size:17px;line-height:1.85}
   .stick{padding-bottom:clamp(20px,4vh,40px)}
-  .t,.tomb .t{width:100%}.hero .t{align-self:flex-end;margin:0}.hero p{width:auto}
+  .t,.tomb .t,.cube .t{width:100%}.hero .t{align-self:flex-end;margin:0}.hero p{width:auto}
   h1{font-size:min(13.2vw,88px)}
   .num,.num.long{top:31%;font-size:min(52vw,46vh)}.num.long{font-size:min(31vw,32vh)}
   .scene.r .num{right:12px}.scene.l .num{left:12px}
@@ -99,7 +100,7 @@ footer p:last-child{text-align:right}
 <body>
 <a class="skip" href="#lab">跳到貝殼地圖</a>
 <canvas id="gl" aria-hidden="true"></canvas>
-<header class="bar"><a class="brand" href="#top">貝殼方程式</a><nav aria-label="主要段落"><a href="#kinds">六種貝殼</a><a href="#lab">貝殼地圖</a><a href="#tomb">墓碑</a></nav></header>
+<header class="bar"><a class="brand" href="#top">貝殼方程式</a><nav aria-label="主要段落"><a href="#kinds">六種貝殼</a><a href="#lab">貝殼地圖</a><a href="#cube">方塊</a><a href="#tomb">墓碑</a></nav></header>
 <main id="top">
 <section class="scene r hero" data-s="0" data-bg="#b7b3ea">
   <div class="stick"><div class="t"><h1>每一次轉身，<br>都乘上<wbr>同一個數</h1><p>貝殼不需要設計圖。牠只在開口邊緣多長一點點，每轉一圈就放大固定的倍數。換一個數，就換一種貝殼。</p></div></div>
@@ -119,6 +120,9 @@ footer p:last-child{text-align:right}
     <p class="where" id="where" aria-live="polite"></p>
     <div class="row"><button type="button" id="grow">從頭長一次</button><button type="button" id="coat">換花紋</button></div>
   </div>
+</section>
+<section class="cube" id="cube" data-s="8" data-bg="#f2b9a0">
+  <div class="stick"><div class="t"><h2>排成一個<wbr>方塊</h2><p>放大得多快、往下走多快、中間空多少，各分六格，堆起來就是兩百一十六顆。勞普當年也畫過這樣的方塊。</p><p class="per" id="left" aria-live="polite"></p></div></div>
 </section>
 <section class="tomb" id="tomb" data-s="7" data-bg="#d8d4cc">
   <div class="stick"><div class="t"><h2>石匠刻錯了</h2>
@@ -219,6 +223,27 @@ if(R){
   const floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.34}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.62;floor.receiveShadow=true;scene.add(floor);
   const ax=(x,y,z,a)=>new T.Quaternion().setFromAxisAngle(new T.Vector3(x,y,z),a),quats=K.map(({rot:[s,p,y,r]})=>ax(0,0,1,r).multiply(ax(0,1,0,y)).multiply(ax(1,0,0,p)).multiply(ax(0,1,0,s)));
 
+  /* ---- Raup's block: 6 × 6 × 6 shells, each one shaped by the graphics card from its three numbers ---- */
+  const CW=[1.2,1.55,2.2,4,30,3e3],CT=[0,.6,1.6,3.2,6,12],CG=[0,.15,.3,.45,.6,.72],CN=216,block=new T.Group(),bits=[],iG=new T.InstancedBufferAttribute(new Float32Array(CN),1);let ghosts;block.visible=false;scene.add(block);
+  {const nu=innerWidth<760?80:110,nv=innerWidth<760?9:11,g=new T.BufferGeometry(),q=[],id=[],kk=new Float32Array(CN*4),cc=new Float32Array(CN*4),nn=new Float32Array(CN);for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++)q.push(i/nu,j/nv*TAU,0);for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;id.push(a,a+1,b,b,a+1,b+1)}g.setAttribute('position',new T.Float32BufferAttribute(q,3));g.setIndex(id);
+    let sd=5;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;const kinds=[[.20,.42,.40],[.90,.52,.27],[.86,.36,.24]],cols=[];
+    for(let i=0;i<CN;i++){const x=i%6,y=(i/6|0)%6,z=i/36|0,W=CW[x],t=CT[y],a=1-CG[z]*.86,f=clamp((Math.log(W)-1.6)/5),p={W,T:t,a,b:a*mix(1.08,1.16,f),tilt:.08*(1-f),n:2,turns:clamp(Math.log(60)/Math.log(W),.36,6.5)},B=bounds(p,ringOf(p));
+      /* roughly where living things have been: coiled cephalopods, snails, bivalves */
+      const kind=y===0&&x>0&&x<4&&z<5?0:z<2&&y>0&&(x<2||x===2&&y<4)?1:x>3&&(z===0&&y<2||z===1&&y===0)?2:-1;nn[i]=kind<0?0:1;cols.push(kind<0?[.93,.88,.92]:kinds[kind]);kk.set([W,t,a,p.turns],i*4);cc.set([...B.c,.235/B.r],i*4);
+      const d=new T.Vector3(rn()-.5,rn()-.5,rn()-.5).normalize().multiplyScalar(3.4+rn()*4);bits.push({h:[(x-2.5)*.5,(y-2.5)*.5,(2.5-z)*.5],f:d,d:rn(),s:rn()*TAU,live:kind>=0,r:.25+rn()*.5,e:new T.Euler(x>3?.7:.25+rn()*.5,0,y===0?.4:.15)})}
+    g.setAttribute('iK',new T.InstancedBufferAttribute(kk,4));g.setAttribute('iC',new T.InstancedBufferAttribute(cc,4));g.setAttribute('iN',new T.InstancedBufferAttribute(nn,1));iG.setUsage(T.DynamicDrawUsage);g.setAttribute('iG',iG);
+    const m=new T.MeshPhysicalMaterial({roughness:.3,clearcoat:.9,clearcoatRoughness:.12,envMapIntensity:.6,side:T.DoubleSide});m.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>',`#include <common>
+attribute vec4 iK,iC;attribute float iN,iG;varying vec3 vT;
+vec3 coil(vec2 q){float sp=iK.w*6.2831853,th=sp*(q.x*iG-1.),lw=log(iK.x),e=exp(lw/6.2831853*th),f=clamp((lw-1.6)/5.,0.,1.),b=iK.z*mix(1.08,1.16,f),tl=.08*(1.-f),x=iK.z*cos(q.y),y=b*sin(q.y),c=cos(tl),s=sin(tl),r=e*(1.+x*c+y*s);return (vec3(r*cos(th),e*(-x*s+y*c-iK.y),r*sin(th))-iC.xyz)*iC.w;}`)
+      .replace('#include <beginnormal_vertex>','vec3 p0=coil(position.xy),pu=coil(position.xy+vec2(.004,0.)),pv=coil(position.xy+vec2(0.,.03));vec3 objectNormal=normalize(cross(pv-p0,pu-p0)+vec3(1e-12));vT=vec3(iK.w*6.2831853*(position.x-1.),position.y,iN);').replace('#include <begin_vertex>','vec3 transformed=p0;');
+      q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vT;').replace('#include <color_fragment>','#include <color_fragment>\n{float w=sin(vT.x*8.+1.3*sin(vT.y)+.6*sin(vT.x*2.3)),f=fwidth(w)+.08;float st=smoothstep(.15-f,.15+f,w)*vT.z;diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.96,.88,.78),diffuseColor.rgb*vec3(.42,.22,.16),step(.30,diffuseColor.r)),st*.86);if(!gl_FrontFacing)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.80,.77),.8);}')};
+    ghosts=new T.InstancedMesh(g,m,CN);ghosts.frustumCulled=false;const c=new T.Color();cols.forEach((v,i)=>ghosts.setColorAt(i,c.setRGB(...v)));block.add(ghosts)}
+  const LEFT=bits.filter(b=>b.live).length,cn3=v=>'零一二三四五六七八九'[v/10|0]+'十'+(v%10?'零一二三四五六七八九'[v%10]:'');let leftWas='';
+  const stack=(cw,p,now,run,nar)=>{const O=new T.Object3D(),e=t=>{t=clamp(t);return t*t*(3-2*t)},sp=1+.5*e((p-.24)/.24)-.5*e((p-.56)/.2),t=run?now*.001:0;
+    for(let i=0;i<CN;i++){const b=bits[i],u=e(p/.27*1.7-b.d*.7),v=b.live?0:e((p-.60)/.2*1.7-b.d*.7),a=(1-u)*2.6,c=Math.cos(a),s=Math.sin(a),x=mix(b.f.x,b.h[0]*sp,u),y=mix(b.f.y,b.h[1]*sp,u),z=mix(b.f.z,b.h[2]*sp,u);O.position.set(x*c+z*s,y+v*.35,-x*s+z*c);O.rotation.set(b.e.x+(1-u)*3,b.s+t*b.r+p*2,b.e.z+(1-u)*2);O.scale.setScalar(Math.max(1e-4,(1-v)*(b.live?1+.35*e((p-.62)/.2):1)*Math.min(1,cw*1.4)));O.updateMatrix();ghosts.setMatrixAt(i,O.matrix);iG.array[i]=.12+.88*u}
+    ghosts.instanceMatrix.needsUpdate=iG.needsUpdate=true;const near=e((p-.20)/.22)*(1-e((p-.52)/.18));block.scale.setScalar((nar?.62:.86)*(1+near*(nar?.55:1.15)));block.rotation.set(.42-near*.3+ptr.y*.18,.6+p*3.1+yaw*.55+drag+ptr.x*.3,0);
+    const w=p<.6?'兩百一十六顆都在。':`拿掉幾乎沒有動物長過的，大約剩${cn3(LEFT)}顆。`;if(w!==leftWas){leftWas=w;$('#left').textContent=w}};
+
   /* ---- the tombstone ---- */
   const sc=document.createElement('canvas'),sh=document.createElement('canvas');sc.width=sc.height=sh.width=sh.height=768;const cx=sc.getContext('2d'),hx=sh.getContext('2d');let tomb=0,tombAim=0,tombWas=-1;
   const grain=document.createElement('canvas');grain.width=grain.height=768;{const g=grain.getContext('2d'),d=g.createImageData(768,768);let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<d.data.length;i+=4){const v=150+rnd()*46;d.data[i]=v+8;d.data[i+1]=v+3;d.data[i+2]=v-6;d.data[i+3]=255}g.putImageData(d,0,0);g.globalAlpha=.5;for(let i=0;i<260;i++){g.fillStyle=rnd()<.5?'#8f8a80':'#c9c4b8';g.beginPath();g.arc(rnd()*768,rnd()*768,rnd()*26,0,TAU);g.globalAlpha=.04+rnd()*.06;g.fill()}}
@@ -257,18 +282,19 @@ if(R){
     bg.copy(a.bg).lerp(n.bg,t);const css='#'+bg.getHexString();document.documentElement.style.setProperty('--bg',css);document.documentElement.style.setProperty('--ink',t<.5?a.ink:n.ink);
     if(growT<1)growT=run?Math.min(1,growT+(live?dt/2.7:0)):1;const g=1-(1-growT)**2.4;
     lab.sx+=run?(lab.x-lab.sx)*k:lab.x-lab.sx;lab.sy+=run?(lab.y-lab.sy)*k:lab.y-lab.sy;lab.sg+=run?(lab.gap-lab.sg)*k:lab.gap-lab.sg;const moving=Math.abs(lab.x-lab.sx)+Math.abs(lab.y-lab.sy)+Math.abs(lab.gap-lab.sg)>.0008;
-    const get=s=>s<6?K[s]:labK(),q=s=>s<6?quats[s]:quats[lab.skin],sk=s=>s<6?s:lab.skin,isT=x=>x.s===7;
+    const get=s=>s<6?K[s]:labK(),q=s=>s<6?quats[s]:quats[lab.skin],sk=s=>s<6?s:lab.skin,isT=x=>x.s>6,wt=s=>a.s===s?1-t:n.s===s?t:0,cw=wt(8),tw=wt(7);
     const p=isT(a)?labK():isT(n)?get(a.s):lerpK(get(a.s),get(n.s),t),gone=isT(a)?1:isT(n)?t:0;
     const now_=[p.W,p.T,p.a,p.b,p.tilt,p.turns,g,p.zoom].map(v=>v.toFixed(4)).join();
     if(now_!==key&&gone<1){key=now_;const o=build(p,g);geo.attributes.position.needsUpdate=geo.attributes.normal.needsUpdate=geo.attributes.aS.needsUpdate=true;setLip(.028*Math.min(1,.35+o.e*.65))}
     /* pigment follows the species, and cross-fades in the lab too */
-    const wantA=sk(a.s===7?6:a.s),wantB=isT(n)?wantA:sk(n.s);if(wantA!==skinA&&t<.01){if(skinB!==wantA){skinB=wantA;skinM=0}skinM+=run?dt*2.4:1;if(skinM>=1){skinA=wantA;skinM=0}U.uA.value=skinA;U.uB.value=skinB;U.uM.value=clamp(skinM)}else{skinA=wantA;skinB=wantB;skinM=0;U.uA.value=wantA;U.uB.value=wantB;U.uM.value=wantA===wantB?0:t}
-    qa.copy(q(a.s===7?6:a.s)).slerp(isT(n)?q(a.s===7?6:a.s):q(n.s),t);
+    const wantA=sk(isT(a)?6:a.s),wantB=isT(n)?wantA:sk(n.s);if(wantA!==skinA&&t<.01){if(skinB!==wantA){skinB=wantA;skinM=0}skinM+=run?dt*2.4:1;if(skinM>=1){skinA=wantA;skinM=0}U.uA.value=skinA;U.uB.value=skinB;U.uM.value=clamp(skinM)}else{skinA=wantA;skinB=wantB;skinM=0;U.uA.value=wantA;U.uB.value=wantB;U.uM.value=wantA===wantB?0:t}
+    qa.copy(q(isT(a)?6:a.s)).slerp(isT(n)?q(isT(a)?6:a.s):q(n.s),t);
     if(!turn){yaw+=vel*dt;vel*=Math.exp(-dt*2.2);if(run)yaw+=dt*.16*(1-t);else yaw=0}
     ptr.x+=(ptr.tx-ptr.x)*k;ptr.y+=(ptr.ty-ptr.y)*k;
     const wob=run?Math.sin(now*.0007)*.12:0,travel=t*(1-t)*4;body.quaternion.copy(qa);holder.quaternion.setFromEuler(new T.Euler(ptr.y*.16+wob*.4,(run?Math.sin(yaw)*.42:0)+drag+ptr.x*.3+travel*.9,0));
-    const sideX=mix(isT(a)?1:a.side,isT(n)?1:n.side,t),off=nar?0:1.18*Math.min(1.25,W/H/1.6);holder.position.set(sideX*off,(nar?1.02:.06)+(run?Math.sin(now*.0011)*.035:0)+gone*3.2,0);const he=1-ease(scrollY/(innerHeight*.9));holder.position.x+=nar?0:he*.38;holder.position.y+=nar?0:he*-.05;holder.scale.setScalar((nar?.74:1)*(1+he*(nar?.12:.3)));holder.visible=gone<.995;floor.position.y=nar?-.42:-1.62;floor.visible=!(nar&&(a.s>=6||n.s===7));floor.material.opacity=.34*(1-Math.abs(gone*(1-gone))*2);
-    stone.visible=gone>.005;if(stone.visible){tomb+=run?(tombAim-tomb)*(1-Math.exp(-dt*3)):tombAim-tomb;if(Math.abs(tomb-tombWas)>.002){tombWas=tomb;carve(tomb)}stone.position.set(nar?0:off*1.12,(nar?1.05:-.02)-(1-gone)*4,0);stone.scale.setScalar(nar?.7:.9);stone.rotation.set(-.12+ptr.y*.14,-.42+ptr.x*.4+(run?Math.sin(now*.0005)*.12:0)+drag+(1-gone)*2.6,0)}
+    const sideX=mix(isT(a)?1:a.side,isT(n)?1:n.side,t),off=nar?0:1.18*Math.min(1.25,W/H/1.6);holder.position.set(sideX*off,(nar?1.02:.06)+(run?Math.sin(now*.0011)*.035:0)+gone*3.2,0);const he=1-ease(scrollY/(innerHeight*.9));holder.position.x+=nar?0:he*.38;holder.position.y+=nar?0:he*-.05;holder.scale.setScalar((nar?.74:1)*(1+he*(nar?.12:.3)));holder.visible=gone<.995;floor.position.y=nar?-.42:-1.62;floor.visible=!(nar&&(a.s>=6||n.s===7))&&cw<.5;floor.material.opacity=.34*(1-Math.abs(gone*(1-gone))*2);
+    block.visible=cw>.004;if(block.visible){const el=(a.s===8?a:n).el,sp=clamp((scrollY-el.offsetTop+innerHeight*.45)/(el.offsetHeight-innerHeight*.75));block.position.set(nar?0:off*1.02*Math.min(1,1),(nar?.98:.10)+(1-cw)*(a.s===8?2.6:-2.6),0);stack(cw,sp,now,run,nar)}
+    stone.visible=tw>.005;if(stone.visible){tomb+=run?(tombAim-tomb)*(1-Math.exp(-dt*3)):tombAim-tomb;if(Math.abs(tomb-tombWas)>.002){tombWas=tomb;carve(tomb)}stone.position.set(nar?0:off*1.12,(nar?1.05:-.02)-(1-tw)*4,0);stone.scale.setScalar(nar?.7:.9);stone.rotation.set(-.12+ptr.y*.14,-.42+ptr.x*.4+(run?Math.sin(now*.0005)*.12:0)+drag+(1-tw)*2.6,0)}
     sun.target.position.set(sideX*off,0,0);sun.position.set(-3.2+sideX*off,8,4.6);cam.position.set(0,.5,nar?10.4:8.6);cam.lookAt(0,nar?.12:0,0);cam.updateProjectionMatrix();const lift=Math.max(0,H-foot.getBoundingClientRect().top);R.domElement.style.transform=lift?`translateY(${-lift}px)`:'';if(live)R.render(scene,cam);
     if(run||growT<1||moving||skinM>0||Math.abs(vel)>.01||Math.abs(tombAim-tomb)>.002)wake()}
   function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}

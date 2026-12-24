@@ -38,7 +38,7 @@ section{position:relative}
 .stick{position:sticky;top:0;height:100svh}
 #hero{height:250vh}
 #hero .stick{position:static;display:flex;flex-direction:column;justify-content:center;padding:0 var(--gut)}
-#hero p{width:min(23em,38vw);margin-top:clamp(18px,3vh,34px)}
+#hero p{width:min(23em,38vw);margin-top:clamp(18px,3vh,34px)}#hero .tip{margin-top:.9em;opacity:.78}@media (prefers-reduced-motion:reduce){#hero .tip{display:none}}
 #zoom{height:2300vh}
 #zoom blockquote{position:absolute;left:0;margin:0;width:min(30em,62vw);padding:70px 90px 70px var(--gut);translate:0 -50%;background:radial-gradient(closest-side at 38% 50%,#050201f2,#050201b8 55%,#05020100)}
 #zoom blockquote b{display:block;font:400 clamp(26px,3vw,46px)/1.35 Antique,Cactus,serif;color:var(--gold)}
@@ -79,7 +79,7 @@ footer .by{margin-top:clamp(50px,7vw,110px)}
 <canvas id="gl" aria-hidden="true"></canvas>
 <header class="bar"><a class="brand" href="#top">無盡蒔繪</a><nav aria-label="主要段落"><a href="#zoom">放大</a><a href="#rule">規則</a><a href="#how">算法</a></nav></header>
 <main id="top">
-<section id="hero"><div class="stick"><h1>公式只有一行，<br>邊界卻<wbr>看不完</h1><p>這只黑漆盒的蓋子上，金線畫的是 z² + c。往下捲，一直靠近它，看看有沒有盡頭。</p></div></section>
+<section id="hero"><div class="stick"><h1>公式只有一行，<br>邊界卻<wbr>看不完</h1><p>這只黑漆盒的蓋子上，金線畫的是 z² + c。往下捲，一直靠近它，看看有沒有盡頭。</p><p class="tip">點一下漆盒，金粉會被吹掉，再重撒一次。</p></div></section>
 <section id="zoom" aria-label="放大漆盒的蓋子">
   <div class="hud" aria-hidden="true"><div><p class="m" id="mag"></p><p id="wide"></p></div></div>
   <blockquote data-at=".75"><b>左邊那根長針上，有一座小島</b>我們往那裡去。</blockquote>
@@ -122,13 +122,15 @@ void main(){vec2 dc=p*uHalf,d=vec2(0),z=vec2(0),e=vec2(0),Z=vec2(0);int m=0;floa
  if(!esc){o=vec4(0,0,-24,0);return;}
  vec2 u=vec2(z.x*e.x+z.y*e.y,z.y*e.x-z.x*e.y);float l=length(e);o=vec4(u/max(length(u),1e-20),log2(max(sqrt(A)*.5*log(A)/l*2./uH,1e-6)),abs(atan(z.y,z.x))/3.14159265);}`;
 /* ---- the picture: a lacquered box, or its lid seen from very close ---- */
-const FV=HD+`in vec2 p;out vec4 o;uniform vec2 uR,uOff,uSun,uShift;uniform sampler2D t0,t1,t2,t3,tL;uniform vec4 k0,k1,k2,k3,uL,uQ;uniform float uMode,uFov,uLv,uFl,uRed,uW,uT,uDim,uLidOn,uG;uniform vec3 uRo;uniform mat3 uCam;uniform vec4 uBall;
+const FV=HD+`in vec2 p;out vec4 o;uniform vec2 uR,uOff,uSun,uShift;uniform sampler2D t0,t1,t2,t3,tL;uniform vec4 k0,k1,k2,k3,uL,uQ;uniform float uSw,uMode,uFov,uLv,uFl,uRed,uW,uT,uDim,uLidOn,uG;uniform vec3 uRo;uniform mat3 uCam;uniform vec4 uBall;
 const vec3 GOLD=vec3(1.,.60,.205);
 float h1(vec2 q){q=fract(q*vec2(123.34,456.21));q+=dot(q,q+45.32);return fract(q.x*q.y);}
 /* has: how much of the pattern has arrived at this point; bare lacquer until then */
 float has;
+/* uSw: seconds since the powder began to fall; below zero it is being blown away */
+float laid(vec2 q){float x=((q.x-uQ.y)/uQ.x+1.05)/2.1;return uSw>=0.?smoothstep(0.,1.2,uSw-1.15-2.9*x):smoothstep(0.,.22,x-(1.+uSw/1.1)*1.22);}
 vec4 put(vec4 s,sampler2D t,vec4 k,vec2 q){vec2 v=q*k.x/vec2(k.w,1.);float m=max(abs(v.x),abs(v.y));if(k.y<=0.||m>=1.)return s;vec4 a=textureLod(t,v*.5+.5,0.);a.z+=k.z;float w=k.y*(1.-smoothstep(.86,.99,m)),h=has;has=max(h,w);if(h<=0.)return a;if((a.z<-15.)!=(s.z<-15.))return w>.5?a:s;return mix(s,a,w);}
-vec4 S(vec2 q){vec4 s=vec4(0,0,6.,0);has=0.;vec2 v=uL.xy+q*uL.z*vec2(1.,uL.w);if(uLidOn>0.&&max(abs(v.x),abs(v.y))<1.){s=textureLod(tL,v*.5+.5,0.);s.z-=log2(uL.z)+log2(uL.w);has=uLidOn;}
+vec4 S(vec2 q){vec4 s=vec4(0,0,6.,0);has=0.;vec2 v=uL.xy+q*uL.z*vec2(1.,uL.w);if(uLidOn>0.&&max(abs(v.x),abs(v.y))<1.){s=textureLod(tL,v*.5+.5,0.);s.z-=log2(uL.z)+log2(uL.w);has=uLidOn*laid(q);}
  s=put(s,t0,k0,q);s=put(s,t1,k1,q);s=put(s,t2,k2,q);s=put(s,t3,k3,q);return s;}
 vec3 env(vec3 d,float r){vec3 c=vec3(.013,.010,.009)+vec3(.055,.046,.040)*max(d.y,0.);if(d.y>.03){vec2 h=d.xz/d.y*3.-uSun;vec2 e=smoothstep(vec2(1.75,.62)+.12+r*2.4,vec2(1.75,.62)-.12-r*.5,abs(h));c+=vec3(1.5,1.36,1.16)*e.x*e.y/(1.+r*1.3);}
  c+=vec3(.75,.33,.12)*pow(max(0.,dot(d,normalize(vec3(-.55,.30,-.78)))),mix(60.,5.,r))*mix(.38,.8,r);c+=vec3(.10,.16,.22)*pow(max(0.,dot(d,normalize(vec3(.9,.25,.2)))),mix(40.,4.,r));return c;}
@@ -176,14 +178,21 @@ void main(){float as=uR.x/uR.y;vec2 s=vec2(p.x*as,p.y);vec3 c;
  if(uMode<.5){vec3 rd=normalize(uCam*vec3((s-uShift)*uFov,-1.));c=scene(uRo,rd);}
  else{vec3 rd=normalize(vec3(s.x*.30,-1.,-s.y*.30));c=lacquer(vec3(s.x,0.,-s.y),rd,vec3(0,1,0),s+uOff,2./uR.y,1.,0.);}
  c*=uDim;c=1.-exp(-c*1.55);c=pow(c,vec3(.4545));c+=(h1(gl_FragCoord.xy+fract(uT)*61.)-.5)/170.;o=vec4(c,1);}`;
-const VP='#version 300 es\nin vec4 a;uniform vec3 uRo;uniform mat3 uCam;uniform float uFov,uS;uniform vec2 uR,uShift;out float b;void main(){vec3 v=(a.xyz-uRo)*uCam;float z=max(-v.z,.01);b=a.w;gl_Position=vec4((v.xy/(z*uFov)+uShift)*vec2(uR.y/uR.x,1.),0.,1.);if(-v.z<.05)gl_Position=vec4(9);gl_PointSize=clamp(uS*uR.y/z*.0042*(.6+b),1.,9.);}',
+const VP='#version 300 es\nin vec4 a;uniform vec3 uRo;uniform mat3 uCam;uniform float uFov,uS,uMx;uniform vec2 uR,uShift;out float b;void main(){vec3 v=(a.xyz-uRo)*uCam;float z=max(-v.z,.01);b=a.w;gl_Position=vec4((v.xy/(z*uFov)+uShift)*vec2(uR.y/uR.x,1.),0.,1.);if(-v.z<.05)gl_Position=vec4(9);float s=uS*uR.y/z*.0042*(.6+b);gl_PointSize=clamp(s,1.,uMx);b*=min(1.,81./(s*s)+.10);}',
+ /* the sprinkling: each grain has its own place on the lid and stays only if the pattern is there */
+ VG='#version 300 es\nprecision highp float;precision highp sampler2D;in vec4 a;uniform sampler2D tL;uniform vec4 uL,uQ;uniform vec3 uRo;uniform mat3 uCam;uniform float uFov,uS,uSw,uT;uniform vec2 uR,uShift;out float b;'+SS+`void main(){gl_Position=vec4(9);b=0.;gl_PointSize=1.;vec2 c=vec2(a.x,-a.y)*uQ.x+uQ.yz;vec4 s=textureLod(tL,(uL.xy+c*uL.z*vec2(1.,uL.w))*.5+.5,0.);
+ float D=exp2(s.z)*.73,den=s.z<-15.?.20*smoothstep(1.,-1.,dot(c-vec2(-.65,0.),vec2(.6,-.5))):max(.95*exp(-D/.004),.20*exp(-D/.026)),h=fract(a.z*57.31+a.w*13.7),ex=step(den,a.z);/* some of it is lost in the air */if(a.z>max(den,.17))return;
+ float x=(a.x+1.05)/2.1,t=uSw-2.9*x-.55*a.w;vec3 P=vec3(a.x,.002,a.y);float al=0.;
+ if(uSw<0.){float u=((1.+uSw/1.1)*1.22-x)*.9;if(u<0.||ex>.5)return;P+=vec3(1.9+h,.5+1.3*a.w,(h-.5)*1.6)*u+vec3(sin(u*9.+h*9.),cos(u*7.+a.w*9.),sin(u*8.+a.w*20.))*.10*u;al=smoothstep(.95,.1,u);}
+ else{if(t<0.)return;float T=.80+.35*h,u=min(t/T,1.);P.y+=1.75*(1.-u*u);P.xz+=(1.-u)*(1.-u)*vec2(.34*(h-.5)+.10*sin(uT*2.+h*20.),.30*(a.w-.5));al=u<1.?1.25:1.25*smoothstep(1.9,.5,t-T);al*=smoothstep(0.,.10,t)*mix(1.,.8*(1.-u),ex);}
+ vec3 v=(P-uRo)*uCam;if(-v.z<.05)return;b=al*(.5+.5*h);gl_Position=vec4((v.xy/(-v.z*uFov)+uShift)*vec2(uR.y/uR.x,1.),0.,1.);gl_PointSize=clamp(uS*uR.y/-v.z*.0043*(.6+h),1.,7.);}`,
  FP=HD+'in float b;out vec4 o;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.12,d)*b;o=vec4(vec3(1.,.74,.36)*a,a);}';
 /* shaders are built off the main thread where the browser can, so the words are there at once */
 const par=gl.getExtension('KHR_parallel_shader_compile'),prog=(v,f)=>{const P=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);gl.attachShader(P,x)}gl.bindAttribLocation(P,0,'a');gl.linkProgram(P);return{P,u:{}}};
-const K=prog(VS,FK),V=prog(VS,FV),D=prog(VP,FP),PR=[K,V,D];let live=false;
+const K=prog(VS,FK),V=prog(VS,FV),D=prog(VP,FP),Gr=prog(VG,FP),PR=[K,V,D,Gr];let live=false;
 const begin=()=>{if(par&&PR.some(q=>!gl.getProgramParameter(q.P,par.COMPLETION_STATUS_KHR)))return setTimeout(begin,30);
   for(const{P,u}of PR){if(!gl.getProgramParameter(P,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(P),...gl.getAttachedShaders(P).map(x=>gl.getShaderInfoLog(x)));for(let i=0,n=gl.getProgramParameter(P,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(P,i);u[a.name]=gl.getUniformLocation(P,a.name)}}live=true;cv.classList.add('on');wake()};
-const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const pts=gl.createBuffer();gl.enableVertexAttribArray(0);
+const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const pts=gl.createBuffer(),NG=innerWidth<800?6e4:15e4,grains=gl.createBuffer();{const q=new Float32Array(NG*4);let z=11;const rn=()=>(z=(z*16807)%2147483647)/2147483647;for(let i=0;i<NG;i++){q[i*4]=rn()*2.04-1.02;q[i*4+1]=rn()*1.44-.72;q[i*4+2]=rn();q[i*4+3]=rn()}gl.bindBuffer(gl.ARRAY_BUFFER,grains);gl.bufferData(gl.ARRAY_BUFFER,q,gl.STATIC_DRAW)}gl.enableVertexAttribArray(0);
 const tex=(w,h,i,f,t,d,l)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,d);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,l],[gl.TEXTURE_MAG_FILTER,l],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return x};
 gl.activeTexture(gl.TEXTURE7);tex(PER+1,1,gl.RG32F,gl.RG,gl.FLOAT,orbit,gl.NEAREST);gl.activeTexture(gl.TEXTURE0);
 const fbo=gl.createFramebuffer(),blank=tex(1,1,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4),gl.LINEAR);
@@ -203,7 +212,7 @@ function work(kc,want){ /* returns true while something is still missing */
 
 /* ---- scroll position decides the scene ---- */
 const sec={h:$('#hero'),z:$('#zoom'),a:$('#again'),r:$('#rule')},LM0=.05,LM1=Math.log10(1.15/RF),sup='⁰¹²³⁴⁵⁶⁷⁸⁹';
-let zs=null,yaw=.5,raf=0,last=0,q_=1,slow=0;const ptr={x:0,y:0,tx:0,ty:0};
+let sw=still.matches?99:0,zs=null,yaw=.5,raf=0,last=0,q_=1,slow=0;const ptr={x:0,y:0,tx:0,ty:0};
 const look=(ro,ta,roll=0)=>{const n=(v)=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},x3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],b=n(ro.map((v,i)=>v-ta[i])),up=[Math.sin(roll),0,-Math.cos(roll)];const flat=Math.abs(b[1])>.96,r=n(x3(flat?up:[0,1,0].map((v,i)=>mix(v,up[i],clamp((Math.abs(b[1])-.8)/.16))),b)),u=x3(b,r);return new Float32Array([...r,...u,...b])};
 const FOV=.30;
 function layout(){for(const q of document.querySelectorAll('#zoom blockquote')){const u=(+q.dataset.at-LM0)/(LM1-LM0);q.style.top=u*(sec.z.offsetHeight-innerHeight)+innerHeight*.5+'px'}}
@@ -219,7 +228,7 @@ const tell=()=>{const f=v=>(v<0?'−':'')+Math.abs(v).toFixed(2),[x,y]=hop.c;$('
 for(const[n,x,y]of PRE){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>setC(x,y,n);$('#chips').append(b)}setC(-.12,.75,PRE[0][0]);
 function hopStep(dt){const h=hop;if(h.held)return;if(h.rest>0){h.rest-=dt;if(h.rest<=0&&h.out){h.out=false;h.z=[0,0];h.from=[0,0];h.n=0;h.t=0;marks.length=0;tell()}return}
   h.t+=dt/(h.n<14?.5:.5*Math.max(.3,1-(h.n-14)*.03));if(h.t>=1){h.t=0;h.from=h.z;const[x,y]=h.from;const nx=x*x-y*y+h.c[0],ny=2*x*y+h.c[1];if(h.n){marks.push([...w3(h.from),1]);if(marks.length>90)marks.shift()}h.z=[nx,ny];h.n++;if(Math.hypot(nx,ny)>2.4){h.out=true;h.rest=2.6}tell();if(h.n>90){h.n=0;h.z=h.from=[0,0];marks.length=0}}}
-const DN=W<800?260:460,dust=Array.from({length:DN},(_,i)=>{const r=k=>{const x=Math.sin((i+1)*k)*43758.5453;return x-Math.floor(x)};return[r(12.9)*5-2.5,r(78.2)*2.4-.6,r(37.7)*4-2.4,.35+r(94.6)*.65,r(5.3)*TAU]}),pbuf=new Float32Array((DN+140)*4);
+const DN=W<800?260:460,dust=Array.from({length:DN},(_,i)=>{const r=k=>{const x=Math.sin((i+1)*k)*43758.5453;return x-Math.floor(x)};return[r(12.9)*5-2.5,r(78.2)*2.4-.6,r(37.7)*4-2.4,.35+r(94.6)*.65,r(5.3)*TAU]}),pbuf=new Float32Array((DN+320)*4);
 
 function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;const run=!still.matches,vh=innerHeight,y=scrollY;ptr.x+=(ptr.tx-ptr.x)*(1-Math.exp(-dt*5));ptr.y+=(ptr.ty-ptr.y)*(1-Math.exp(-dt*5));if(!run){ptr.x=ptr.tx;ptr.y=ptr.ty}
   const nar=W<760||W<=H,as=PW/PH,rs=Math.min(1,1.42/as),T=run?now/1000:3;let more=run;
@@ -234,7 +243,7 @@ function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;con
   const fin=back>0&&!rule,ref=mode||fin?rv:1;const useK=mode||fin;
   for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE0+i);const l=useK?have[i]:null;gl.bindTexture(gl.TEXTURE_2D,l?l.tex:blank);gl.uniform1i(u['t'+i],i);if(l){const f=run?clamp((now-l.t)/260):1;if(f<1)more=true;gl.uniform4f(u['k'+i],2**(zs+l.k),f,-l.k-zs,l.w/l.h)}else gl.uniform4f(u['k'+i],1,0,0,1)}
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,LID.done?LID.tex:blank);gl.uniform1i(u.tL,4);gl.activeTexture(gl.TEXTURE0);
-  const lh=LS*.73,lw=lh*LID.W/LID.H;gl.uniform4f(u.uL,(cx-C0[0])/lw,(cy-C0[1])/lh,ref/lw,lw/lh);const lf=LID.done&&(rule||!fin&&zs>-16)?run?clamp((now-LID.t)/900):1:0;if(lf>0&&lf<1)more=true;gl.uniform1f(u.uLidOn,lf*lf*(3-2*lf));
+  const lh=LS*.73,lw=lh*LID.W/LID.H;gl.uniform4f(u.uL,(cx-C0[0])/lw,(cy-C0[1])/lh,ref/lw,lw/lh);if(!run)sw=99;else if(LID.done){const w=sw;sw+=dt*(dive>.12||rule?5:1);if(w<0&&sw>=0)sw=0}gl.uniform1f(u.uLidOn,LID.done&&(rule||!fin&&zs>-16)?1:0);gl.uniform1f(u.uSw,rule||mode?99:sw);
   const lv=mode||fin?zs:0;gl.uniform1f(u.uLv,((lv%4)+4)%4);gl.uniform1f(u.uFl,lv-Math.floor(lv));
   const off=Math.pow(rv/rs,1.28)/rv;gl.uniform2f(u.uOff,(C0[0]-cx)*off,(C0[1]-cy)*off);
   /* camera */
@@ -251,14 +260,22 @@ function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;con
   gl.uniform1f(u.uMode,mode);gl.uniform1f(u.uFov,FOV);gl.uniform2f(u.uR,PW,PH);gl.uniform2f(u.uShift,...shift);gl.uniform3f(u.uRo,...ro);gl.uniformMatrix3fv(u.uCam,false,cam);gl.uniform1f(u.uRed,red);gl.uniform1f(u.uDim,dim);gl.uniform1f(u.uT,run?T:0);gl.uniform1f(u.uW,Math.max(1.2,PH/680));gl.uniform1f(u.uG,Math.max(2.3,PH/330));
   const dv=ease(dive),s0=rule?[-.45,-1.95]:fin?[mix(-.4,1.5,ease(back*1.25)),mix(-1.2,-3.1,ease(back*1.25))]:[mix(-2.5,-.5,dv),mix(-3.05,-1.4,dv)];gl.uniform2f(u.uSun,(mode?-ptr.x*2.6:s0[0]-ptr.x*1.8)+(run?Math.sin(T*.23)*.7:0),(mode?ptr.y*1.7:s0[1]+ptr.y*1.2)+(run?Math.cos(T*.19)*.45:0));gl.uniform4f(u.uBall,...bp,bs);
   gl.disable(gl.BLEND);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);
+  /* the powder that makes the picture */
+  if(!mode&&!rule&&!fin&&LID.done&&sw<7){const g=Gr.u;gl.useProgram(Gr.P);gl.uniform1i(g.tL,4);gl.uniform4f(g.uL,(cx-C0[0])/lw,(cy-C0[1])/lh,1/lw,lw/lh);gl.uniform4f(g.uQ,LS,C0[0]-cx,C0[1]-cy,.8);gl.uniform3f(g.uRo,...ro);gl.uniformMatrix3fv(g.uCam,false,cam);gl.uniform1f(g.uFov,FOV);gl.uniform1f(g.uS,1);gl.uniform1f(g.uSw,sw);gl.uniform1f(g.uT,T);gl.uniform2f(g.uR,PW,PH);gl.uniform2f(g.uShift,...shift);gl.bindBuffer(gl.ARRAY_BUFFER,grains);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.POINTS,0,NG)}
+  /* in the long zoom we fly through loose powder: the deeper you scroll, the faster it passes */
+  if(mode&&run){let n=0;for(const q of dust){const u=((q[3]*7.3+q[4]*.37-zs*.42+T*.035)%1+1)%1,z=7*2**(-u*4.6),a=q[4]*5+q[1]*3,R=.35+Math.abs(q[0])*.8;pbuf[n++]=Math.cos(a)*R;pbuf[n++]=Math.sin(a)*R*.8;pbuf[n++]=-z;pbuf[n++]=q[3]*clamp(u*7)*clamp((1-u)*22)}
+    const d=D.u;gl.useProgram(D.P);gl.uniform3f(d.uRo,0,0,0);gl.uniformMatrix3fv(d.uCam,false,[1,0,0,0,1,0,0,0,1]);gl.uniform1f(d.uFov,.55);gl.uniform1f(d.uS,1.9);gl.uniform1f(d.uMx,34);gl.uniform2f(d.uR,PW,PH);gl.uniform2f(d.uShift,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,pts);gl.bufferData(gl.ARRAY_BUFFER,pbuf.subarray(0,n),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.POINTS,0,n/4)}
   /* loose gold powder in the air, and the spots the ball has marked */
   if(!mode){let n=0;const amt=rule?.5:fin?ease(back*2):1-ease(dive*1.6);for(const q of dust){const tt=T*.09*(.5+q[3]*.6),yy=1.7-((1.7-q[1]+tt)%2.4),a=q[4]+T*.35;pbuf[n++]=q[0]+Math.sin(a)*.12;pbuf[n++]=yy;pbuf[n++]=q[2]+Math.cos(a*.8)*.12;pbuf[n++]=q[3]*amt*(.25+.75*Math.pow(.5+.5*Math.sin(T*1.7*q[3]+q[4]*9),3))*clamp((yy+.68)*3)}
+    if(rule&&hop.out&&hop.rest>0&&run){const e=2.6-hop.rest,q=w3(hop.c),c=Math.min(150,14+hop.n*9);for(let i=0;i<c;i++){const s=dust[i],f=clamp((e-.25-s[3]*.8)/.75),x=(s[0]*.4)%.5,z=(s[2]*.35)%.5;if(f<=0)continue;pbuf[n++]=q[0]+x*(.10+.30*(1-f));pbuf[n++]=ground(q)+.006+1.1*(1-f*f);pbuf[n++]=q[2]+z*(.10+.30*(1-f));pbuf[n++]=.95*dim*(f<1?1:clamp((2.5-e)*2))}}
     if(rule)for(const m of marks){pbuf[n++]=m[0];pbuf[n++]=ground(m)+.006;pbuf[n++]=m[2];pbuf[n++]=.95*dim}if(rule&&!hop.held){const q=w3(hop.c);pbuf[n++]=q[0];pbuf[n++]=ground(q)+.01;pbuf[n++]=q[2];pbuf[n++]=1.6}
-    gl.useProgram(D.P);const d=D.u;gl.uniform3f(d.uRo,...ro);gl.uniformMatrix3fv(d.uCam,false,cam);gl.uniform1f(d.uFov,FOV);gl.uniform1f(d.uS,rule?2.3:1.7);gl.uniform2f(d.uR,PW,PH);gl.uniform2f(d.uShift,...shift);gl.bindBuffer(gl.ARRAY_BUFFER,pts);gl.bufferData(gl.ARRAY_BUFFER,pbuf.subarray(0,n),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.POINTS,0,n/4)}
+    gl.useProgram(D.P);const d=D.u;gl.uniform3f(d.uRo,...ro);gl.uniformMatrix3fv(d.uCam,false,cam);gl.uniform1f(d.uFov,FOV);gl.uniform1f(d.uS,rule?2.3:1.7);gl.uniform1f(d.uMx,9);gl.uniform2f(d.uR,PW,PH);gl.uniform2f(d.uShift,...shift);gl.bindBuffer(gl.ARRAY_BUFFER,pts);gl.bufferData(gl.ARRAY_BUFFER,pbuf.subarray(0,n),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.POINTS,0,n/4)}
   if(near){const lm=Math.log10(1.15/rv),e=Math.floor(lm+1e-6),t=e<1?`${(10**lm).toFixed(1)}<small>倍</small>`:`10<sup>${e}</sup><small>倍</small>`;if(t!==frame.t)$('#mag').innerHTML=frame.t=t;const w=`盒蓋現在有 ${wide(10**lm)}寬`;if(w!==frame.w)$('#wide').textContent=frame.w=w}
   view={ro,cam,shift,rule};if(more&&!done())wake()}
 let view=null;const done=()=>scrollY>$('#how').offsetTop+4||document.hidden;
 function wake(){if(live&&!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
+/* a breath across the lid: the powder flies off and is sprinkled again */
+sec.h.addEventListener('click',e=>{if(still.matches||e.target.closest('a')||sw<4.6)return;sw=-1.1;wake()});
 /* drag on the lid to choose c */
 const pad=$('#pad');const pick=e=>{if(!view)return null;const as=PW/PH,sx=(e.clientX/W*2-1)*as-view.shift[0],sy=1-e.clientY/H*2-view.shift[1],v=[sx*FOV,sy*FOV,-1],c=view.cam,d=[0,1,2].map(i=>c[i]*v[0]+c[3+i]*v[1]+c[6+i]*v[2]);if(d[1]>-.02)return null;const t=-view.ro[1]/d[1],x=view.ro[0]+d[0]*t,z=view.ro[2]+d[2]*t;return Math.abs(x)<1.05&&Math.abs(z)<.76?[clamp(x*LS+C0[0],-2.35,1.05),clamp(-z*LS+C0[1],-1.2,1.2)]:null};
 pad.onpointerdown=e=>{if(e.target.closest('button'))return;const c=pick(e);if(!c)return;hop.held=true;pad.setPointerCapture(e.pointerId);pad.style.cursor='grabbing';setC(...c)};pad.onpointermove=e=>{if(hop.held){const c=pick(e);if(c)setC(...c)}};pad.onpointerup=pad.onpointercancel=()=>{hop.held=false;pad.style.cursor='';wake()};pad.addEventListener('touchmove',e=>{if(hop.held)e.preventDefault()},{passive:false});
