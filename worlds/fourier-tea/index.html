@@ -155,7 +155,7 @@ let Q=1,slow=0,was=false;const VV=[];
 const loops=[];let raf=0,last=0;
 function onscreen(el,draw){const it={on:false,draw,dirty:true,poke(){it.dirty=true;wake()}};new IntersectionObserver(([e])=>{it.on=e.isIntersecting;it.poke()},{rootMargin:'60px'}).observe(el);loops.push(it);return it}
 function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(tick)}
-function tick(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;let again=false;if(was&&dt>.031){if(++slow>30&&Q>.5){Q*=.8;slow=0;for(const v of VV)v.size(v.w,v.h)}}else slow=Math.max(0,slow-1.5);for(const l of loops)if(l.on){const d=l.dirty;l.dirty=false;if(l.draw(dt,d,now/1000))again=true}was=again;if(again)wake()}
+function tick(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;let again=false;if(was&&dt>.031){if(++slow>30&&Q>.5){Q*=.8;slow=0;for(const v of VV)v.size(v.w,v.h);for(const l of loops)l.dirty=true}}else slow=Math.max(0,slow-1.5);for(const l of loops)if(l.on){const d=l.dirty;l.dirty=false;if(l.draw(dt,d,now/1000))again=true}was=again;if(again)wake()}
 document.addEventListener('visibilitychange',wake);
 const ptr={x:0,y:0,tx:0,ty:0};addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){ptr.tx=e.clientX/innerWidth*2-1;ptr.ty=e.clientY/innerHeight*2-1}},{passive:true});
 const spin=(el,o)=>{let d=null;el.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);el.style.cursor='grabbing'});el.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d[0],dy=e.clientY-d[1];o.y+=dx*.009;o.v=dx*.009;o.push?.(dx,dy);d=[e.clientX,e.clientY];wake()});for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>{d=null;el.style.cursor=''});o.held=()=>!!d;return o};

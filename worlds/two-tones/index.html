@@ -234,7 +234,7 @@ let Q=1,slow=0,was=false;const VV=[];
 const loops=[];let raf=0,last=0;
 function onscreen(el,draw){const it={on:false,draw,dirty:true,poke(){it.dirty=true;wake()}};new IntersectionObserver(([e])=>{it.on=e.isIntersecting;it.poke()},{rootMargin:'40px'}).observe(el);loops.push(it);return it}
 function wake(){if(!raf)raf=requestAnimationFrame(tick)}
-function tick(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;let again=false;if(was&&dt>.031){if(++slow>30&&Q>.5){Q*=.8;slow=0;for(const v of VV)v.size(v.w,v.h)}}else slow=Math.max(0,slow-1.5);for(const l of loops)if(l.on){const d=l.dirty;l.dirty=false;if(l.draw(dt,d,now/1000))again=true}was=again;if(again)wake()}
+function tick(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;let again=false;if(was&&dt>.031){if(++slow>30&&Q>.5){Q*=.8;slow=0;for(const v of VV)v.size(v.w,v.h);for(const l of loops)l.dirty=true}}else slow=Math.max(0,slow-1.5);for(const l of loops)if(l.on){const d=l.dirty;l.dirty=false;if(l.draw(dt,d,now/1000))again=true}was=again;if(again)wake()}
 const ptr={x:0,y:0,tx:0,ty:0};
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)addEventListener('pointermove',e=>{ptr.tx=e.clientX/innerWidth*2-1;ptr.ty=e.clientY/innerHeight*2-1;wake()},{passive:true});
 loops.push({on:true,dirty:false,draw(dt){const k=1-Math.exp(-dt*4);ptr.x+=(ptr.tx-ptr.x)*k;ptr.y+=(ptr.ty-ptr.y)*k;return Math.abs(ptr.tx-ptr.x)+Math.abs(ptr.ty-ptr.y)>.002}});

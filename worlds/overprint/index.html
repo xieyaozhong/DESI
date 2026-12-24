@@ -80,7 +80,7 @@ h1 .b{color:var(--blue);transform:translate(calc(.022em + var(--mx,0)*.07em),cal
 .lab{padding:clamp(64px,10vw,150px) var(--gut) clamp(48px,7vw,110px)}
 .lab header{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px clamp(20px,5vw,80px);align-items:end;margin-bottom:clamp(24px,4vw,56px)}
 .bed{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:clamp(18px,3vw,48px);align-items:stretch}
-.plate{position:relative;aspect-ratio:4/3;overflow:hidden;box-shadow:0 0 0 2px var(--deep)}
+.plate{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;box-shadow:0 0 0 2px var(--deep)}
 .plate canvas{position:absolute;inset:0;cursor:grab;touch-action:pan-y}.plate canvas:active{cursor:grabbing}
 .ctl{display:flex;flex-direction:column;gap:20px;justify-content:space-between}
 .ctl label{display:grid;grid-template-columns:1fr auto;font-weight:700;line-height:1.5}
@@ -384,7 +384,7 @@ let Q=1,slow=0,was=false;const VV=[];
 const loops=[];let raf=0,last=0;
 function onscreen(el,draw){const it={on:false,draw,dirty:true,poke(){it.dirty=true;wake()}};new IntersectionObserver(([e])=>{it.on=e.isIntersecting;it.poke()},{rootMargin:'60px'}).observe(el);loops.push(it);return it}
 function wake(){if(!raf)raf=requestAnimationFrame(tick)}
-function tick(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;let again=false;if(was&&dt>.031){if(++slow>30&&Q>.5){Q*=.8;slow=0;for(const v of VV)v.size(v.w,v.h)}}else slow=Math.max(0,slow-1.5);
+function tick(now){raf=0;const dt=Math.min(.05,(now-last)/1000||0);last=now;let again=false;if(was&&dt>.031){if(++slow>30&&Q>.5){Q*=.8;slow=0;for(const v of VV)v.size(v.w,v.h);for(const l of loops)l.dirty=true}}else slow=Math.max(0,slow-1.5);
   for(const l of loops)if(l.on){const d=l.dirty;l.dirty=false;if(l.draw(dt,d))again=true}
   was=again;if(again)wake()}
 /* the pointer tilts every scene a little */
