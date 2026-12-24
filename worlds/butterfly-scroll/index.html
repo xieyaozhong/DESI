@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
 <title>夢蝶卷</title>
 <meta name="claude:search" content="A Traditional Chinese ink handscroll that unrolls sideways, right to left, between two 3D rollers. Thousands of ink butterflies fly along the Lorenz attractor. Zhuangzi's butterfly dream meets Lorenz's rounding slip: two butterflies released almost together part ways along a long ink line, a flock is let go from a pinpoint, and folding fans show other winds.">
 <meta name="description" content="一幅橫著展開的水墨手卷。兩隻蝴蝶從幾乎同一點出發，飛著飛著，就不是同一隻了。">
@@ -94,9 +94,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:30px;background:var(--shu)
   #s2{padding-right:20vw;padding-left:18vw}#s2 blockquote{font-size:min(4.6vh,34px)}
   #s3{width:200vw}#s3 .v1,#s3 .v2{font-size:min(8.2vh,64px)}#s3 .v2{right:calc(9% + 84px)}#s3 .n{right:calc(9% + 200px)}
   #s4{width:1150vw}#s4 .b{font-size:18px}
-  #s5{width:240vw}#s5 .hold{width:calc(100% - 330px)}#s5 .n{right:calc(8% + 100px)}#s5 .ui{right:calc(4% + 6px);width:300px}
+  #s5{width:240vw}#s5 .hold{width:calc(100% - 330px)}#s5 .n{right:calc(8% + 122px)}#s5 .ui{right:calc(4% + 6px);width:300px}
   #s7{width:230vw}
-  #s8{width:200vw}#s8 .hold{width:calc(100% - 250px)}#s8 .n{right:calc(7% + 88px)}
+  #s8{width:180vw}#s8 .hold{width:100vw}#s8 .n{right:calc(7% + 118px)}
 }
 </style>
 </head>
@@ -133,10 +133,12 @@ let seed=23;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const rk=(p,h,r=28)=>{const f=(x,y,z)=>[10*(y-x),x*(r-z)-y,x*y-8/3*z],[x,y,z]=p,a=f(x,y,z),b=f(x+h/2*a[0],y+h/2*a[1],z+h/2*a[2]),c=f(x+h/2*b[0],y+h/2*b[1],z+h/2*b[2]),d=f(x+h*c[0],y+h*c[1],z+h*c[2]);p[0]+=h/6*(a[0]+2*b[0]+2*c[0]+d[0]);p[1]+=h/6*(a[1]+2*b[1]+2*c[1]+d[1]);p[2]+=h/6*(a[2]+2*b[2]+2*c[2]+d[2]);return p};
 const run=(p,n,h,r)=>{const o=new Float32Array(n*3);for(let i=0;i<n;i++){o.set(p,i*3);rk(p,h,r)}return o};
 
+/* this page is far wider than the screen, and phones may then report a zoomed-out innerWidth */
+const vw=()=>document.documentElement.clientWidth,vh=()=>$('#gl').clientHeight||innerHeight;
 /* ---- hands: the wheel and the arrow keys unroll the scroll ---- */
-let goal=null;const nudge=d=>{const max=main.offsetWidth-innerWidth;if(still.matches){scrollBy({left:-d,behavior:'instant'});return}goal=(goal??0)+d;wake()};
+let goal=null;const nudge=d=>{const max=main.offsetWidth-vw();if(still.matches){scrollBy({left:-d,behavior:'instant'});return}goal=(goal??0)+d;wake()};
 addEventListener('wheel',e=>{if(e.ctrlKey)return;const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:0;if(d){e.preventDefault();nudge(d*(e.deltaMode===1?32:1)*1.15)}},{passive:false});
-addEventListener('keydown',e=>{if(e.target.matches?.('input,button,a')&&e.key!=='PageDown'&&e.key!=='PageUp')return;const w=innerWidth*.8,d={ArrowDown:90,ArrowUp:-90,PageDown:w,PageUp:-w,' ':e.shiftKey?-w:w}[e.key];if(d){e.preventDefault();nudge(d)}});
+addEventListener('keydown',e=>{if(e.target.matches?.('input,button,a')&&e.key!=='PageDown'&&e.key!=='PageUp')return;const w=vw()*.8,d={ArrowDown:90,ArrowUp:-90,PageDown:w,PageUp:-w,' ':e.shiftKey?-w:w}[e.key];if(d){e.preventDefault();nudge(d)}});
 
 /* ---- a long landscape: two flights drawn against time ---- */
 const H0=.01,N4=3400,start=[1.2,2.1,20];for(let i=0;i<900;i++)rk(start,H0);const A=run([...start],N4,H0),B=run([start[0]+1e-5,start[1],start[2]],N4,H0);
@@ -150,7 +152,7 @@ function land(){const s=$('#land'),w=s.clientWidth,h=s.clientHeight;L4={w,h};for
 let R=null;try{R=new T.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true,powerPreference:'high-performance'})}catch{}
 let raf=0,last=0;function wake(){if(!raf&&!document.hidden)raf=requestAnimationFrame(t=>frame(t))}let frame=()=>{raf=0;step(0)};
 function step(dt){if(goal){const d=goal*(1-Math.exp(-dt*9));scrollBy({left:-(Math.abs(d)<1?Math.sign(goal):d),behavior:'instant'});goal-=Math.abs(d)<1?Math.sign(goal):d;if(Math.abs(goal)<1)goal=null}return goal!==null}
-const small=innerWidth<760,flock={wait:0,t:0,p:[],e:3};
+const small=vw()<760,flock={wait:0,t:0,p:[],e:3};
 const spread=()=>{let m=0;const a=flock.p,n=a.length;for(let i=0;i<n;i+=7){const q=a[i].q,b=a[(i*3+5)%n].q;m+=Math.hypot(q[0]-b[0],q[1]-b[1],q[2]-b[2])}return m/Math.ceil(n/7)};
 const NF=small?260:560;function release(){flock.t=0;flock.done=false;const c=[1.2,2.1,20];for(let i=0;i<330;i++)rk(c,H0);const e=10**-flock.e;flock.p=Array.from({length:NF},(_,i)=>({q:c.map(v=>v+(rnd()-.5)*e),o:null,s:rnd(),c:i%2}));flock.n=0;$('#say').textContent='';wake()}
 $('#sp').oninput=e=>{flock.e=+e.target.value;say5();release()};$('#again').onclick=release;const say5=()=>$('#spO').textContent=flock.e===1?'十分之一':flock.e===2?'百分之一':['','','','千','萬','十萬','百萬','千萬','億','十億'][flock.e]+'分之一';say5();release();
@@ -183,8 +185,8 @@ const fans=[...document.querySelectorAll('.fan .hold')].map((el,fi)=>{const r=+e
   if(r<1||r<20){const f=r<1?[[0,0,0]]:[[Math.sqrt(8/3*13),Math.sqrt(8/3*13),13],[-Math.sqrt(8/3*13),-Math.sqrt(8/3*13),13]];x.fillStyle='#141517';for(const q of f){const u=P(q);x.beginPath();x.arc(...u,r<1?11:8,0,TAU);x.fill()}}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const NP=28,fg=new T.BufferGeometry(),n=NP*2+1,pos=new Float32Array(n*2*3),uv=new Float32Array(n*2*2),id=[];for(let i=0;i<n;i++){const a=mix(1,-1,i/(n-1))*1.33+Math.PI/2;for(let j=0;j<2;j++){const q=j?1:.36;uv[(i*2+j)*2]=.5+Math.cos(a)*q/2;uv[(i*2+j)*2+1]=(Math.sin(a)*q-.02)/1.0*.98}if(i<n-1){const k=i*2;id.push(k,k+1,k+2,k+2,k+1,k+3)}}fg.setAttribute('position',new T.BufferAttribute(pos,3));fg.setAttribute('uv',new T.BufferAttribute(uv,2));fg.setIndex(id);const leaf=new T.Mesh(fg.toNonIndexed(),new T.MeshStandardMaterial({map:t,roughness:.9,side:T.DoubleSide,flatShading:true})),G=new T.Group();G.add(leaf);const wood=new T.MeshStandardMaterial({color:fi===3?0x7a2417:0x33211a,roughness:.45}),ribs=[];for(let i=0;i<=NP;i+=2){const m=new T.Mesh(new T.BoxGeometry(i===0||i===NP?.05:.026,1,.012),wood);G.add(m);ribs.push([m,i])}const pin=new T.Mesh(new T.CylinderGeometry(.03,.03,.09,20),new T.MeshStandardMaterial({color:0xb9964e,roughness:.3,metalness:.6}));pin.rotation.x=Math.PI/2;G.add(pin);sB.add(G);
   const F={el,G,leaf,ribs,o:0,want:null,n,id,shape(o){const full=1.33*mix(.05,1,o),dz=mix(.028,.012,o)*(o<.02?1:1),pt=(i,j)=>{const a=mix(1,-1,i/(n-1))*full+Math.PI/2,q=j?1:.36;return[Math.cos(a)*q,Math.sin(a)*q,(i%2?dz:-dz)*(j?1:.5)+(1-o)*(i/(n-1)-.5)*.10]};const p=leaf.geometry.attributes.position;for(let k=0;k<id.length;k++){const v=id[k];p.setXYZ(k,...pt(v>>1,v&1))}p.needsUpdate=true;leaf.geometry.computeVertexNormals();for(const[m,i]of ribs){const a=mix(1,-1,i/NP)*full;m.position.set(Math.sin(-a)*.5*.98,Math.cos(a)*.5*.98,-.02+(i===0?-.012:i===NP?.03:0));m.scale.y=i===0||i===NP?1:.96;m.rotation.z=a}}};F.shape(0);el.onclick=()=>{F.want=F.o>.5?0:1;wake()};return F});
-const ptr={x:-9999,y:-9999,vx:0,vy:0,nx:0,ny:0,sx:0,sy:0};addEventListener('pointermove',e=>{ptr.vx=e.clientX-ptr.x;ptr.vy=e.clientY-ptr.y;ptr.x=e.clientX;ptr.y=e.clientY;ptr.nx=e.clientX/innerWidth*2-1;ptr.ny=e.clientY/innerHeight*2-1;wake()},{passive:true});
-function size(){W=innerWidth;H=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,W*H>9e5?1.5:2));R.setSize(W,H,false);D=H/2/Math.tan(13*Math.PI/180);cam.aspect=W/H;cam.position.set(0,0,D);cam.far=D+3000;cam.updateProjectionMatrix();land();wake()}
+const ptr={x:-9999,y:-9999,vx:0,vy:0,nx:0,ny:0,sx:0,sy:0};addEventListener('pointermove',e=>{ptr.vx=e.clientX-ptr.x;ptr.vy=e.clientY-ptr.y;ptr.x=e.clientX;ptr.y=e.clientY;ptr.nx=e.clientX/vw()*2-1;ptr.ny=e.clientY/vh()*2-1;wake()},{passive:true});
+function size(){W=vw();H=vh();R.setPixelRatio(Math.min(devicePixelRatio||1,W*H>9e5?1.5:2));R.setSize(W,H,false);D=H/2/Math.tan(13*Math.PI/180);cam.aspect=W/H;cam.position.set(0,0,D);cam.far=D+3000;cam.updateProjectionMatrix();land();wake()}
 let t=0,lastX=null;const eu=new T.Euler(),M=new T.Matrix4(),q3=new T.Vector3(),S3=new T.Matrix4();
 const seen=r=>r.right>-80&&r.left<W+80;
 frame=now=>{raf=0;const dt=Math.min(.04,(now-last)/1000||0);last=now;const live=!still.matches;let more=step(dt)||live;if(live)t+=dt;nb=0;ptr.sx+=(ptr.nx-ptr.sx)*(1-Math.exp(-dt*3));ptr.sy+=(ptr.ny-ptr.sy)*(1-Math.exp(-dt*3));

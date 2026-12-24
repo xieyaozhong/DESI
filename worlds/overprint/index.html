@@ -495,7 +495,7 @@ for(const[id,phi]of[['#sumA',0],['#sumB',Math.PI]]){
   const string=(row,x)=>row[3]+.0075*x*x;
   const seat=()=>{const R=rows();let i=0;for(const row of R)for(let k=0;k<row[0]&&i<sheets.length;k++,i++){const x=row[1]+(k-(row[0]-1)/2)*row[2];sheets[i].to=[x,string(row,x),row[4]]}};
   /* the round they fly: past the camera, along one side, behind the strings and back */
-  const round=(q,a)=>[7.2*Math.sin(a)+q.o[0],1.2+1.7*Math.sin(2*a+.5)+q.o[1],-1.6+8.4*Math.cos(a)+q.o[2]];
+  const round=(q,a)=>[(D.w/D.h<.95?3.7:7.2)*Math.sin(a)+q.o[0],1.2+1.7*Math.sin(2*a+.5)+q.o[1],-1.6+8.4*Math.cos(a)+q.o[2]];
   const where=(q,u)=>{const f=q.fly,h=[q.at[0],q.at[1]-.75,q.at[2]],k=f.in?1-ease((u-.56)/.4):ease((u-.09)/.24)*(1-ease((u-.72)/.24));let c=round(q,f.in?mix(.45,5.9,u):mix(1.1,1.1+TAU*1.12,u));if(f.in){const g=1-ease(u/.2);c=[mix(c[0],q.o[0]*2.4,g),mix(c[1],3.2,g),mix(c[2],15,g)]}return h.map((v,i)=>mix(v,c[i],k))};
   function pin(s,front){const q={s,at:null,to:null,fly:null,a:0,v:0,y:0,w:0,p:Math.random()*9,o:[(Math.random()-.5)*2.2,(Math.random()-.5)*1.6,(Math.random()-.5)*2]},li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=label(s);b.setAttribute('aria-label','載入樣張：'+label(s));b.onclick=()=>load(s);b.onfocus=()=>{hot=q;room&&room.poke()};b.onblur=()=>{hot=null;room&&room.poke()};li.append(b);q.li=li;
     if(front){sheets.unshift(q);ul.prepend(li)}else{sheets.push(q);ul.append(li)}if(sheets.length>14)sheets.pop().li.remove();seat();q.at=[...q.to];if(front&&!still.matches)q.fly={in:1,t:0,d:4.3,wait:.1};room&&room.poke();return q}
