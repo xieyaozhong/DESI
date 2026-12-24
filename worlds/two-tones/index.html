@@ -374,6 +374,8 @@ if(R){
   const scr=new T.Mesh(new T.PlaneGeometry(7.6,7.6),new T.ShaderMaterial({uniforms:{t:{value:wallP.tex}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;varying vec2 u;void main(){vec3 c=texture2D(t,u).rgb+.35*textureLod(t,u,3.5).rgb+.30*textureLod(t,u,5.).rgb;gl_FragColor=vec4(pow(1.-exp(-c*1.3),vec3(2.2)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',blending:T.AdditiveBlending,transparent:true,depthWrite:false}));scr.position.set(-.6,3.5,-8.96);scene.add(scr);
   let q=0,off=0,px=null,py=0,loop;const P=new T.Vector3(),La=new T.Vector3(-9.6,7.6,1.2);
   const place=(m,n)=>m.quaternion.setFromUnitVectors(up,n);
+  /* on squarer screens step back and slide the forks clear of the words */
+  let nar=false,slide=0;const look=(a,b)=>{cam.clearViewOffset();cam.aspect=V.w/V.h;const y=(nar?.1:-.16)+a*.2,D=nar?37:24*clamp(1.6/cam.aspect,1,1.4);cam.position.set(Math.sin(y)*D,4.4-b*1.6,Math.cos(y)*D);cam.lookAt(nar?0:-2.6,nar?-1.4:1.7,-3);cam.updateProjectionMatrix()};
   loop=onscreen(box,(dt,dirty)=>{
     const run=!still.matches,v=IV[st.i],pt=()=>[Math.sin(v.a*q+open(v)+off),Math.sin(v.b*q)];
     if(run){q+=dt*1.5;off+=dt*TAU*clamp(spin(),-.6,.6)*.4+dt*.05;const x=v.a*q+open(v)+off,y=v.b*q;if(px!==null&&x!==px)wallP.draw(px,py,x-px,y-py,Math.exp(-dt*.75),1,24);px=x;py=y}
@@ -382,8 +384,8 @@ if(R){
     const pA=new T.Vector3(-3.08-a*.13,3.2,-.86),pB=new T.Vector3(1.3,2.22+b*.13,1.66);P.set(scr.position.x+a*3.27,scr.position.y+b*3.27,-8.9);
     mA.position.copy(pA);mB.position.copy(pB);const U=(x,y)=>y.clone().sub(x).normalize();place(mA,U(pA,La).add(U(pA,pB)).normalize());place(mB,U(pB,pA).add(U(pB,P)).normalize());
     aim(rs[0],La,pA);aim(rs[1],pA,pB);aim(rs[2],pB,P);lampB.position.copy(La).addScaledVector(U(pA,La),.85);lampB.quaternion.setFromUnitVectors(up,U(La,pA));sA.position.copy(pA);sB.position.copy(pB);sC.position.copy(P);
-    const nar=V.w<700,y=(nar?.1:-.16)+ptr.x*.2;cam.aspect=V.w/V.h;const D=nar?37:24;cam.position.set(Math.sin(y)*D,4.4-ptr.y*1.6,Math.cos(y)*D);cam.lookAt(nar?0:-2.6,nar?-1.4:1.7,-3);cam.updateProjectionMatrix();V.show(scene,cam);return run});
-  subs.push(w=>{if(w==='iv'){q=0;off=0;px=null}loop.poke()});new ResizeObserver(()=>{V.size(box.clientWidth,box.clientHeight);loop.poke()}).observe(box);
+    look(ptr.x,ptr.y);if(slide)cam.setViewOffset(V.w,V.h,-slide,0,V.w,V.h);V.show(scene,cam);return run});
+  subs.push(w=>{if(w==='iv'){q=0;off=0;px=null}loop.poke()});new ResizeObserver(()=>{V.size(box.clientWidth,box.clientHeight);nar=V.w<700||V.w<V.h*1.08;look(0,0);cam.updateMatrixWorld();slide=nar?0:Math.max(0,box.querySelector('.txt').getBoundingClientRect().right-box.getBoundingClientRect().left+30-(new T.Vector3(-4.85,-2.4,-.2).project(cam).x+1)/2*V.w);loop.poke()}).observe(box);
 }
 sync('iv');
 }
