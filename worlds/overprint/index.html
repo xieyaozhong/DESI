@@ -491,7 +491,7 @@ for(const[id,phi]of[['#sumA',0],['#sumB',Math.PI]]){
   const wall=$('.wall'),ul=$('#proofs'),tag=$('#tag'),D=stage($('#dry')),sheets=[],F0=quat([1,0,0],[0,1,0],[0,0,1]);let seen=still.matches,hot=null,vpD=null,room=null,wind=0,T=0,sy=scrollY;const mouse={x:0,y:0,on:false};
   const label=s=>{const f=s.phi/Math.PI;return`距離 ${(s.d/s.l).toFixed(1)}λ，相位差 ${f===0?'0':Math.abs(f-1)<.004?'π':f.toFixed(2)+'π'}`};
   const load=s=>{Object.assign(st,{d:s.d,l:s.l,phi:s.phi,hold:false,top:false});ty=-.35;tp=.62;show();box.scrollIntoView({block:'center',behavior:still.matches?'auto':'smooth'})};
-  const rows=()=>{const a=D.w/D.h;if(a<.95)return[[2,0,2.2,-2.1,0],[3,0,2.25,.1,-2.8],[4,0,2.3,2.4,-5.8],[5,0,2.35,4.4,-9]];const n=clamp(Math.floor((a*6.7-.5)/2.36),3,5),m=a>1.5?4:3;return[[n,0,2.36,.02,0],[m,a*1.62-.2,2.62,1.95,-3.2],[14-n-m,a*1.7+1.5,2.72,3.85,-6.8]]};
+  const rows=()=>{const a=D.w/D.h;if(a<.95)return[[2,0,2.2,-2.1,0],[3,0,2.25,.1,-2.8],[4,0,2.3,2.4,-5.8],[5,0,2.35,4.4,-9]];const hw=z=>.3203*(10.4-z)*a,L=z=>(Math.min(.62,440/D.w)*2-1)*hw(z)+1.1,n=clamp(Math.floor((a*6.7-.5)/2.36),3,5),m=clamp(Math.round((hw(-3.2)-L(-3.2)+1.2)/2.62),2,5),k=14-n-m;return[[n,0,2.36,.02,0],[m,L(-3.2)+(m-1)*1.31,2.62,1.95,-3.2],[k,L(-6.8)+(k-1)*1.36,2.72,3.85,-6.8]]};
   const string=(row,x)=>row[3]+.0075*x*x;
   const seat=()=>{const R=rows();let i=0;for(const row of R)for(let k=0;k<row[0]&&i<sheets.length;k++,i++){const x=row[1]+(k-(row[0]-1)/2)*row[2];sheets[i].to=[x,string(row,x),row[4]]}};
   /* the round they fly: past the camera, along one side, behind the strings and back */
