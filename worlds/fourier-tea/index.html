@@ -64,6 +64,14 @@ legend{padding:0;font:900 21px/1.7 Round,sans-serif}
 #side h2{position:absolute;z-index:2;left:var(--gut);top:clamp(70px,12vh,130px);pointer-events:none;transition:opacity .3s}
 #side .b{opacity:0}
 #side p{position:absolute;z-index:2;left:var(--gut);bottom:clamp(24px,7vh,70px);width:min(26em,calc(100% - var(--gut)*2));pointer-events:none}
+#hop{--bg:#ffc629;background:var(--bg);transition:background .5s;height:112svh;min-height:680px;overflow:hidden}
+#hop .gl{touch-action:pan-y;cursor:pointer}
+#hop .t{position:relative;z-index:2;padding:clamp(60px,10vh,110px) var(--gut) 0;pointer-events:none}#hop .t button{pointer-events:auto}
+#hop p{max-width:29em;margin:.5em 0 1em}
+#hop .opt button{background:color-mix(in srgb,var(--bg) 42%,#fff)}#hop .opt button:hover{background:#fff}#hop .opt [aria-pressed=true]{background:var(--br);color:#fff}
+#hop.dark{color:#fff8ea}#hop.dark .opt button{background:color-mix(in srgb,var(--bg) 80%,#fff);color:#fff}#hop.dark .opt button:hover{background:color-mix(in srgb,var(--bg) 62%,#fff)}#hop.dark .opt [aria-pressed=true]{background:#fff;color:var(--br)}
+#hop .ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+#toss{background:var(--br);color:#fff;border:0;border-radius:99px;min-height:60px;padding:4px 34px;font:900 23px/1.2 Round,sans-serif;cursor:pointer}#toss:active{scale:.96}
 #fact{background:var(--mint);color:#fff;display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:clamp(30px,7vw,120px);padding:clamp(70px,11vw,170px) var(--gut);align-items:start}
 .nut{background:#fff;color:#111;padding:16px 18px 18px;border:3px solid #111;font-size:18px;line-height:1.5;rotate:-2.5deg;box-shadow:0 26px 50px -18px #003d2b99;color-scheme:light}
 .nut h3{text-align:center;font-size:32px;border-bottom:9px solid #111;padding-bottom:6px}
@@ -103,6 +111,8 @@ footer div{display:flex;flex-wrap:wrap;gap:6px 50px;margin-top:26px}
   </div>
 </section>
 <section id="side"><div class="stick"><canvas class="gl" id="c2" role="img" aria-label="把一個波拆成好幾條正弦波的立體圖，轉到側面會看見每一份的量"></canvas><h2 class="a">從正面看，<br>是一個波</h2><h2 class="b" aria-hidden="true">從側面看，<br>是一張配方</h2><p id="sideT"></p></div></section>
+<section id="hop"><canvas class="gl" id="c3" role="img" aria-label="兩千多顆立體珍珠鋪成一片，你點的那一杯波從底下走過去，珍珠被推得跳起來"></canvas>
+  <div class="t"><h2>整鍋珍珠<wbr>一起跳</h2><p>把你點的那一杯橫過來，讓它從珍珠底下走過。方波的前緣像一堵牆，整排珍珠會被頂上天；正弦波只會輕輕推。</p><div class="ctl"><div class="opt" id="drink2"></div><button type="button" id="toss">撒一把</button></div></div></section>
 <section id="fact"><div class="nut"><h3>營養標示</h3><table><tbody id="nut"></tbody></table><p id="nutP"></p></div>
   <div class="qa"><h2>常見問題</h2>
     <div><h3>全糖方波的角，為什麼會凸出來？</h3><p>那叫吉布斯現象。加再多份，轉角還是會多衝出一截，大約是落差的百分之九，只是愈來愈窄。不是師傅失手。</p></div>
@@ -154,7 +164,7 @@ if(R){
 R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.VSMShadowMap;R.setClearColor(0,0);R.setPixelRatio(1);R.setScissorTest(true);
 let RW=0,RH=0;
 /* shaders are built in the background, and a scene shows up once its own are ready */
-const built=new Map(),later=[],prep=(scene,cam)=>{if(!built.has(scene)){built.set(scene,false);const go=()=>{built.set(scene,true);for(const l of loops)l.dirty=true;wake();setTimeout(()=>{const n=later.find(a=>!built.has(a[0]));if(n)prep(...n)},200)};R.compileAsync(scene,cam).then(go,go)}return built.get(scene)};
+const built=new Map(),later=[],prep=(scene,cam)=>{if(!built.has(scene)){built.set(scene,false);const go=()=>{built.set(scene,true);for(const l of loops)l.dirty=true;wake();setTimeout(()=>{const n=later.find(a=>!built.has(a[0]));if(n)prep(...n)},200)};Promise.race([R.compileAsync(scene,cam),new Promise(r=>setTimeout(r,4000))]).then(go,go)}return built.get(scene)};
 const view=(cv,cap=2)=>{const x=cv.getContext('2d');let w=1,h=1;return{x,get w(){return w},get h(){return h},cv,size(){w=Math.max(1,cv.clientWidth);h=Math.max(1,cv.clientHeight);const S=Math.min(devicePixelRatio||1,w*h>7e5?1.5:cap)*Q;if(!VV.includes(this))VV.push(this);cv.width=Math.round(w*S);cv.height=Math.round(h*S)},
   show(sc,cam){if(!prep(sc,cam))return;const W=cv.width,H=cv.height;if(W>RW||H>RH){RW=Math.max(RW,W);RH=Math.max(RH,H);R.setSize(RW,RH,false)}R.setViewport(0,0,W,H);R.setScissor(0,0,W,H);R.render(sc,cam);x.clearRect(0,0,W,H);x.drawImage(R.domElement,0,RH-H,W,H,0,0,W,H)}}};
 const studio=(()=>{const s=new T.Scene(),box=(w,h,x,y,z,c)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(...c),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};s.background=new T.Color(.72,.70,.66);box(5,14,-10,3,5,[7,7,7]);box(3,13,11,2,4,[5,5,5]);box(14,5,0,13,0,[4,4,4]);box(20,8,0,-10,2,[.7,.55,.4]);const p=new T.PMREMGenerator(R),t=p.fromScene(s,.015).texture;p.dispose();return t})();
@@ -223,20 +233,39 @@ function makeCup(o={}){const g=new T.Group(),D={level:1,amp:1};
 
 /* ---- front view: a wave; side view: the recipe ---- */
 var side=()=>{};
-{const V=view($('#c2'),1.6),sc=new T.Scene(),cam=new T.PerspectiveCamera(15,1,.1,120);later.push([sc,cam]);setup(sc).f.visible=false;const grp=new T.Group();sc.add(grp);const pal=['#ff8fa3','#ffc629','#00c48c','#ff6a3d','#8fd3ff','#ffd9a0','#d59bff','#f4f0e6'];const W=6.4;let tubes=[],sumT=null;
-  const tube=(f,r,c,z,seg=220)=>{const p=[];for(let i=0;i<=seg;i++){const u=i/seg;p.push(new T.Vector3((u-.5)*W,f(u*TAU*1.5),z))}const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),seg,r,14),new T.MeshPhysicalMaterial({color:c,roughness:.2,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.7}));m.castShadow=m.receiveShadow=true;const cap=new T.SphereGeometry(r,16,12);for(const e of[p[0],p[seg]]){const s=new T.Mesh(cap,m.material);s.position.copy(e);m.add(s)}return m};
-  side=()=>{for(const m of tubes){grp.remove(m);m.traverse(x=>x.geometry?.dispose());m.material.dispose()}tubes=[];const n=Math.min(8,terms.length),z=i=>-.75-i*.82,A=1.25;const add=m=>{grp.add(m);tubes.push(m)};add(tube(x=>sum(terms,x)*norm*A,.115,'#fff6e3',.55,terms.length>8?1100:760));
-    for(let i=0;i<n;i++){const[k,a,p]=terms[i],h=a*norm*A,r=Math.max(.035,.085-.004*i);add(tube(x=>h*Math.sin(k*x+p),r,pal[i%8],z(i),Math.min(700,120+k*44)));const b=new T.Mesh(new T.CapsuleGeometry(.15,Math.max(.01,h*2),8,20),new T.MeshPhysicalMaterial({color:pal[i%8],roughness:.2,clearcoat:1,envMapIntensity:.7}));b.position.set(W/2+.75,0,z(i));b.castShadow=true;add(b)}grp.position.z=(n*.82)/2-.4;
+{const V=view($('#c2'),1.6),sc=new T.Scene(),cam=new T.PerspectiveCamera(15,1,.1,120);later.push([sc,cam]);setup(sc).f.visible=false;const grp=new T.Group();sc.add(grp);const pal=['#ff8fa3','#ffc629','#00c48c','#ff6a3d','#8fd3ff','#ffd9a0','#d59bff','#f4f0e6'];const W=6.4;let tubes=[];const mats={},paint=c=>mats[c]??=new T.MeshPhysicalMaterial({color:c,roughness:.2,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:.7});
+  const tube=(f,r,c,z,seg=220)=>{const p=[];for(let i=0;i<=seg;i++){const u=i/seg;p.push(new T.Vector3((u-.5)*W,f(u*TAU*1.5),z))}const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),seg,r,14),paint(c));m.castShadow=m.receiveShadow=true;const cap=new T.SphereGeometry(r,16,12);for(const e of[p[0],p[seg]]){const s=new T.Mesh(cap,m.material);s.position.copy(e);m.add(s)}return m};
+  side=()=>{for(const m of tubes){grp.remove(m);m.traverse(x=>x.geometry?.dispose())}tubes=[];const n=Math.min(8,terms.length),z=i=>-.75-i*.82,A=1.25;const add=m=>{grp.add(m);tubes.push(m)};add(tube(x=>sum(terms,x)*norm*A,.115,'#fff6e3',.55,terms.length>8?1100:760));
+    for(let i=0;i<n;i++){const[k,a,p]=terms[i],h=a*norm*A,r=Math.max(.035,.085-.004*i);add(tube(x=>h*Math.sin(k*x+p),r,pal[i%8],z(i),Math.min(700,120+k*44)));const b=new T.Mesh(new T.CapsuleGeometry(.15,Math.max(.01,h*2),8,20),paint(pal[i%8]));b.position.set(W/2+.75,0,z(i));b.castShadow=true;add(b)}grp.position.z=(n*.82)/2-.4;
     $('#sideT').textContent=`${DR[st.d].n}，${SU[st.s][0]}：${terms.length===1?'只有一份，本來就是正弦波。':`${terms.length} 份正弦波${terms.length>8?'，這裡畫出前八份':''}。每一根的高度，就是要加的量。`}`;it.poke()};
   const o=spin(V.cv,{y:0,v:0});let sy=0;const it=onscreen(V.cv,(dt,_,now)=>{const run=!still.matches,sec=$('#side'),p=clamp((scrollY-sec.offsetTop)/(sec.offsetHeight-innerHeight)),t=ease((p-.18)/.6);sy+=run?(t-sy)*(1-Math.exp(-dt*7)):t-sy;$('#side .a').style.opacity=clamp(1-sy*2.4);$('#side .b').style.opacity=clamp(sy*2.4-1.4);if(!o.held())o.y*=Math.exp(-dt*1.2);
     const nar=V.w<860,as=V.w/V.h,az=mix(-.10,1.50,sy)+(run?Math.sin(now*.4)*.03:0)+o.y,el=mix(.13,.05,sy),d=Math.max(nar?30:25,28.5/as);cam.aspect=as;cam.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);cam.lookAt(0,0,0);cam.updateProjectionMatrix();cam.setViewOffset(V.cv.width,V.cv.height,nar?0:-V.cv.width*.04,V.cv.height*(nar?-.02:-.085),V.cv.width,V.cv.height);V.show(sc,cam);return run||Math.abs(t-sy)>.001});
   side();new ResizeObserver(()=>{V.size();it.poke()}).observe(V.cv);addEventListener('scroll',()=>it.on&&it.poke(),{passive:true})}
+
+/* ---- a floor of pearls: each one falls and bounces on the wave that passes underneath ---- */
+{const V=view($('#c3'),1.5),sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,80);later.push([sc,cam]);{const L=setup(sc);L.k.castShadow=false;L.k.intensity=2.6;L.k.position.set(-4,8,-3);L.f.visible=false}
+  const nar=innerWidth<760,NX=nar?30:72,NZ=nar?40:42,S=.35,PR=.166,N=NX*NZ,LM=7.6,WT=1024,wt=new Float32Array(WT),X=new Float32Array(N),Z=new Float32Array(N),y=new Float32Array(N),v=new Float32Array(N),ox=new Float32Array(N),oz=new Float32Array(N),vx=new Float32Array(N),vz=new Float32Array(N);
+  const me=new T.InstancedMesh(new T.SphereGeometry(PR,18,12),new T.MeshPhysicalMaterial({color:0xffffff,roughness:.2,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:.75}),N),c=new T.Color();me.frustumCulled=false;sc.add(me);const M=me.instanceMatrix.array;
+  for(let i=0;i<N;i++){const a=i%NX,b=i/NX|0;X[i]=(a-(NX-1)/2+(b%2)*.5)*S+(rnd()-.5)*.05;Z[i]=(b-(NZ-1)/2)*S*.9+(rnd()-.5)*.05;y[i]=5+rnd()*9+(a/NX)*3;M[i*16]=M[i*16+5]=M[i*16+10]=.86+rnd()*.24;M[i*16+15]=1;const q=rnd();me.setColorAt(i,c.set(q<.80?'#1d0b05':q<.90?'#a8540f':q<.96?'#fff0d6':'#e4412b'))}
+  const at=p=>{const u=(p/TAU%1+1)%1*WT,i=u|0,f=u-i;return wt[i]*(1-f)+wt[(i+1)%WT]*f},hit={x:0,z:0,k:0,on:false},ray=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),0),P=new T.Vector3();
+  const find=e=>{const b=V.cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);return ray.ray.intersectPlane(pl,P)};
+  const boom=(x,z,f=1)=>{for(let i=0;i<N;i++){const dx=X[i]-x,dz=Z[i]-z,d=Math.hypot(dx,dz)+.001,k=Math.exp(-d*d/5.5)*f;if(k>.02){v[i]+=k*(9+Math.random()*7);vx[i]+=dx/d*k*5;vz[i]+=dz/d*k*5}}it.poke()};
+  let t=0,T1=()=>{};const k1=TAU/LM,W=TAU*3.1/LM;const table=()=>{for(let i=0;i<WT;i++)wt[i]=sum(terms,i/WT*TAU)*norm*.60};T1=()=>{table();it.poke()};
+  const it=onscreen(V.cv,(dt,force)=>{const run=!still.matches,n=run?Math.max(1,Math.ceil(dt/.017)):1,h=run?dt/n:0;hit.k+=((hit.on?1:0)-hit.k)*(1-Math.exp(-dt*6));
+    for(let q=0;q<n;q++){t+=h;for(let i=0;i<N;i++){const p=(X[i]*.93+Z[i]*.37)*k1-t*W,f0=at(p);let f=f0;if(hit.k>.01){const dx=X[i]-hit.x,dz=Z[i]-hit.z;f+=1.25*hit.k*Math.exp(-(dx*dx+dz*dz)/1.5)}
+      if(!run){y[i]=f;continue}
+      v[i]-=15*h;y[i]+=v[i]*h;if(y[i]<=f){const up=(f0-at(p+W*h))/Math.max(h,.004);y[i]=f;v[i]=Math.max(up>0?Math.min(up*.7,7.6)*(.42+Math.random()**2*1.05):0,-v[i]*.22)}
+      if(vx[i]||ox[i]){vx[i]+=(-ox[i]*26-vx[i]*3.2)*h;ox[i]+=vx[i]*h;vz[i]+=(-oz[i]*26-vz[i]*3.2)*h;oz[i]+=vz[i]*h;if(Math.abs(ox[i])+Math.abs(vx[i])+Math.abs(oz[i])<.002)vx[i]=ox[i]=vz[i]=oz[i]=0}}}
+    for(let i=0,j=12;i<N;i++,j+=16){M[j]=X[i]+ox[i];M[j+1]=y[i];M[j+2]=Z[i]+oz[i]}me.instanceMatrix.needsUpdate=true;
+    const as=V.w/V.h,d=nar||as<.9?19:15.5,a=ptr.x*.16+(run?Math.sin(t*.13)*.10:0);cam.aspect=as;cam.position.set(Math.sin(a)*d,5.6-ptr.y*.9,Math.cos(a)*d);cam.lookAt(0,as<.9?3.3:2.55,0);cam.updateProjectionMatrix();V.show(sc,cam);return run});
+  V.cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const p=find(e);hit.on=!!p;if(p){hit.x=p.x;hit.z=p.z}});V.cv.addEventListener('pointerleave',()=>{hit.on=false});V.cv.addEventListener('click',e=>{const p=find(e);if(p)boom(p.x,p.z)});
+  $('#toss').onclick=()=>boom((rnd()-.5)*(nar?4:12),1+rnd()*3,1.15);const was=changed;changed=()=>{was();T1()};table();new ResizeObserver(()=>{V.size();it.poke()}).observe(V.cv)}
 }else for(const c of document.querySelectorAll('.cup'))c.insertAdjacentHTML('beforeend','<p>這個瀏覽器沒有開啟 WebGL，看不到杯子，但配方還是可以點。</p>');
 
 /* ---- buttons, label, drawing pad ---- */
 const row=(id,list,k,f)=>list.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=f(v);b.onclick=()=>{st[k]=i;update()};$(id).append(b)});
-row('#drink',DR,'d',v=>v.n);row('#sugar',SU,'s',v=>`${v[0]}<small>${CN[v[1]]}份</small>`);row('#ice',IC,'i',v=>v[0]);
-function update(){mixUp();const D=DR[st.d],o=$('#order');for(const[id,k]of[['#drink','d'],['#sugar','s'],['#ice','i']])[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===st[k]));o.style.setProperty('--bg',D.bg);o.className=D.cls||'';$('#name').textContent=D.n;$('#own').classList.toggle('on',!!D.own);
+row('#drink',DR,'d',v=>v.n);row('#drink2',DR,'d',v=>v.n);row('#sugar',SU,'s',v=>`${v[0]}<small>${CN[v[1]]}份</small>`);row('#ice',IC,'i',v=>v[0]);
+function update(){mixUp();const D=DR[st.d],o=$('#order');for(const[id,k]of[['#drink','d'],['#drink2','d'],['#sugar','s'],['#ice','i']])[...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===st[k]));o.style.setProperty('--bg',D.bg);o.className=D.cls||'';{const h=$('#hop');h.style.setProperty('--bg',D.bg);h.className=D.cls||''}$('#name').textContent=D.n;$('#own').classList.toggle('on',!!D.own);
   const mx=Math.max(...terms.map(t=>t[1]));$('#nut').innerHTML=terms.slice(0,8).map(([n,a])=>`<tr><th scope="row">轉 ${n} 圈的</th><td><i style="width:${(a/mx*100).toFixed(1)}%"></i></td><td>${(a/mx*100).toFixed(a/mx<.1?1:0)}%</td></tr>`).join('');$('#nutP').textContent=`品名：${D.n}（${SU[st.s][0]}、${IC[st.i][0]}）。本杯共 ${terms.length} 份${terms.length>8?'，僅列前八份':''}，和全部加滿的樣子有 ${like>.9995?'100':(like*100).toFixed(1)}% 像。`;if(D.own)paint();changed()}
 const pad=$('#pad'),px=pad.getContext('2d');let pd=null;function paint(){const w=pad.clientWidth,h=pad.clientHeight,s=Math.min(2,devicePixelRatio||1);if(!w)return;if(pad.width!==Math.round(w*s)){pad.width=Math.round(w*s);pad.height=Math.round(h*s)}px.setTransform(s,0,0,s,0,0);px.clearRect(0,0,w,h);const Y=v=>h*.5-v*h*.36;px.lineJoin=px.lineCap='round';px.lineWidth=9;px.strokeStyle='#ffd9d2';px.beginPath();for(let i=0;i<=128;i++)px[i?'lineTo':'moveTo'](i/128*w,Y(own[i%128]));px.stroke();const m=own.reduce((a,b)=>a+b)/128;px.lineWidth=4;px.strokeStyle='#e4412b';px.beginPath();const pl=[];for(let n=1;n<=NH;n++)if(ownC[n][0]>1e-4)pl.push([n,...ownC[n]]);for(let i=0;i<=300;i++)px[i?'lineTo':'moveTo'](i/300*w,Y(m+sum(pl.slice(0,SU[st.s][1]),i/300*TAU)));px.stroke()}
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pd=null;stroke(e)};pad.onpointermove=e=>{if(e.buttons||e.pointerType==='touch'&&pd)stroke(e)};pad.onpointerup=()=>{pd=null;update()};

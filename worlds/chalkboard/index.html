@@ -138,7 +138,7 @@ if(R){
 R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setClearColor(0,0);R.setPixelRatio(1);R.setScissorTest(true);
 let RW=0,RH=0;
 /* shaders are built in the background, and a scene shows up once its own are ready */
-const built=new Map(),later=[],prep=(scene,cam)=>{if(!built.has(scene)){built.set(scene,false);const go=()=>{built.set(scene,true);for(const l of loops)l.dirty=true;wake();setTimeout(()=>{const n=later.find(a=>!built.has(a[0]));if(n)prep(...n)},200)};R.compileAsync(scene,cam).then(go,go)}return built.get(scene)};
+const built=new Map(),later=[],prep=(scene,cam)=>{if(!built.has(scene)){built.set(scene,false);const go=()=>{built.set(scene,true);for(const l of loops)l.dirty=true;wake();setTimeout(()=>{const n=later.find(a=>!built.has(a[0]));if(n)prep(...n)},200)};Promise.race([R.compileAsync(scene,cam),new Promise(r=>setTimeout(r,4000))]).then(go,go)}return built.get(scene)};
 const view=(cv,cap=2)=>{const x=cv.getContext('2d');let w=1,h=1,S=1;return{x,get w(){return w},get h(){return h},get S(){return S},cv,size(){w=Math.max(1,cv.clientWidth);h=Math.max(1,cv.clientHeight);S=Math.min(devicePixelRatio||1,w*h>7e5?1.5:cap)*Q;if(!VV.includes(this))VV.push(this);cv.width=Math.round(w*S);cv.height=Math.round(h*S)},
   show(sc,cam){if(!prep(sc,cam))return;const W=cv.width,H=cv.height;if(W>RW||H>RH){RW=Math.max(RW,W);RH=Math.max(RH,H);R.setSize(RW,RH,false)}R.setViewport(0,0,W,H);R.setScissor(0,0,W,H);R.render(sc,cam);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.drawImage(R.domElement,0,RH-H,W,H,0,0,W,H)}}};
 

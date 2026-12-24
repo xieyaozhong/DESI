@@ -75,6 +75,10 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 .dark .in{position:relative;height:min(100svh,900px);overflow:hidden}
 .dark canvas{position:absolute;inset:0}
 .dark .txt{position:absolute;left:var(--gut);bottom:clamp(26px,6vh,70px);max-width:25em}
+.open{height:640vh;background:linear-gradient(#d9dad6,#e4e5e1 30%,#cfd1cd 78%,#d9dad6)}
+.open .stick{position:sticky;top:0;height:100svh;overflow:hidden}.open canvas{position:absolute;inset:0}
+.open .cap{position:absolute;left:var(--gut);bottom:clamp(26px,7vh,76px);width:min(20em,35vw);padding:18px 24px 22px;background:var(--plate);border-radius:5px;box-shadow:inset 0 1px #fff,0 22px 44px -22px #1b1d1e88;opacity:0;translate:0 14px;transition:opacity .35s,translate .35s;pointer-events:none}
+.open .cap.on{opacity:1;translate:0 0}.open .cap h2{font-size:clamp(25px,2.3vw,36px)}.open .cap p{margin-top:.45em}
 .spec{padding:clamp(70px,10vw,150px) var(--gut) clamp(40px,5vw,70px)}
 .spec dl{margin:clamp(20px,3vw,44px) 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,6vw,110px)}
 .spec dl div{display:grid;grid-template-columns:8em 1fr;border-top:1px solid var(--line);padding:12px 0}
@@ -90,6 +94,7 @@ footer{padding:0 var(--gut) clamp(34px,4vw,56px);display:flex;flex-wrap:wrap;gap
   .spec dl{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:640px){
+  .open .cap{width:auto;right:var(--gut);bottom:3.4vh}
   body{font-size:16px}.bar nav{gap:14px;font-size:15px}
   .hero{grid-template-rows:auto auto min(228vw,1000px) auto}
   .intro p{padding-bottom:0}
@@ -102,7 +107,7 @@ footer{padding:0 var(--gut) clamp(34px,4vw,56px);display:flex;flex-wrap:wrap;gap
 <body>
 <a class="skip" href="#panel">跳到控制列</a>
 <header class="hero" id="top">
-  <div class="bar"><a class="brand" href="#top">雙音儀</a><nav aria-label="主要段落"><a href="#wire">線圈</a><a href="#shelf">音程</a><a href="#fork">音叉</a><a href="#spec">規格</a></nav></div>
+  <div class="bar"><a class="brand" href="#top">雙音儀</a><nav aria-label="主要段落"><a href="#wire">線圈</a><a href="#shelf">音程</a><a href="#fork">音叉</a><a href="#open">內部</a><a href="#spec">規格</a></nav></div>
   <div class="intro"><h1>兩個音調準了，<br>圖形就會停下來</h1><p>按下一個音程，左邊的音推著光點左右走，右邊的音推著它上下走。聽見的和看見的，是同一件事。</p></div>
   <div class="dev"><canvas id="dev" role="img" aria-label="雙音儀：左邊是示波器螢幕，右邊有音高旋鈕、微調旋鈕和八個音程鍵"></canvas></div>
   <div class="panel" id="panel">
@@ -132,6 +137,14 @@ footer{padding:0 var(--gut) clamp(34px,4vw,56px);display:flex;flex-wrap:wrap;gap
   <div class="txt"><h2>一八五七年，用光調音</h2><p>巴黎的中學老師利薩如在兩支音叉上各黏一面小鏡子。光先後打在鏡子上，再落到牆上。音叉調準了，牆上的圖形就靜止；差一點點，它就開始轉。製琴師傅用這個方法校正音叉，比用耳朵聽更準。</p></div></div>
 </section>
 
+<section class="open" id="open" aria-label="拆開來看"><div class="stick"><canvas id="ex" role="img" aria-label="雙音儀一層一層拆開：旋鈕、面板、示波管、電路板、外殼"></canvas>
+  <div class="cap on"><h2>拆開來看</h2><p>往下捲，它會一層一層打開。</p></div>
+  <div class="cap"><h2>旋鈕和按鍵</h2><p>左邊的旋鈕管音高，右邊的管微調。八個按鍵，是八種整數比。</p></div>
+  <div class="cap"><h2>示波管</h2><p>尾端射出一束電子，打到螢幕就發亮。兩對小板子，一對推它左右走，一對推它上下走。兩個音就在這裡碰面。</p></div>
+  <div class="cap"><h2>電路板</h2><p>兩個銀色的盒子，各出一個正弦波，誰也不知道對方在唱什麼。</p></div>
+  <div class="cap"><h2>喇叭</h2><p>藏在那排小洞後面。螢幕上畫什麼，它就唱什麼。</p></div>
+  <div class="cap"><h2>裝回去</h2><p>少一層都不會動。重量還是零公克。</p></div>
+</div></section>
 <section class="spec" id="spec">
   <h2>規格</h2>
   <dl>
@@ -199,7 +212,7 @@ const T=THREE;let R=null;try{R=new T.WebGLRenderer({antialias:true,alpha:true,po
 if(R){R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setClearColor(0,0);R.setPixelRatio(1);R.setScissorTest(true)}
 let RW=0,RH=0;
 /* shaders are built in the background, and a scene shows up once its own are ready */
-const built=new Map(),later=[],prep=(scene,cam)=>{if(!built.has(scene)){built.set(scene,false);const go=()=>{built.set(scene,true);for(const l of loops)l.dirty=true;wake();setTimeout(()=>{const n=later.find(a=>!built.has(a[0]));if(n)prep(...n)},200)};R.compileAsync(scene,cam).then(go,go)}return built.get(scene)};
+const built=new Map(),later=[],prep=(scene,cam)=>{if(!built.has(scene)){built.set(scene,false);const go=()=>{built.set(scene,true);for(const l of loops)l.dirty=true;wake();setTimeout(()=>{const n=later.find(a=>!built.has(a[0]));if(n)prep(...n)},200)};Promise.race([R.compileAsync(scene,cam),new Promise(r=>setTimeout(r,4000))]).then(go,go)}return built.get(scene)};
 const view=(cv,cap=2)=>{const x=cv.getContext('2d');let w=1,h=1,S=1;return{get w(){return w},get h(){return h},cv,
   size(a,b){w=Math.max(1,a);h=Math.max(1,b);S=Math.min(devicePixelRatio||1,w*h>8e5?1.5:cap)*Q;if(!VV.includes(this))VV.push(this);cv.width=Math.round(w*S);cv.height=Math.round(h*S)},
   show(scene,cam){if(!R||!prep(scene,cam))return;const W=cv.width,H=cv.height;if(W>RW||H>RH){RW=Math.max(RW,W);RH=Math.max(RH,H);R.setSize(RW,RH,false)}
@@ -252,7 +265,7 @@ if(R){
   const blobC=document.createElement('canvas');blobC.width=256;blobC.height=128;{const g=blobC.getContext('2d'),q=g.createRadialGradient(128,64,4,128,64,62);q.addColorStop(0,'rgba(20,24,24,.62)');q.addColorStop(.5,'rgba(20,24,24,.22)');q.addColorStop(1,'rgba(20,24,24,0)');g.setTransform(2,0,0,1,-128,0);g.fillStyle=q;g.fillRect(0,0,256,128)}
   const blob=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(blobC),transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;scene.add(blob);
   const gratTex=new T.CanvasTexture(grat);gratTex.anisotropy=8;
-  let parts={},tall=null,L,loop;const hit=[];
+  let parts={},tall=null,L,loop;const G={};const hit=[];
   const mesh=(g,m,x,y,z,o={})=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=o.cast!==false;q.receiveShadow=true;(o.to||rig).add(q);return q};
   const LAY={wide:{w:30,h:15,d:7,crt:[-8.7,.5,11.4],kA:[2.2,2.55],kB:[7.6,2.55],kr:1,sp:[12.45,2.6,6,11,.52],keys:i=>[-1.35+i*1.62,-3],kd:.66,snd:[12.55,-3.05,.98],sw:[4.4,-6.05],brand:[-14.1,-6.45]},
     tall:{w:16.4,h:35.4,d:6,crt:[0,10.1,13.6],kA:[-3.9,-1.6],kB:[3.9,-1.6],kr:1.02,sp:null,keys:i=>[-5.7+(i%4)*3.8,-7-(i>>2)*4.7],kd:1.12,snd:[5.7,-15.85,.95],sw:[-3.1,-15.9],brand:null}};
@@ -268,32 +281,65 @@ if(R){
     if(L.brand)say('雙音儀',L.brand[0],L.brand[1],.72,{a:'left'});
     const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
   function build(){
-    rig.traverse(o=>{if(o.geometry)o.geometry.dispose()});rig.clear();hit.length=0;L=tall?LAY.tall:LAY.wide;const F=L.d/2;
-    mesh(new T.RoundedBoxGeometry(L.w,L.h,L.d-.5,6,.62),M.body,0,0,-.25);
-    mesh(new T.RoundedBoxGeometry(L.w-.5,L.h-.5,.7,4,.3),M.plate,0,0,F-.2);
-    const f=F+.151,pt=mesh(new T.PlaneGeometry(L.w,L.h),new T.MeshStandardMaterial({map:plateText(),transparent:true,roughness:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),0,0,f,{cast:false});parts={pt};
+    rig.traverse(o=>{if(o.geometry)o.geometry.dispose()});rig.clear();hit.length=0;L=tall?LAY.tall:LAY.wide;const F=L.d/2;for(const k of['ctrl','plate','crt','spk','pcb','shell'])rig.add(G[k]=new T.Group());
+    const shut=[mesh(new T.RoundedBoxGeometry(L.w,L.h,L.d-.5,6,.62),M.body,0,0,-.25,{to:G.shell}),
+    mesh(new T.RoundedBoxGeometry(L.w-.5,L.h-.5,.7,4,.3),M.plate,0,0,F-.2,{to:G.plate})];
+    const f=F+.151,pt=mesh(new T.PlaneGeometry(L.w,L.h),new T.MeshStandardMaterial({map:plateText(),transparent:true,roughness:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),0,0,f,{cast:false,to:G.plate});parts={pt};
     /* tube */
-    const[cx,cy,cs]=L.crt;mesh(new T.RoundedBoxGeometry(cs,cs,1.1,6,.5),M.dark,cx,cy,F+.1);
+    const[cx,cy,cs]=L.crt;shut.push(mesh(new T.RoundedBoxGeometry(cs,cs,1.1,6,.5),M.dark,cx,cy,F+.1,{to:G.plate}));
     const n=48,rr=24,g=new T.BufferGeometry(),pos=[],uv=[],ix=[],hs=cs*.45;for(let j=0;j<=rr;j++)for(let i=0;i<=n;i++){const a=i/n*TAU,r=j/rr,c=Math.cos(a),s=Math.sin(a),q=r/Math.pow(Math.abs(c)**7+Math.abs(s)**7,1/7),x=c*q,y=s*q;pos.push(x*hs,y*hs,.42*(1-.5*x*x-.5*y*y));uv.push(.5+x*.5,.5+y*.5)}
     for(let j=0;j<rr;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;ix.push(a,b,a+1,a+1,b,b+1)}g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
-    const glass=new T.MeshPhysicalMaterial({color:0x04100e,roughness:.12,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:.55,emissive:0xffffff,emissiveMap:gratTex,emissiveIntensity:1.35});glass.onBeforeCompile=q=>{q.uniforms.uBeam={value:tube.tex};q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uBeam;').replace('#include <emissivemap_fragment>','vec2 tq=vEmissiveMapUv;vec3 tb=texture2D(uBeam,tq).rgb+.30*textureLod(uBeam,tq,3.5).rgb+.22*textureLod(uBeam,tq,5.).rgb;totalEmissiveRadiance*=pow(min(texture2D(emissiveMap,tq).rgb+1.-exp(-tb*1.35),1.),vec3(2.2));')};mesh(g,glass,cx,cy,F+.62,{cast:false});
+    const glass=new T.MeshPhysicalMaterial({color:0x04100e,roughness:.12,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:.55,emissive:0xffffff,emissiveMap:gratTex,emissiveIntensity:1.35});glass.onBeforeCompile=q=>{q.uniforms.uBeam={value:tube.tex};q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uBeam;').replace('#include <emissivemap_fragment>','vec2 tq=vEmissiveMapUv;vec3 tb=texture2D(uBeam,tq).rgb+.30*textureLod(uBeam,tq,3.5).rgb+.22*textureLod(uBeam,tq,5.).rgb;totalEmissiveRadiance*=pow(min(texture2D(emissiveMap,tq).rgb+1.-exp(-tb*1.35),1.),vec3(2.2));')};mesh(g,glass,cx,cy,F+.62,{cast:false,to:G.crt});
     /* knobs */
     const kn=lathe([[0,1.72],[1.3,1.72],[1.46,1.68],[1.55,1.56],[1.62,.42],[1.7,.34],[2.12,.3],[2.24,.2],[2.26,0]]),ridge=new T.BoxGeometry(.055,.055,1.05);
-    for(const[id,p]of[['kA',L.kA],['kB',L.kB]]){const q=new T.Group();q.position.set(p[0],p[1],f);q.scale.setScalar(L.kr);rig.add(q);const m=mesh(kn,M.dark,0,0,0,{to:q}),rs=new T.InstancedMesh(ridge,M.dark,64),o=new T.Object3D();for(let i=0;i<64;i++){const a=i/64*TAU;o.position.set(Math.cos(a)*1.6,Math.sin(a)*1.6,.98);o.rotation.set(0,0,a);o.updateMatrix();rs.setMatrixAt(i,o.matrix)}q.add(rs);
+    for(const[id,p]of[['kA',L.kA],['kB',L.kB]]){const q=new T.Group();q.position.set(p[0],p[1],f);q.scale.setScalar(L.kr);G.ctrl.add(q);const m=mesh(kn,M.dark,0,0,0,{to:q}),rs=new T.InstancedMesh(ridge,M.dark,64),o=new T.Object3D();for(let i=0;i<64;i++){const a=i/64*TAU;o.position.set(Math.cos(a)*1.6,Math.sin(a)*1.6,.98);o.rotation.set(0,0,a);o.updateMatrix();rs.setMatrixAt(i,o.matrix)}q.add(rs);
       mesh(new T.BoxGeometry(.15,.62,.05),id==='kB'?M.orange:M.white,0,1.02,1.735,{to:q,cast:false});m.userData={id};rs.userData={id};hit.push(m,rs);parts[id]=q}
     /* keys */
     const kg=lathe([[0,.72],[.34,.735],[.74,.79],[.88,.74],[.96,.6],[1,.4],[1,0]]),well=new T.RingGeometry(.98,1.2,48);parts.keys=[];parts.led=[];
-    IV.forEach((v,i)=>{const[x,y]=L.keys(i),q=mesh(kg,M.mid,x,y,f);q.scale.setScalar(L.kd);q.userData={id:'iv',i};hit.push(q);parts.keys.push(q);
-      const w=mesh(well,new T.MeshBasicMaterial({color:0x6e7270}),x,y,f+.004,{cast:false});w.scale.setScalar(L.kd);
-      const led=mesh(new T.SphereGeometry(.13,16,10),new T.MeshStandardMaterial({color:0x5a5e5c,emissive:0xff5a10,emissiveIntensity:0,roughness:.3}),x,y+(tall?1.5:1.08),f,{cast:false});parts.led.push(led)});
-    const s=mesh(kg,M.orange,L.snd[0],L.snd[1],f);s.scale.setScalar(L.snd[2]);s.userData={id:'snd'};hit.push(s);parts.snd=s;
+    IV.forEach((v,i)=>{const[x,y]=L.keys(i),q=mesh(kg,M.mid,x,y,f,{to:G.ctrl});q.scale.setScalar(L.kd);q.userData={id:'iv',i};hit.push(q);parts.keys.push(q);
+      const w=mesh(well,new T.MeshBasicMaterial({color:0x6e7270}),x,y,f+.004,{cast:false,to:G.plate});w.scale.setScalar(L.kd);
+      const led=mesh(new T.SphereGeometry(.13,16,10),new T.MeshStandardMaterial({color:0x5a5e5c,emissive:0xff5a10,emissiveIntensity:0,roughness:.3}),x,y+(tall?1.5:1.08),f,{cast:false,to:G.plate});parts.led.push(led)});
+    const s=mesh(kg,M.orange,L.snd[0],L.snd[1],f,{to:G.ctrl});s.scale.setScalar(L.snd[2]);s.userData={id:'snd'};hit.push(s);parts.snd=s;
     /* temperament switch */
-    mesh(new T.RoundedBoxGeometry(2.7,.92,.16,3,.07),M.dark,L.sw[0],L.sw[1],f);const w=mesh(new T.RoundedBoxGeometry(1.24,.7,.62,4,.12),M.white,L.sw[0],L.sw[1],f+.2);w.userData={id:'sw'};hit.push(w);parts.sw=w;
+    mesh(new T.RoundedBoxGeometry(2.7,.92,.16,3,.07),M.dark,L.sw[0],L.sw[1],f,{to:G.plate});const w=mesh(new T.RoundedBoxGeometry(1.24,.7,.62,4,.12),M.white,L.sw[0],L.sw[1],f+.2,{to:G.ctrl});w.userData={id:'sw'};hit.push(w);parts.sw=w;
     /* wire stand */
     const X=L.w/2-2.2,b=-L.h/2,c=new T.CatmullRomCurve3([[-X,b+.4,1.6],[-X,b-.75,2.3],[-X+.3,b-1.1,2.1],[X-.3,b-1.1,2.1],[X,b-.75,2.3],[X,b+.4,1.6]].map(p=>new T.Vector3(...p)),false,'catmullrom',.15);
-    mesh(new T.TubeGeometry(c,120,.16,12),M.steel,0,0,0);const c2=new T.CatmullRomCurve3([[-X,b+.4,-1.6],[-X,b-.85,-3.6],[-X+.3,b-1.1,-3.7],[X-.3,b-1.1,-3.7],[X,b-.85,-3.6],[X,b+.4,-1.6]].map(p=>new T.Vector3(...p)),false,'catmullrom',.15);mesh(new T.TubeGeometry(c2,120,.16,12),M.steel,0,0,0);
-    floor.position.y=b-1.27;blob.position.set(0,b-1.25,-.6);blob.scale.set(L.w*1.28,L.d*2.4,1)}
-  const press=[];const depth=new Array(10).fill(0);
+    mesh(new T.TubeGeometry(c,120,.16,12),M.steel,0,0,0,{to:G.shell});const c2=new T.CatmullRomCurve3([[-X,b+.4,-1.6],[-X,b-.85,-3.6],[-X+.3,b-1.1,-3.7],[X-.3,b-1.1,-3.7],[X,b-.85,-3.6],[X,b+.4,-1.6]].map(p=>new T.Vector3(...p)),false,'catmullrom',.15);mesh(new T.TubeGeometry(c2,120,.16,12),M.steel,0,0,0,{to:G.shell});
+    floor.position.y=b-1.27;blob.position.set(0,b-1.25,-.6);blob.scale.set(L.w*1.28,L.d*2.4,1);inside(F,shut)}
+  /* what is inside: only drawn once the case comes apart */
+  const X={copper:std(0xc06a2c,.32,{metalness:1}),can:std(0xcfd2d2,.28,{metalness:1}),chip:std(0x17191a,.5),paper:std(0x34383a,.85),cap:std(0x2f5fa8,.35,{clearcoat:.6}),tint:new T.MeshPhysicalMaterial({color:0xa9dccf,transparent:true,opacity:.17,roughness:.06,clearcoat:1,envMapIntensity:1.5,side:T.DoubleSide,depthWrite:false}),ray:new T.MeshBasicMaterial({color:0x8dffe0,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}),fan:new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false,toneMapped:false})};
+  const rr=(w,h,q,o=new T.Shape(),x=0,y=0)=>{const a=x-w/2,b=y-h/2;o.moveTo(a+q,b);o.lineTo(a+w-q,b);o.quadraticCurveTo(a+w,b,a+w,b+q);o.lineTo(a+w,b+h-q);o.quadraticCurveTo(a+w,b+h,a+w-q,b+h);o.lineTo(a+q,b+h);o.quadraticCurveTo(a,b+h,a,b+h-q);o.lineTo(a,b+q);o.quadraticCurveTo(a,b,a+q,b);return o};
+  const cut=(w,h,q,holes,d,bv=.1)=>{const o=rr(w-bv*2,h-bv*2,q);for(const p of holes)o.holes.push(p);const g=new T.ExtrudeGeometry(o,{depth:d-bv*2,bevelSize:bv,bevelThickness:bv,bevelSegments:3,curveSegments:14});g.translate(0,0,-(d-bv*2)/2);return g},hole=(w,h,q,x,y)=>rr(w,h,q,new T.Path(),x,y);
+  let open_=[],shut_=[],ex=0;
+  function inside(F,shut){shut_=shut;open_=[];const o=(g,m,x,y,z,to,k={})=>{const q=mesh(g,m,x,y,z,{to,...k});open_.push(q);return q},[cx,cy,cs]=L.crt,hs=cs*.45,K=cs/11.4;
+    /* case, plate and frame, now hollow */
+    o(cut(L.w,L.h,.62,[hole(L.w-1.1,L.h-1.1,.4,0,0)],L.d-1,.16),M.body,0,0,0,G.shell);o(new T.RoundedBoxGeometry(L.w,L.h,.6,4,.25),M.body,0,0,-F+.3,G.shell);
+    o(cut(L.w-.5,L.h-.5,.3,[hole(hs*2+.1,hs*2+.1,1,cx,cy)],.7,.1),M.plate,0,0,F-.2,G.plate);o(cut(cs,cs,.5,[hole(hs*2,hs*2,1.1,0,0)],1.1,.14),M.dark,cx,cy,F+.1,G.plate);
+    /* the vacuum tube: a square face that narrows to a round neck */
+    const n=56,m=16,P=[],I=[];for(let j=0;j<=m;j++){const t=j/m,e=t*t*(3-2*t),q=mix(7,2,Math.min(1,t*1.5)),R=mix(hs*1.0,.86*K,Math.pow(e,.82)),z=F+.62-t*3.1*K;for(let i=0;i<=n;i++){const a=i/n*TAU,c=Math.cos(a),s=Math.sin(a),u=1/Math.pow(Math.abs(c)**q+Math.abs(s)**q,1/q);P.push(c*u*R,s*u*R,z)}}for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;I.push(a,a+1,b,b,a+1,b+1)}
+    const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(P,3));fg.setIndex(I);fg.computeVertexNormals();o(fg,X.tint,cx,cy,0,G.crt,{cast:false});const zn=F+.62-3.1*K,nl=2.7*K,cyl=(r1,r2,h,k=40,op=false)=>{const g=new T.CylinderGeometry(r1,r2,h,k,1,op);g.rotateX(Math.PI/2);return g};
+    o(cyl(.86*K,.86*K,nl,48,true),X.tint,cx,cy,zn-nl/2,G.crt,{cast:false});o(cyl(.92*K,.92*K,.5*K,40),M.dark,cx,cy,zn-nl-.2*K,G.crt);for(let i=0;i<8;i++)o(cyl(.06*K,.06*K,.5*K,8),M.steel,cx+Math.cos(i/8*TAU)*.6*K,cy+Math.sin(i/8*TAU)*.6*K,zn-nl-.6*K,G.crt);
+    for(let i=0;i<7;i++){const g=new T.TorusGeometry((1.02+.05*Math.sin(i*2))*K,.085*K,10,60);o(g,X.copper,cx,cy,zn-.12*K-i*.15*K,G.crt)}
+    o(cyl(.34*K,.42*K,.5*K,24),X.can,cx,cy,zn-nl+.32*K,G.crt);for(const s of[-1,1]){o(new T.BoxGeometry(.05*K,.7*K,.62*K),M.orange,cx+s*.40*K,cy,zn-nl+1.02*K,G.crt);o(new T.BoxGeometry(.7*K,.05*K,.62*K),X.can,cx,cy+s*.40*K,zn-nl+1.80*K,G.crt)}
+    const NF=150,fp=new Float32Array((NF+2)*3),fc=new Float32Array((NF+2)*3),fi=[];for(let i=0;i<NF;i++){fi.push(0,i+1,i+2);const k=(1-i/NF)**1.6*.26;fc[(i+1)*3]=.30*k;fc[(i+1)*3+1]=1.0*k;fc[(i+1)*3+2]=.78*k}fc[0]=.05;fc[1]=.17;fc[2]=.13;const ff=new T.BufferGeometry();ff.setAttribute('position',new T.BufferAttribute(fp,3));ff.setAttribute('color',new T.BufferAttribute(fc,3));ff.setIndex(fi);const fan=o(ff,X.fan,cx,cy,0,G.crt,{cast:false});fan.receiveShadow=false;fan.frustumCulled=false;
+    const rg=new T.CylinderGeometry(1,1,1,10,1,true);rg.translate(0,.5,0);const rays=[0,1].map(()=>o(rg,X.ray,cx,cy,0,G.crt,{cast:false}));parts.beam={fp,ff,NF,hs,rays,z0:zn-nl+.5*K,z1:zn-nl+1.4*K,zs:F+.62,K,q:0};
+    /* loudspeaker behind the grille */
+    {const[x,y]=L.sp||[-5.4,-14.6],k=L.sp?1:.8,g=lathe([[0,.25],[.55,.28],[.7,.1],[1.9,.85],[2.1,.95],[2.35,.85],[2.45,.95],[2.75,.95],[2.75,.7],[1.5,-.6],[1.5,-1.3],[0,-1.3]]);const q=o(g,X.paper,x,y,F-1.75,G.spk);q.scale.setScalar(k);const t=o(new T.TorusGeometry(2.6,.14,12,64),M.steel,x,y,F-.85,G.spk);t.scale.setScalar(k);parts.cone=q}
+    /* circuit board, with a hole for the neck of the tube */
+    const bw=L.w-2.2,bh=L.h-2,zb=-F+1.35;{const k=tall?46:52,c=document.createElement('canvas');c.width=bw*k;c.height=bh*k;const g=c.getContext('2d');g.fillStyle='#0c5a45';g.fillRect(0,0,c.width,c.height);let sd=9;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;g.lineCap='round';g.lineJoin='round';for(let i=0;i<120;i++){let x=Math.round(rn()*bw*4)/4*k,y=Math.round(rn()*bh*4)/4*k;g.strokeStyle=rn()<.2?'#2f9a78':'#1b7a5e';g.lineWidth=rn()<.2?5:2.6;g.beginPath();g.moveTo(x,y);for(let j=0;j<4;j++){const d=(rn()*8|0)*Math.PI/4,l=(1+(rn()*6|0))*.5*k;x+=Math.cos(d)*l;y+=Math.sin(d)*l;g.lineTo(x,y)}g.stroke();g.fillStyle='#e6b85c';g.beginPath();g.arc(x,y,6.5,0,TAU);g.fill();g.fillStyle='#0a3d30';g.beginPath();g.arc(x,y,2.6,0,TAU);g.fill()}
+      g.fillStyle='#e9f3ee';g.font=`500 ${.62*k}px Hanken,Choco,sans-serif`;g.fillText('雙音儀 1857',.6*k,c.height-.6*k);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.repeat.set(1/bw,1/bh);t.offset.set(.5,.5);X.pcb=X.pcb||[new T.MeshPhysicalMaterial({roughness:.42,clearcoat:.5,envMapIntensity:.7}),std(0x0a4636,.6)];X.pcb[0].map?.dispose();X.pcb[0].map=t;
+      const h=new T.Path();h.absarc(cx,cy,1.25*K,0,TAU);const sh=rr(bw,bh,.3);sh.holes.push(h);o(new T.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:false,curveSegments:30}),X.pcb,0,0,zb,G.pcb);
+      const top=zb+.16,mods=tall?[[-3.7,-2],[3.7,-2]]:[[1.4,2.6],[6.4,2.6]];mods.forEach(([x,y],i)=>{const c=document.createElement('canvas');c.width=300;c.height=200;const g=c.getContext('2d');g.fillStyle='#d5d8d8';g.fillRect(0,0,300,200);g.strokeStyle=i?'#1f2324':'#ea4a0c';g.lineWidth=9;g.lineCap='round';g.beginPath();for(let j=0;j<=80;j++){const x=26+j*3.1,y=128-Math.sin(j/80*TAU*(i?1.5:1))*42;g[j?'lineTo':'moveTo'](x,y)}g.stroke();g.fillStyle='#1f2324';g.font='500 44px Hanken,sans-serif';g.fillText(i?'f₂':'f₁',24,54);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;o(new T.RoundedBoxGeometry(3.6,2.5,1.5,4,.18),X.can,x,y,top+.75,G.pcb);const pl=o(new T.PlaneGeometry(3.2,2.13),new T.MeshStandardMaterial({map:t,metalness:.5,roughness:.42}),x,y,top+1.505,G.pcb,{cast:false})});
+      const ban=(x,y,w,h)=>Math.hypot(x-cx,y-cy)<1.9*K+Math.max(w,h)/2||mods.some(q=>Math.abs(x-q[0])<2.1+w/2&&Math.abs(y-q[1])<1.6+h/2),used=[],spot=(w,h)=>{for(let t=0;t<60;t++){const x=(rn()-.5)*(bw-1.4-w),y=(rn()-.5)*(bh-1.4-h);if(!ban(x,y,w,h)&&!used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2+.18&&Math.abs(u[1]-y)<(u[3]+h)/2+.18)){used.push([x,y,w,h]);return[x,y]}}return null};
+      for(let i=0;i<9;i++){const w=1.3+(i%3)*.7,h=.95,p=spot(w,h+.3);if(!p)continue;o(new T.RoundedBoxGeometry(w,h,.34,2,.06),X.chip,p[0],p[1],top+.24,G.pcb);const pin=new T.InstancedMesh(new T.BoxGeometry(.09,.22,.1),M.steel,(w/.26|0)*2),e=new T.Object3D(),c=w/.26|0;for(let j=0;j<c*2;j++){e.position.set((j%c-(c-1)/2)*.26,(j<c?1:-1)*(h/2+.06),0);e.updateMatrix();pin.setMatrixAt(j,e.matrix)}pin.position.set(p[0],p[1],top+.12);G.pcb.add(pin);open_.push(pin)}
+      const cg=cyl(.36,.36,1.1,24);for(let i=0;i<16;i++){const k=.6+rn()*.8,p=spot(.8*k,.8*k);if(!p)continue;const q=o(cg,i%3?X.cap:X.can,p[0],p[1],top+.55*k,G.pcb);q.scale.setScalar(k)}
+      for(let i=0;i<4;i++){const p=spot(1.5,1.5);if(!p)continue;const q=o(new T.TorusGeometry(.5,.22,14,40),X.copper,p[0],p[1],top+.24,G.pcb)}
+      const res=cyl(.11,.11,.62,12),N=54,im=new T.InstancedMesh(res,std(0xd9b98a,.5),N),e=new T.Object3D(),col=new T.Color();let c1=0;for(let i=0;i<N;i++){const p=spot(.7,.3);if(!p)continue;e.position.set(p[0],p[1],top+.13);e.rotation.set(0,Math.PI/2,0);e.updateMatrix();im.setMatrixAt(c1,e.matrix);im.setColorAt(c1,col.set(['#e8c79a','#7fb7d8','#d98b6a','#cfd6d2'][i%4]));c1++}im.count=c1;im.castShadow=true;G.pcb.add(im);open_.push(im)}
+    ex=-1}
+  /* pull the layers apart; k: how far each one travels */
+  const LY=['ctrl','plate','crt','spk','pcb','shell'],apart=k=>{const on=Math.max(...k.map(Math.abs))>.01;if(ex!==on){ex=on;for(const m of open_)m.visible=on;for(const m of shut_)m.visible=!on}LY.forEach((n,i)=>{G[n].position.z=k[i]});blob.material.opacity=clamp(1-Math.abs(k[5])/3)};
+  const NONE=[0,0,0,0,0,0];
+  const press=[];
   loop=onscreen(box,(dt,dirty,now)=>{
     const run=!still.matches;beam(dt||.016,!run);
     const s=clamp(scrollY/innerHeight-(tall?.7:0),0,1.2),k=1-Math.exp(-dt*14);let mv=false;
@@ -303,7 +349,7 @@ if(R){
     const f=L.d/2+.151;parts.keys.forEach((q,i)=>{ease(q.position,'z',f-(press[i]>now||i===st.i?.2:0)*L.kd);parts.led[i].material.emissiveIntensity=i===st.i?2.6:0});ease(parts.snd.position,'z',f-(st.sound?.26:0));
     const a=V.w/V.h,fit=Math.max((L.h+2.7)/2/Math.tan(cam.fov*Math.PI/360),(L.w+(tall?1.5:3))/2/Math.tan(cam.fov*Math.PI/360)/a)+L.d/2,yaw=(tall?-.1:-.2)+ptr.x*.3+s*.75,pit=.1-ptr.y*.13+s*.12;
     cam.aspect=a;cam.position.set(Math.sin(yaw)*Math.cos(pit)*fit,Math.sin(pit)*fit-.3,Math.cos(yaw)*Math.cos(pit)*fit);cam.lookAt(0,-.7,0);cam.updateProjectionMatrix();
-    rig.position.y=run?Math.sin(now*.8)*.05:0;V.show(scene,cam);return run||mv});
+    rig.position.y=run?Math.sin(now*.8)*.05:0;apart(NONE);V.show(scene,cam);return run||mv});
   subs.push(()=>loop.poke());
   /* pointer: turn knobs, press keys */
   const ray=new T.Raycaster(),nd=new T.Vector2(),cv=V.cv;let grab=null;
@@ -319,6 +365,18 @@ if(R){
     if(grab.id==='kA')st.pitch=clamp(st.pitch+deg*240,0,240);else st.cents=clamp(st.cents+deg*120,-60,60);cv.style.cursor='grabbing';sync()});
   const drop=()=>{if(grab){if(Math.abs(st.cents)<.5)st.cents=0;grab=null;cv.style.cursor='';sync()}};cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
   cv.addEventListener('touchstart',e=>{const t=e.touches[0],h=over(t);if(h&&h.id[0]==='k')e.preventDefault()},{passive:false});
+  /* ---- taking it apart, layer by layer, as the page scrolls ---- */
+  {const sec=$('#open'),bx=sec.querySelector('.stick'),V2=view($('#ex'),1.6),c2=new T.PerspectiveCamera(24,1,1,400),caps=[...sec.querySelectorAll('.cap')],up=new T.Vector3(0,1,0),d3=new T.Vector3();let cur=null;
+  /* yaw, pitch, half width and height to fit, point to look at, then the travel of each layer */
+  const stops=()=>{const[cx,cy]=L.crt;return tall?[[-.45,.14,10,21,0,-1,0,...NONE],[-.98,.22,23,24,0,-1,0,13,7.5,1.5,3.5,-6.5,-13],[-.62,.16,11,13,0,-7,13,17,8,1.5,3.5,-6.5,-13],[-1.12,.2,9.5,10,0,10,1,24,16,1.5,8,-10,-17],[-1.0,.3,13,17,0,0,-4,30,23,14,17,-3,-14],[.95,.18,10,11,-4,-13,3,19,13,-3,3,-9,-16],[.42,.12,10,21,0,-1,0,...NONE]]
+    :[[-.45,.15,20,12,0,-.4,0,...NONE],[-.98,.24,30,16,0,-.6,2.5,13,7.5,1.5,3.5,-6.5,-13],[-.62,.2,16,9,4.4,0,14,17,8,1.5,3.5,-6.5,-13],[-1.12,.2,10,7,cx,cy-.6,1,24,16,1.5,8,-10,-17],[-1.02,.32,17,10,0,-.6,-3.5,30,23,14,17,-3,-14],[1.0,.2,10,8,10,1.2,3,19,13,-3,3,-9,-16],[.42,.12,20,12,0,-.4,0,...NONE]]};
+  const lp=onscreen(bx,(dt,_,now)=>{const run=!still.matches,S=stops(),p=clamp((scrollY-sec.offsetTop)/(sec.offsetHeight-innerHeight))*6,i=Math.min(5,p|0),u=clamp((p-i-.30)/.62),e=u*u*(3-2*u),g=S[i].map((v,j)=>mix(v,S[i+1][j],e));/* step back while the camera swings round the front */if(i===4){const w=1+3.4*e*(1-e);g[2]*=w;g[3]*=w;g[1]+=.5*e*(1-e)}if(!cur||!run||cur.length!==g.length)cur=g;else cur=cur.map((v,j)=>v+(g[j]-v)*(1-Math.exp(-dt*6)));
+    const n=p<1.6?0:p<2.6?1:p<3.6?2:p<4.6?3:p<5.6?4:5;caps.forEach((c,j)=>c.classList.toggle('on',j===n));beam(dt||.016,!run);
+    const B=parts.beam;if(B){if(run)B.q+=dt*1.5;const v=IV[st.i],A=B.hs*.785,at=q=>[A*Math.sin(v.a*q+open(v)),A*Math.sin(v.b*q)],a=B.fp;a[0]=a[1]=0;a[2]=B.z1;for(let k=0;k<=B.NF;k++){const[x,y]=at(B.q-k*.024),o=(k+1)*3,r=Math.max(Math.abs(x),Math.abs(y))/B.hs;a[o]=x;a[o+1]=y;a[o+2]=B.zs-.1-.25*r*r}B.ff.attributes.position.needsUpdate=true;const[x,y]=at(B.q),pt=(m,x0,y0,z0,x1,y1,z1,w)=>{d3.set(x1-x0,y1-y0,z1-z0);const l=d3.length();m.position.set(L.crt[0]+x0,L.crt[1]+y0,z0);m.quaternion.setFromUnitVectors(up,d3.normalize());m.scale.set(w,l,w)};pt(B.rays[0],0,0,B.z0,0,0,B.z1,.045*B.K);pt(B.rays[1],0,0,B.z1,x,y,B.zs-.1,.045*B.K)}
+    if(parts.cone)parts.cone.position.z=L.d/2-1.75+(run&&st.sound?Math.sin(now*60)*.06:run?Math.sin(now*5)*.03:0);
+    const[yw,pt_,hw,hh,lx,ly,lz,...k]=cur,as=V2.w/V2.h,tn=Math.tan(12*Math.PI/180),d=Math.max(hh/tn,hw/tn/as),y=yw+ptr.x*.22+(run?Math.sin(now*.35)*.05:0),q=pt_-ptr.y*.1;c2.aspect=as;c2.position.set(lx+Math.sin(y)*Math.cos(q)*d,ly+Math.sin(q)*d,lz+Math.cos(y)*Math.cos(q)*d);c2.lookAt(lx,ly,lz);c2.updateProjectionMatrix();c2.setViewOffset(V2.w,V2.h,as>1.1?-V2.w*.09:0,V2.h*(as>1.1?.035:.11),V2.w,V2.h);
+    parts.keys.forEach((m,j)=>{m.position.z=L.d/2+.151-(j===st.i?.2:0)*L.kd;parts.led[j].material.emissiveIntensity=j===st.i?2.6:0});rig.position.y=0;apart(k);V2.show(scene,c2);return run});
+  subs.push(()=>lp.poke());addEventListener('scroll',()=>lp.on&&lp.poke(),{passive:true});new ResizeObserver(()=>{V2.size(bx.clientWidth,bx.clientHeight);lp.poke()}).observe(bx)}
   const fit=()=>{V.size(box.clientWidth,box.clientHeight);const t=box.clientWidth<640;if(t!==tall){tall=t;build()}loop.poke()};
   addEventListener('scroll',()=>loop.on&&loop.poke(),{passive:true});
   Promise.all(['400 40px Choco','400 40px Hanken','500 40px Hanken'].map(f=>document.fonts.load(f,'雙音儀純律平均律聲音高微調同度小大三六完全四五八110:'))).catch(()=>{}).then(()=>{tall=null;fit();new ResizeObserver(fit).observe(box)});
